@@ -149,6 +149,7 @@ describe('sitemap-static.xml alternates', () => {
   });
 
   it('keeps translated guides out of search, and only those', () => {
+    const outOfGoogle = new Set(JSON.parse(readFileSync(resolve(ROOT, 'scripts/guides-out-of-google.json'), 'utf8')) as string[]);
     let readerOnly = 0;
     for (const [route, langs] of Object.entries(committed)) {
       for (const [lang, page] of Object.entries(langs)) {
@@ -157,7 +158,7 @@ describe('sitemap-static.xml alternates', () => {
         readerOnly += 1;
         expect(sitemap).not.toContain(`<loc>https://riftn.com${route}?hl=${lang}</loc>`);
       }
-      if (route.startsWith('/guides/')) expect(sitemap).toContain(`<loc>https://riftn.com${route}</loc>`);
+      if (route.startsWith('/guides/')) expect(sitemap.includes(`<loc>https://riftn.com${route}</loc>`), route).toBe(!outOfGoogle.has(route.slice(8)));
     }
     expect(readerOnly).toBeGreaterThan(1000);
   });

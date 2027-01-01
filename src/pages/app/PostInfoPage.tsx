@@ -61,6 +61,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { fractionDistribution, fractionOwnership } from '@/lib/fractionOwnership';
 import { FractionHistoryDrawer } from '@/components/app/fractions/FractionHistoryDrawer';
 import { getTokenHolders, TOTAL_FRACTIONS } from '@/lib/api/token-holders';
+import { OwnersSection } from '@/components/app/fractions/OwnersSection';
 import { useNamedRows } from '@/hooks/use-person-name';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/contexts/AuthContext';
@@ -634,6 +635,12 @@ export default function PostInfoPage() {
                 <Copy className="w-4 h-4" />
               </button>
             </div>
+            {/* A minted post says its date in the block above. */}
+            {isUnminted && created && (
+              <p className="mt-3 text-sm text-white/60">
+                {t('postStats.postedOn', { date: formatPostDate(created, i18n.language, { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) })}
+              </p>
+            )}
           </PageSection>
           )}
 
@@ -729,12 +736,15 @@ export default function PostInfoPage() {
               contract={collectionFor(nftInfo.chainId || 8453)}
               name={nftInfo.name || nftInfo.title}
               image={fractionImageFor(nftInfo, 400)}
+              supply={edition?.supply}
             />
             <CollectorPanel
+              page
               tokenId={nftInfo.tokenId}
               chainId={nftInfo.chainId || 8453}
               contract={collectionFor(nftInfo.chainId || 8453)}
             />
+            <OwnersSection tokenId={nftInfo.tokenId} page />
           </> : null}
 
           {ownership === 'unverified' && <p className="text-sm text-white/60">{t('postInfo.ownersUnavailable')}</p>}

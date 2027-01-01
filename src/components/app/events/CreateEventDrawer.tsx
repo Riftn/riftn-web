@@ -25,6 +25,8 @@ import dehubCoin from '@/assets/dehub-coin.png';
 import { toast } from 'sonner';
 import { EventCoverPicker } from './EventCoverPicker';
 import { uploadEventCover } from './event-cover';
+import { EventReminderFields } from './EventReminderFields';
+import { DEFAULT_REMINDERS, inTime, saveReminders, type ReminderAudience } from '@/lib/event-reminders';
 
 interface CreateEventDrawerProps {
   open: boolean;
@@ -53,6 +55,8 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
   const [hasGateFee, setHasGateFee] = useState(false);
   const [gateFee, setGateFee] = useSurfaceDraft("components/app/events/CreateEventDrawer.tsx:gateFee", '', communityId ?? "global");
   const [isPrivate, setIsPrivate] = useState(false);
+  const [remindMinutes, setRemindMinutes] = useState<number[]>(DEFAULT_REMINDERS);
+  const [remindWho, setRemindWho] = useState<ReminderAudience>('going');
   const localStart = datedTime(startDate, startTime);
   const localEnd = datedTime(endDate, endTime);
   const preset = localStart && (!endDate || localEnd) && !isPrivate && !hasGateFee
@@ -128,7 +132,15 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
         is_private: isPrivate || undefined,
       },
       {
-        onSuccess: () => {
+        onSuccess: (created) => {
+          const minutes = remindMinutes.filter((m) => inTime(startsAt, m));
+          if (created?.id && minutes.length) {
+            saveReminders(created.id, walletAddress, minutes, remindWho).catch(() => {
+              toast.error(t('events.remindersNotSaved', 'The reminders were not saved. Set them again under Edit.'));
+            });
+          }
+          setRemindMinutes(DEFAULT_REMINDERS);
+          setRemindWho('going');
           onOpenChange(false);
           setTitle.complete(title, '');
           setDescription.complete(description, '');
@@ -296,6 +308,9 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
               maxLength={2000}
             />
           </div>
+
+          <EventReminderFields minutes={remindMinutes} onMinutes={setRemindMinutes} who={remindWho} onWho={setRemindWho}
+            startsAt={localStart} hasCommunity={!!communityId} />
 
           {/* Event Type: Private */}
           <div className="border-t border-white/10 pt-4 first:border-t-0 first:pt-0">

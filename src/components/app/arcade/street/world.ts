@@ -1,21 +1,22 @@
 import * as THREE from 'three';
 import { probeGpu } from '@/lib/game-gpu';
 import { HOME, smallArt, soon } from '../arcade-view';
-import { floorSpeed, floorTravel } from '../pad-ways';
+import { floorSpeed, floorTravel, pinchTouches } from '../pad-ways';
 import { backdrop } from './backdrop';
 import { streetFrame, waitForStreetPrograms } from './frame';
 import { PLANTER, planters } from './green';
 import { glow, ground, hallDoors, homeward, memory, sign, spill, title, type Plate, type Tint } from './paint';
 import { plinth, townHall } from './hall';
-import { ARCH, portals, type Portal } from './portal';
+import { ARCH, ICON, portals, type Portal } from './portal';
 import { PRESSED, signs } from './signs';
 import { heavens } from './sky';
-import { powerUp, rowsPainted } from '../street-lights';
+import { powerUp } from '../street-lights';
+import { streetPower } from './power';
 import { entranceLift, nightStart, skyWidth } from './moonlight';
 import { laid, wetLight, wetStones, type Lamp } from './wet';
 import { cabinets } from './cabinet';
 import { gateFraming, homeGate } from './home-gate';
-import type { Marquee } from './marquee';
+import type { Marquee, Sight } from './marquee';
 
 /** One building on the street. */
 export interface StreetPlace {
@@ -51,9 +52,12 @@ export interface StreetEvents {
   maker: (index: number) => void;
   scoreTitle: string;
   scores: (game: string) => void;
-  reading: (visible: boolean) => void;
+  /** How the scoreboard is seen: close enough for its small rows, from far down the street, or not at all. */
+  reading: (seen: Sight) => void;
   /** With how long its last steps took. */
   ready: (took: Record<string, number>) => void;
+  /** Every lamp is on. */
+  lit: () => void;
   failed: () => void;
 }
 
@@ -74,6 +78,12 @@ export interface Street {
   /** New names, faces or badges for the same buildings. */
   repaint: (places: readonly StreetPlace[]) => void;
   scores: (sign: Marquee) => void;
+  /** Nothing runs any more, but everything stays ready. False while it is still being built. `lost`: the graphics card was taken away meanwhile. */
+  rest: (lost: () => void) => boolean;
+  /** Up again at the entrance, already lit, in this very frame. */
+  wake: (host: HTMLElement, tell: StreetEvents) => void;
+  /** Something of the app lies over the street: the entrance is drawn for the way back, and then it stands still. */
+  cover: () => void;
   close: () => void;
 }
 
@@ -180,6 +190,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
 
   /** Gives the road the light of a machine, once its picture is in. */
   let shine: ((index: number) => void) | null = null;
+  const power = streetPower(still);
   const raise = (place: StreetPlace, index: number): Building => {
     const sill = cabinetSill;
     const group = new THREE.Group(), hole = { x: place.end ? 0 : entryX };
@@ -320,17 +331,19 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const mouth = { stand: new THREE.Vector3(0, narrow ? 4.2 : 4.4, narrow ? 24 : 37), look: new THREE.Vector3(0, narrow ? 6 : 8.4, -20) };
   const HOME_Z = mouth.stand.z + (narrow ? 21 : 18);
   const marquee = homeGate(keep, BIG, narrow || lightMode, () => { dirty = true; });
-  marquee.update({ title: tell.scoreTitle, rows: [] });
+  marquee.update({ id: '', title: tell.scoreTitle, rows: [] });
   const home = (() => {
     const poster = homeward(narrow ? 640 : 1024), map = texture(poster);
-    void picture('/brand/riftn-wordmark-white.svg').then((mark) => {
-      if (!mark || closed) return;
-      const wide = poster.width * .375, tall = wide * mark.height / mark.width;
-      poster.getContext('2d')!.drawImage(mark, (poster.width - wide) / 2, (poster.height - tall) / 2, wide, tall);
-      map.needsUpdate = dirty = true;
+    const stamp = document.createElement('canvas');
+    stamp.width = stamp.height = 1024;
+    const mark = gates.mark.value = texture(stamp);
+    void picture('/brand/riftn-icon-white.svg').then((icon) => {
+      if (!icon || closed) return;
+      stamp.getContext('2d')!.drawImage(icon, 0, 0, stamp.width, stamp.height);
+      mark.needsUpdate = dirty = true;
     });
     const portal = gates.raise(map, 1, true), group = new THREE.Group();
-    portal.tint(145, 197, 255);
+    portal.tint(216, 221, 230);
     group.add(portal.group);
     // The light around the doorway overlaps the sign. Only the arched film takes you Home.
     group.traverse(part => {
@@ -397,13 +410,22 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const paved = keep(wetStones());
   paved.anisotropy = sharp;
   const skyTime = { value: 0 }, started = nightStart() ?? performance.now();
-  const wet = wetLight(keep, shines, paved, skyTime), glare = new THREE.Color();
+  const wet = wetLight(keep, shines, paved, skyTime), glare = new THREE.Color(), full = shines.map(({ colour }) => colour.clone());
+  // Each strip of light on the ground comes on with the lamp it belongs to.
+  const lampAt = buildings.flatMap((_, index) => index === square ? Array<number>(7).fill(-1) : [index]);
+  const reflectLamps = () => {
+    full.forEach((colour, i) => {
+      const from = lampAt[i] ?? 0;
+      wet.setColorAt(i, glare.copy(colour).multiplyScalar(from < 0 ? power.hall() : power.machine(from)));
+    });
+    wet.instanceColor!.needsUpdate = dirty = true;
+  };
   shine = (index) => {
     const one = shines.findIndex(({ at }) => at === buildings[index].door);
     if (one < 0 || index === square) return;
     // Further rows lie over each other from the start, so each gives less.
-    wet.setColorAt(one, glare.copy(buildings[index].light.color).multiplyScalar((narrow ? 0.48 : 0.7) / (1 + Math.floor(index / 2) * 0.35)));
-    wet.instanceColor!.needsUpdate = dirty = true;
+    full[one].copy(buildings[index].light.color).multiplyScalar((narrow ? 0.48 : 0.7) / (1 + Math.floor(index / 2) * 0.35));
+    reflectLamps();
   };
   buildings.forEach((_, index) => shine!(index));
   scene.add(wet);
@@ -420,7 +442,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     Object.assign(fog!, { near: 1e4, far: 2e4 });
     renderer.setRenderTarget(shadow.seen);
     renderer.clear();
-    renderer.render(scene, shadow.lens);
+    power.lit(() => renderer.render(scene, shadow.lens));
     renderer.setRenderTarget(null);
     Object.assign(fog!, { near, far });
     scene.background = background;
@@ -442,8 +464,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   street.traverse((one) => { one.renderOrder = 2; });
 
   // A pair shares one strand. Never string a cable to the square or an empty slot, nor across the name on the town hall.
-  let lightRows: ((now: number) => void) | undefined;
-  const pairs: number[] = [];
+  let lightRows: ((now: number) => void) | undefined, litSince = 0, waking = !still;
+  const pairs: number[] = [], strands: THREE.Object3D[] = [];
   for (let i = 0; i + 1 < places.length; i += 2) {
     if (!places[i].end && !places[i + 1].end && pairs.length < (narrow ? 4 : 3)) pairs.push(i);
   }
@@ -498,10 +520,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     // Animate the actual bulbs, including the soft halo around each one.
     // Always finish on a manual skip, even when idle animation is disabled.
     lightRows = (now) => {
-      if (!host.dataset.ready) return;
-      const cover = host.querySelector<HTMLElement>('[data-street-shadows]');
-      const elapsed = cover ? now - Number(cover.dataset.litAt) : powerUp.end;
-      if (elapsed < powerUp.strand(0, 0)) return;
+      const elapsed = still || host.dataset.revealed ? powerUp.end : now - litSince;
+      if (!host.dataset.ready || elapsed < powerUp.strand(0, 0)) return;
       let done = true;
       for (let i = 0; i < active; i++) {
         const value = smooth(0, 100, elapsed - litAt[i]);
@@ -513,7 +533,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       bulbs.instanceColor!.needsUpdate = halos.instanceColor!.needsUpdate = dirty = true;
       if (done) lightRows = undefined;
     };
-    scene.add(new THREE.Mesh(wire,bronze),mount,sockets,bulbs,halos);
+    strands.push(new THREE.Mesh(wire,bronze),mount,sockets);
+    scene.add(...strands,bulbs,halos);
   }
 
   const spot = (index: number) => index <= HOME ? home : index < 0 ? mouth : buildings[Math.min(index, buildings.length - 1)];
@@ -754,13 +775,14 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const portalsInView = [...buildings, home];
   let focused = false, homeVisible = false;
   const panelBounds = new THREE.Box3().setFromObject(marquee.panel);
-  let reading = false;
+  let reading: Sight = '';
   let lit = -1, before = 0, loop = 0, slow = 0, frames = 0, drawn = 0, tired = still, alive = true, drying = 0;
   /** Portals stir as somebody comes near. Says whether one is in sight, so an empty view can rest. */
   const stir = (now: number, dt: number) => {
     gates.time.value = now / 1000 % 3600;
     sight.setFromProjectionMatrix(seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    const seesPanel = !into && camera.position.z > HOME_Z - 48 && sight.intersectsBox(panelBounds);
+    // A step back and forth on the line must not flip the sign each time.
+    const off = HOME_Z - camera.position.z, seesPanel: Sight = into || !sight.intersectsBox(panelBounds) ? '' : off > (reading === 'far' ? 40 : 46) ? 'far' : 'near';
     if (seesPanel !== reading) { reading = seesPanel; tell.reading(reading); }
     let any = false;
     portalsInView.forEach(({ door, portal }, i) => {
@@ -775,8 +797,18 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       any ||= visible;
     });
     const { rush, going } = gates;
-    rush.visible = into !== null && !still && now - into.since > REACH * 0.72;
-    if (into && rush.visible) {
+    const rushing = into !== null && !still && now - into.since > REACH * 0.72;
+    if (into?.index === HOME && rushing && !rush.visible) {
+      // The icon goes on from exactly where it stands in the doorway.
+      const foot = home.portal.group.localToWorld(new THREE.Vector3(0, ICON.middle - ICON.tall / 2, 0)).project(camera);
+      const top = home.portal.group.localToWorld(new THREE.Vector3(0, ICON.middle + ICON.tall / 2, 0)).project(camera);
+      const high = Math.max(1 / going.ratio.value, 1) / 2, wide = Math.max(going.ratio.value, 1) / 2;
+      going.begin.value.set((foot.x + top.x) / 2 * wide, (foot.y + top.y) / 2 * high, (top.y - foot.y) * high);
+    }
+    rush.visible = rushing;
+    home.portal.shown.value = rushing ? 0 : 1;
+    if (into && rushing) {
+      gates.goHome(into.index === HOME);
       const { portal, map } = gate(into.index);
       going.art.value = map;
       going.t.value = Math.min(1, (now - into.since - REACH * 0.72) / CROSS);
@@ -795,9 +827,13 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       firstPaint = undefined;
       return;
     }
-    // lightRows clears when the last strand is submitted. The fence above
-    // makes the following frame the first one that can open the hall.
-    if (!lightRows && host.dataset.ready && !host.dataset.revealed) rowsPainted(host);
+    if (waking && host.dataset.ready) {
+      litSince ||= now;
+      power.view(canvas.width / 2, camera.projectionMatrix.elements[5] * canvas.height / 2, camera.position.z, GAP, square >= 0 ? camera.position.z - buildings[square].group.position.z - 26 : 1e4);
+      if (power.tick(now, Boolean(host.dataset.revealed))) { waking = false; tell.lit(); }
+      if (shadow) (shadow.image.material as THREE.ShaderMaterial).uniforms.lit.value = power.hall();
+      reflectLamps();
+    }
     const walking = own && !into && walk(dt), along = !own && (Math.abs(goal - here) > 0.0008 || Math.abs(speed) > 0.002);
     const moving = walking || along || glide !== null;
     if (moving) moved();
@@ -847,7 +883,13 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     // software renderer one frame deep even when artwork arrives in a burst.
     if (lightMode || !host.dataset.revealed || !host.dataset.ready) pendingDraw.sent();
     // Once through the door you stay there until the street hears you are outside again.
-    if (into && (still || now - into.since > REACH * 0.72 + CROSS)) { into.gone = away = true; tell.enter(into.index, still ? undefined : gate(into.index).poster); return; }
+    if (into && (still || now - into.since > REACH * 0.72 + CROSS)) {
+      into.gone = away = true;
+      // The way home hands over its own last picture, in full detail.
+      if (into.index === HOME && !still) { gates.going.t.value = 1; renderer.render(scene, camera); }
+      tell.enter(into.index, still ? undefined : into.index === HOME ? canvas : gate(into.index).poster);
+      return;
+    }
     // A device that cannot keep up gets fewer dots first, then loses the reflections.
     if (moving && gone < 250 && ++frames > 4) {
       slow += gone;
@@ -885,11 +927,27 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     walkTo(Math.round(goal) + by);
   };
 
+  /** A pinch walks: fingers apart is forward, together is back. */
+  const pace = (by: number) => {
+    moved(); loose(); halt();
+    me.push = Math.max(-16, Math.min(16, me.push + by));
+    dirty = true;
+  };
+  // Safari has its own events for a trackpad pinch.
+  let grown = 1;
+  const grow = (event: Event) => {
+    event.preventDefault();
+    const { scale = 1 } = event as Event & { scale?: number };
+    if (event.type === 'gesturechange' && !into && !finger) pace(Math.log(scale / grown) * 40);
+    grown = scale;
+  };
+
   // The wheel walks the way you look, and lets go where it stops.
   const wheel = (event: WheelEvent) => {
-    if (event.ctrlKey) return;
     event.preventDefault();
     if (into) return;
+    // Two fingers on a trackpad arrive as a wheel with Ctrl: apart is negative.
+    if (event.ctrlKey) { if (event.deltaY) pace(-Math.max(-40, Math.min(40, event.deltaY)) / 3); return; }
     const raw = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX, delta = raw * (event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 400 : 1);
     if (!delta) return;
     moved(); loose(); halt();
@@ -912,7 +970,12 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     return null;
   };
   let finger: { id: number; x: number; y: number; moved: boolean; look: boolean; turns?: boolean } | null = null;
+  const pinch = pinchTouches();
   const press = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse' && !into) {
+      pinch.press(event.pointerId, event.clientX, event.clientY);
+      if (finger) canvas.setPointerCapture(event.pointerId);
+    }
     if (finger) { finger.moved = true; trip.forgetTap(); return; }
     if (into || event.button) { trip.forgetTap(); return; }
     const look = event.pointerType === 'mouse';
@@ -943,6 +1006,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       if (!hoverFrame) hoverFrame = requestAnimationFrame(hover);
       return;
     }
+    const spread = pinch.move(event.pointerId, event.clientX, event.clientY);
+    if (pinch.on) { if (spread && !into) pace(spread * 220 / host.clientHeight); return; }
     if (event.pointerId !== finger.id) return;
     const x = finger.x - event.clientX, y = finger.y - event.clientY;
     if (!finger.moved && Math.hypot(x, y) < 9) return;
@@ -969,6 +1034,12 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     dirty = true;
   };
   const lift = (event: PointerEvent) => {
+    if (pinch.on) {
+      pinch.lift(event.pointerId);
+      if (!pinch.on) finger = null;
+      return;
+    }
+    pinch.lift(event.pointerId);
     if (!finger || event.pointerId !== finger.id) return;
     const { moved } = finger;
     finger = null;
@@ -984,7 +1055,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     else if (hit.part === 'maker') tell.maker(hit.index);
     else enter(hit.index);
   };
-  let failed = false;
+  let failed = false, shown = false, resting = false, covered = 0;
   const fail = () => {
     if (closed || failed) return;
     failed = true;
@@ -993,6 +1064,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   };
   const lost = (event: Event) => { event.preventDefault(); fail(); };
   canvas.addEventListener('wheel', wheel, { passive: false });
+  canvas.addEventListener('gesturestart', grow, { passive: false });
+  canvas.addEventListener('gesturechange', grow, { passive: false });
   canvas.addEventListener('pointerdown', press);
   canvas.addEventListener('pointermove', move);
   canvas.addEventListener('pointerup', lift);
@@ -1010,6 +1083,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     place_(began);
     // Start compilation here. A material can disappear between the renderer's
     // asynchronous checks if the page closes or a new street takes its place.
+    power.wire([street, mirror, floor, ...strands]);
     renderer.compile(scene, camera);
     const [art] = await Promise.all([
       pictures.then(() => performance.now()),
@@ -1023,13 +1097,80 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       before = now;
       try { draw(now); } catch { fail(); return; }
       if (renderer.getContext().isContextLost()) { fail(); return; }
-      firstPaint = () => tell.ready({ art_ms: Math.round(art - began), compile_ms: Math.round(compiled - art), draw_ms: Math.round(performance.now() - compiled), triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, dots: ratio });
+      firstPaint = () => { shown = true; tell.ready({ art_ms: Math.round(art - began), compile_ms: Math.round(compiled - art), draw_ms: Math.round(performance.now() - compiled), triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, dots: ratio }); };
     });
     for (let i = 4; i < order.length && !closed && !failed; i += 2) await Promise.allSettled(order.slice(i, i + 2).map((index) => buildings[index].art()));
   })().catch(fail);
 
+  /** At the entrance again, if somebody had gone in. */
+  const outside = () => {
+    if (into || away) { here = goal = -1; long = speed = 0; glide = null; if (own) standAt(-1); }
+    into = null; away = false; delete host.dataset.going; held.clear(); stick.set(0, 0); halt(); dirty = true;
+  };
+  const stop = () => { cancelAnimationFrame(loop); cancelAnimationFrame(hoverFrame); loop = hoverFrame = 0; finger = pointer = null; };
+  /** Draws one picture now, without waiting for the next frame. */
+  const picture_ = () => {
+    const now = performance.now();
+    pendingDraw.clear();
+    before = drawn = now;
+    place_(now);
+    sky.position.copy(camera.position);
+    camera.updateMatrixWorld();
+    stir(now, 0);
+    renderer.render(scene, camera);
+  };
+
   return {
-    walkTo, step, enter,
+    walkTo, step, enter, outside: () => {
+      clearTimeout(covered);
+      covered = 0;
+      outside();
+      if (shown && !loop && !resting && !failed && !closed) { before = performance.now(); loop = requestAnimationFrame(draw); }
+    },
+    cover: () => {
+      if (!shown || covered || !loop) return;
+      // The other screen is still on its way in.
+      covered = window.setTimeout(() => {
+        if (closed || failed) return;
+        outside();
+        picture_();
+        stop();
+      }, 900);
+    },
+    rest: (lost) => {
+      if (!shown || failed || closed || renderer.getContext().isContextLost()) return false;
+      clearTimeout(covered);
+      covered = 0;
+      resting = true;
+      stop();
+      watch.disconnect();
+      held.clear();
+      tell = { ...tell, at: () => undefined, moved: undefined, reading: () => undefined, lit: () => undefined, failed: lost };
+      canvas.remove();
+      // The picture itself takes more of the graphics card than anything on it.
+      renderer.setPixelRatio(1);
+      renderer.setSize(1, 1, false);
+      return true;
+    },
+    wake: (next, events) => {
+      host = next; tell = events; resting = false;
+      host.append(canvas);
+      canvas.style.cursor = '';
+      host.dataset.ready = host.dataset.revealed = '';
+      away = true;
+      own = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      lean.x = lean.y = lean.toX = lean.toY = 0;
+      explored = focused = false;
+      told = undefined; reading = '';
+      brighten(-1);
+      outside();
+      camera.zoom = LENS;
+      watch.observe(host);
+      fit();
+      picture_();
+      loop = requestAnimationFrame(draw);
+      tell.ready({});
+    },
     scores: marquee.update,
     hold: (way, down) => {
       if (!down) { held.delete(way); return; }
@@ -1043,10 +1184,6 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       stick.set(x, y);
     },
     free: () => { held.clear(); stick.set(0, 0); loose(); halt(); },
-    outside: () => {
-      if (into || away) { here = goal = -1; long = speed = 0; glide = null; if (own) standAt(-1); }
-      into = null; away = false; delete host.dataset.going; held.clear(); stick.set(0, 0); halt(); dirty = true;
-    },
     repaint: (next) => {
       next.forEach((one, index) => {
         if (JSON.stringify([one.title, one.maker, one.by, one.about, one.cost, one.ways]) !== JSON.stringify([places[index]?.title, places[index]?.maker, places[index]?.by, places[index]?.about, places[index]?.cost, places[index]?.ways])) buildings[index]?.paint(one);
@@ -1055,6 +1192,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     },
     close: () => {
       closed = true;
+      clearTimeout(covered);
       marquee.close();
       cancelAnimationFrame(hoverFrame);
       cancelAnimationFrame(loop);

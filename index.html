@@ -949,13 +949,10 @@
       html:is([data-boot-chat],[data-boot-docs]) .bskel { display: none; }
       /* Match the fixed player while the game route loads. Avoid painting
          the feed and rails behind a full-screen frame. */
-      html[data-boot-globe] #root > .bskel { display: none; }
-      html[data-boot-globe] #root:has(> .bskel) { background: #000; }
-      html[data-boot-globe] #root:has(> .bskel)::before {
-        content: ""; position: fixed; top: 50%; left: 50%; width: 14rem; height: 4px;
-        transform: translate(-50%, -50%); border-radius: 9999px;
-        background: linear-gradient(to right, white 2%, #1a1a1a 2%);
-      }
+      html[data-boot-night] #root > .bskel { display: none; }
+      html[data-boot-night] #root:has(> .bskel) { background: #070912; }
+      html[data-boot-game] #root > .bskel { display: none; }
+      html[data-boot-game] #root:has(> .bskel) { background: #05070c; }
       html[data-boot-chat] .bskel-chat { display: flex; }
       .bskel-docs { display: none; }
       /* Keep the navigation and creator row while the post shape is unknown. */
@@ -1366,27 +1363,17 @@
       @media (max-width: 639px) {
         html[data-theme="immersive"] .bskel-feed-card { display: flex; flex-direction: column; margin: 0 -8px; padding: 22px 0; border: 0; border-bottom: 1px solid rgba(255,255,255,.12); border-radius: 0; background: transparent; }
         html[data-theme="immersive"] .bskel-feed-card[data-skeleton-first] { padding-top: 0; }
-        html[data-theme="immersive"] .bskel-feed-card[data-skeleton-first] .bskel-media { order: -1; }
         html[data-theme="immersive"] .bskel-feed-card[data-skeleton-first] .bskel-media { aspect-ratio: 9/16; }
         html[data-theme="immersive"] .bskel-feed-card :is(.bskel-header,.bskel-caption,.bskel-actions) { margin-left: 16px; margin-right: 16px; }
         html[data-theme="immersive"] .bskel-media { border-radius: 0; }
-        /* The first posts (src/boot/first-posts.ts): pictures from edge to edge, words 14px in, the
-           author under the picture. All are videos, but for a boosted post on top. */
+        /* The first posts (src/boot/first-posts.ts): pictures from edge to edge, words 14px in. */
         html[data-theme="immersive"] .bfirst { position: relative; margin-bottom: 12px; }
         html[data-theme="immersive"] .bfirst > :not(.bskel-media) { margin-left: 14px; margin-right: 14px; }
         html[data-theme="immersive"] .bfirst[data-skeleton-first] > .bskel-media { aspect-ratio: var(--ratio, 16/9); }
-        html[data-theme="immersive"] .bfirst-of-comic[data-skeleton-first] > .bskel-media { order: 0; aspect-ratio: auto; }
-        html[data-theme="immersive"] .bfirst-of-video > .bskel-media { order: -1; }
-        html[data-theme="immersive"] .bfirst-of-image[data-skeleton-first] > .bskel-header { margin-top: 10px; }
-        html[data-theme="immersive"] .bfirst-of-wide > .bskel-header { margin: 10px 28px 0; }
-        html[data-theme="immersive"] .bfirst:is(.bfirst-of-image, .bfirst-of-comic, .bfirst-of-wide) > .bfirst-words { padding-top: 14px; }
+        html[data-theme="immersive"] .bfirst-of-comic[data-skeleton-first] > .bskel-media { aspect-ratio: auto; }
+        html[data-theme="immersive"] .bfirst:is(.bfirst-of-image, .bfirst-of-comic, .bfirst-of-wide, .bfirst-of-video) > .bfirst-words { padding-top: 14px; }
         html[data-theme="immersive"] .bfirst-of-image > .bfirst-words:empty { padding-top: 16px; }
-        html[data-theme="immersive"] .bfirst:is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) > .bskel-header { gap: 8px; height: 37px; margin-top: 13px; }
-        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) .bskel-avatar { width: 30px; height: 30px; }
-        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) .bfirst-who { margin-top: -5.5px; }
-        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) .bfirst-name { font-size: 14px; line-height: 17px; }
-        html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) .bfirst-handle { margin-top: 4.5px; font-size: 12px; }
-        html[data-theme="immersive"] .bfirst:is(.bfirst-of-video, .bfirst-of-live, .bfirst-of-song) > .bfirst-words { padding-top: 0; }
+        html[data-theme="immersive"] .bfirst:is(.bfirst-of-live, .bfirst-of-song) > .bfirst-words { padding-top: 10px; }
         html[data-theme="immersive"] :is(.bfirst-of-video, .bfirst-of-wide, .bfirst-of-live, .bfirst-of-song) .bfirst-body { margin-bottom: 2px; }
         html[data-theme="immersive"] .bfirst:is(.bfirst-of-video, .bfirst-of-wide, .bfirst-of-live, .bfirst-of-song) > .bskel-actions { margin-top: 9.6px; }
         html[data-theme="immersive"] .bfirst:not(.bfirst-of-text) > .bfirst-meta { margin-top: 8px; }
@@ -1637,7 +1624,13 @@
               window.matchMedia('(min-width: 1024px)').matches &&
               !localStorage.getItem('dehub_token') && !localStorage.getItem('dehub_refresh_token')) ? 'public' : '');
         }
-        if (bootPath.toLowerCase() === '/arcade/gods-eye') document.documentElement.setAttribute('data-boot-globe', '');
+        // Same test as likelyStreet (arcade-view.ts): the street loads on its own night, never on the grey page.
+        if (/^(?:(?:\/app)?\/arcade|\/arcade\/street)$/i.test(bootPath) && 'WebGL2RenderingContext' in window) {
+          var bootView = new URLSearchParams(location.search).get('view');
+          if (bootView === 'street' || (bootView !== 'list' && localStorage.getItem('riftn.arcade.list') !== '1')) document.documentElement.setAttribute('data-boot-night', '');
+        }
+        // The dark a game's loading screen starts from (arcade/loaders/curtain.ts), never the grey page.
+        if (/^\/arcade\/(?!street$)[^/]+(?:\/[^/]+)?$/i.test(bootPath)) document.documentElement.setAttribute('data-boot-game', '');
         if (/^\/(?:docs|guides)(?:\/|$)/.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-docs', /^\/(?:guides|docs\/blog)\/[^/]+$/.test(bootPath) ? 'article' : 'page');
         }

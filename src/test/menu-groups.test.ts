@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NAV_ITEMS } from '@/constants/app.constants';
-import { MENU_GROUPS, MENU_UNGROUPED, favoritesGroup, groupMenuItems } from '@/components/app/navigation/menu-groups';
+import { DESKTOP_MENU_GROUPS, MENU_GROUPS, MENU_UNGROUPED, favoritesGroup, groupMenuItems } from '@/components/app/navigation/menu-groups';
 import { normaliseMenuLayout } from '@/lib/menu-layout';
 import { sanitiseMenuGroupMoves } from '@/lib/menu-group-moves';
 import { navItemId } from '@/components/app/navigation/nav-item-id';
@@ -21,13 +21,22 @@ describe('menu groups', () => {
     const groups = groupMenuItems(NAV_ITEMS);
     const labels = (id: string) => groups.find((group) => group.id === id)!.items.map((item) => item.label);
     expect(labels('discover').slice(0, 4)).toEqual(['Live TV', 'Music', 'Stages', 'Books']);
-    expect(labels('create')).toEqual(['My Files', 'Creator', 'Editor', 'Converter', 'Migrate', 'Packs']);
+    expect(labels('create')).toEqual(['My Files', 'Creator', 'Editor', 'Import', 'Packs']);
   });
 
   it('keeps Main to one 3x3 screen', () => {
     const main = groupMenuItems(NAV_ITEMS)[0];
     expect(main.id).toBe('main');
     expect(main.items.length).toBeLessThanOrEqual(9);
+  });
+
+  it('puts Arcade right above Communities on desktop only', () => {
+    const labels = (id: string, defs = MENU_GROUPS) => groupMenuItems(NAV_ITEMS, {}, defs).find((group) => group.id === id)!.items.map((item) => item.label);
+    const main = labels('main', DESKTOP_MENU_GROUPS);
+    expect(main[main.indexOf('Communities') - 1]).toBe('Arcade');
+    expect(labels('discover', DESKTOP_MENU_GROUPS)).not.toContain('Arcade');
+    expect(labels('main')).not.toContain('Arcade');
+    expect(labels('discover')).toContain('Arcade');
   });
 
   it('puts a page no group names at the end of the last group', () => {

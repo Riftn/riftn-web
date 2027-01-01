@@ -72,6 +72,7 @@ import {
   type ThreadedComment,
 } from '@/lib/comment-threads';
 import { profilePath } from '@/lib/profile-path';
+import { isAssistantAddress } from '@/lib/assistant';
 import { personName, personHandle } from '@/lib/person-name';
 import { dropReplyMention } from '@/lib/reply-mention';
 import { foldPhotoFollowUps } from '@/lib/comment-photo-groups';
@@ -190,6 +191,10 @@ export interface ThreadedCommentsProps<C extends ThreadedComment> {
   onEdit: (comment: C, content: string) => Promise<unknown>;
   onDelete: (comment: C) => void;
   onReact: (comment: C, reaction: PostReaction) => void;
+  /** What each comment has been tipped, by id. Left out, the rows carry no tip button. */
+  tips?: Record<string, { total: number; mine: boolean }> | null;
+  /** Tip whoever wrote it. */
+  onTip?: (comment: C) => void;
   /** Turns on the paperclip, GIFs and voice notes — tables with media columns only. */
   media?: ThreadedCommentsMedia;
   /** "Copy link" on a row. */
@@ -232,6 +237,8 @@ export function ThreadedComments<C extends ThreadedComment>({
   onEdit,
   onDelete,
   onReact,
+  tips,
+  onTip,
   media,
   permalink,
   loadLikers,
@@ -394,6 +401,12 @@ export function ThreadedComments<C extends ThreadedComment>({
     requestAnimationFrame(() => inputRef.current?.focus());
   }, [isAuthenticated, openLoginModal, setReplyTo, setText]);
 
+  const onTipRef = useRef(onTip);
+  onTipRef.current = onTip;
+  const handleTip = useCallback((id: string) => {
+    const comment = byIdRef.current.get(id);
+    if (comment) onTipRef.current?.(comment);
+  }, []);
   const handleReact = useCallback((id: string, reaction: PostReaction) => {
     const comment = byIdRef.current.get(id);
     if (!comment) return;
@@ -633,6 +646,9 @@ export function ThreadedComments<C extends ThreadedComment>({
         onEdit={handleEdit}
         onDelete={handleDelete}
         onUserPress={handleUserPress}
+        onTip={tips && onTip && !isAssistantAddress(comment.wallet_address) ? handleTip : undefined}
+        tipTotal={tips?.[comment.id]?.total}
+        viewerTipped={tips?.[comment.id]?.mine}
         permalink={permalink}
         {...extra}
       />

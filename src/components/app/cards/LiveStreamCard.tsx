@@ -967,7 +967,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     // Following the viewer's intent, not the element: a tab switch or a
     // stall paused the <video> and walked them out of the room ("left" in
     // chat, the count dropping) while they were still watching.
-    !!stream.isLive && !streamEnded && playbackWanted && !isOwnStream
+    !!stream.isLive && !streamEnded && playbackWanted && !isOwnStream,
+    true,
   );
 
   /*

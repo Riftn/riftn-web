@@ -40,14 +40,14 @@ export async function shrinkEventCover(file: File): Promise<File> {
   }
 }
 
-/** Upload an event picture to community-media and return its public URL. */
-export async function uploadEventCover(file: File): Promise<string> {
+/** Upload a cover picture to community-media and return its public URL. */
+export async function uploadEventCover(file: File, folder: 'events' | 'list-covers' = 'events'): Promise<string> {
   const ready = await shrinkEventCover(file);
   const ext = ready.type === 'image/png' ? 'png'
     : ready.type === 'image/webp' ? 'webp'
     : ready.type === 'image/gif' ? 'gif'
     : 'jpg';
-  const path = `events/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await supabase.storage
     .from('community-media')
     .upload(path, ready, { cacheControl: '31536000', contentType: ready.type || 'image/jpeg', upsert: false });

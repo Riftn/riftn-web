@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 
-export function useStreamPresence(streamId: string | undefined, isLive: boolean): number | null {
+export function useStreamPresence(streamId: string | undefined, isLive: boolean, opened = false): number | null {
   const [viewerCount, setViewerCount] = useState<number | null>(null);
   const { isAuthenticated, walletAddress } = useAuth();
 
@@ -30,7 +30,7 @@ export function useStreamPresence(streamId: string | undefined, isLive: boolean)
         presence = joinStreamPresence(streamId, (count) => {
           // This tab is one of them, so never "0 here" while it watches.
           if (!cancelled) setViewerCount(Math.max(1, count));
-        });
+        }, opened);
       })
       .catch(() => undefined);
 
@@ -38,7 +38,7 @@ export function useStreamPresence(streamId: string | undefined, isLive: boolean)
       cancelled = true;
       presence?.leave();
     };
-  }, [streamId, isLive, isAuthenticated, walletAddress]);
+  }, [streamId, isLive, opened, isAuthenticated, walletAddress]);
 
   return viewerCount;
 }

@@ -28,8 +28,9 @@ import type { NavItem } from '@/types/app.types';
 import { SidebarNavItem, NAV_LABEL_KEYS } from './SidebarNavItem';
 import { filterNavItems, exploreSearchHref } from './nav-search';
 import { navItemId } from './nav-item-id';
-import { defaultMenuGroupOf, MENU_GROUPS, MENU_OFF_BY_DEFAULT } from './menu-groups';
-import { draggedSection, railSectionOf, sortBySection, withTop, type RailSection } from './rail-groups';
+import { isLineMenu } from './nav-icon-keys';
+import { DESKTOP_MENU_GROUPS, desktopMenuGroupOf, MENU_OFF_BY_DEFAULT } from './menu-groups';
+import { draggedSection, railSectionOf, sortBySection, settleArcade, withTop, type RailSection } from './rail-groups';
 import { RailDivider, RailGroupHeader } from './RailGroupHeader';
 import { MENU_GROUP_MOVES_PREF_KEY, moveMenuTile, useMenuGroupMoves, writeMenuGroupMoves, type MenuGroupMoveTarget } from '@/lib/menu-group-moves';
 import { applyMenuGroupOrder, useMenuGroupOrder } from '@/lib/menu-group-order';
@@ -104,6 +105,7 @@ function RiftnWordmark({ light = false }: { light?: boolean }) {
   return (
     <span className="inline-block relative w-[135px] h-[40.6px] -top-[3px]">
       <img
+        data-riftn-logo="word"
         src={light ? riftnWordmarkInk : riftnWordmarkWhite}
         alt="Riftn"
         width={135}
@@ -352,9 +354,21 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   // The person's own order, dragged into place (hooks/use-drag-reorder).
   const { order: savedRailOrder, customised: railCustomised, save: saveRailOrder, reset: resetRailOrder } =
     useNavOrderEditor('rail', defaultRailIds);
+  const groupMoves = useMenuGroupMoves();
+  const [savedTop, saveTop] = useSavedIds('railTop');
+  const railItemById = useMemo(() => new Map(railItems.map((item) => [navItemId(item), item])), [railItems]);
+  const sectionOfId = useCallback((id: string): RailSection => {
+    const item = railItemById.get(id);
+    return item ? railSectionOf(item, id, groupMoves, savedTop) : 'riftn';
+  }, [railItemById, groupMoves, savedTop]);
   const orderedRailItems = useMemo(
-    () => applyNavOrder(railItems, savedRailOrder, navItemId),
-    [railItems, savedRailOrder],
+    () => settleArcade(
+      applyNavOrder(railItems, savedRailOrder, navItemId),
+      (item) => item.label === 'Arcade',
+      (item) => item.label === 'Communities',
+      (item) => sectionOfId(navItemId(item)),
+    ),
+    [railItems, savedRailOrder, sectionOfId],
   );
 
   // `isKidsMode` is in the deps because `filterNavItems` reads the lock
@@ -388,8 +402,10 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     return set;
   }, [railHidden, homeRailId, offByDefaultRailIds]);
   const [railEditing, setRailEditing] = useState(false);
-  // Colourful swaps the expanded rail's rows for the group tabs and coloured tiles.
-  const colourfulRail = themeChoice === 'colourful' && !isCollapsed && !navQuery && !railEditing;
+  // Colourful and Minimal swap the expanded rail's rows for the group tabs and tiles.
+  const tileRail = (themeChoice === 'colourful' || isLineMenu(themeChoice)) && !isCollapsed && !navQuery && !railEditing;
+  // Minimal keeps Switch account, Log out and Edit menu as rows under the tiles.
+  const lineRail = tileRail && isLineMenu(themeChoice);
   // Ticks only make sense with labels to tick, so Edit ends when the rail folds.
   useEffect(() => { if (isCollapsed) setRailEditing(false); }, [isCollapsed]);
   const railSplitHidden = !railSearching && !railEditing && hiddenRailSet.size > 0;
@@ -415,16 +431,9 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   // names. Folding is for the open rail only; the icon rail has no names to
   // unfold by, and search and Edit menu always show every row.
   const prefs = useUserPreferences();
-  const groupMoves = useMenuGroupMoves();
   const groupOrder = useMenuGroupOrder();
-  const [savedTop, saveTop] = useSavedIds('railTop');
   const [foldedGroups, saveFolded] = useSavedIds('railFolded');
-  const railSections = useMemo(() => applyMenuGroupOrder(MENU_GROUPS, groupOrder), [groupOrder]);
-  const railItemById = useMemo(() => new Map(railItems.map((item) => [navItemId(item), item])), [railItems]);
-  const sectionOfId = useCallback((id: string): RailSection => {
-    const item = railItemById.get(id);
-    return item ? railSectionOf(item, id, groupMoves, savedTop) : 'riftn';
-  }, [railItemById, groupMoves, savedTop]);
+  const railSections = useMemo(() => applyMenuGroupOrder(DESKTOP_MENU_GROUPS, groupOrder), [groupOrder]);
   const railGrouped = !isCollapsed && !railSearching;
   const isFolded = useCallback(
     (section: RailSection) => railGrouped && !railEditing && foldedGroups.includes(section),
@@ -446,7 +455,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     if (target === sectionOfId(id)) return;
     saveTop(withTop(savedTop, item, id, target === 'top'));
     if (target === 'top') return;
-    const moves = moveMenuTile(id, target, defaultMenuGroupOf(item) as MenuGroupMoveTarget | null);
+    const moves = moveMenuTile(id, target, desktopMenuGroupOf(item) as MenuGroupMoveTarget | null);
     if (moves) prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, moves);
   }, [saveRailOrder, railItemById, homeRailId, railIds, sectionOfId, saveTop, savedTop, prefs]);
   const { order: liveRailOrder, draggingId: draggingRailId, animateNextChange: animateRail, itemProps: railDragProps } = useDragReorder({
@@ -612,7 +621,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const renderRailRow = (item: NavItem, inMore = false) => {
     if (item.label === 'Assistant') {
       return (
-        <div key={item.label} {...rowProps(item, inMore)} data-rail-group={defaultMenuGroupOf(item) ?? undefined} className={rowClass(item)}>
+        <div key={item.label} {...rowProps(item, inMore)} data-rail-group={desktopMenuGroupOf(item) ?? undefined} className={rowClass(item)}>
         <NavLink
           draggable={false}
           ref={isAIActive ? setActiveItemEl : undefined}
@@ -655,7 +664,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     const isStagesItem = item.action === 'open-stages';
 
     return (
-      <div key={item.label} {...rowProps(item, inMore)} data-rail-group={defaultMenuGroupOf(item) ?? undefined} className={rowClass(item)}>
+      <div key={item.label} {...rowProps(item, inMore)} data-rail-group={desktopMenuGroupOf(item) ?? undefined} className={rowClass(item)}>
       <SidebarNavItem
         item={item}
         isActive={isActive}
@@ -755,7 +764,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                   <Suspense fallback={<img src={scrollerMark} alt="Riftn" width={22} height={28} />}>
                     <ChristmasLogo wordmark width={96} height={30} />
                   </Suspense>
-                ) : <img src={scrollerMark} alt="Riftn" width={22} height={28} />}
+                ) : <img data-riftn-logo="mark-tight" src={scrollerMark} alt="Riftn" width={22} height={28} />}
               </button>
               <button type="button" onClick={() => searchInputRef.current?.focus()} aria-label={t('sidebar.searchMenu')} className="flex size-11 items-center justify-end justify-self-end">
                 <Search className="size-6" />
@@ -794,11 +803,12 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                   )}
                 </Suspense>
               ) : theme === 'scroller' ? (
-                <img src={scrollerMark} alt="Riftn" width={24} height={31} />
+                <img data-riftn-logo="mark-tight" src={scrollerMark} alt="Riftn" width={24} height={31} />
               ) : !isCollapsed ? <RiftnWordmark light={isLightTheme} /> : isWarTheme ? (
                 <WarLogo src={dehubLogoCompact} alt="Riftn" className="h-[20px] w-[24px] object-contain" />
               ) : (
                 <img
+                  data-riftn-logo="mark"
                   src={isLightTheme ? dehubMarkBlack : dehubLogoCompact}
                   data-logo-ink={isLightTheme || undefined}
                   alt="Riftn"
@@ -963,7 +973,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
               ref={indicatorRef}
               data-sidebar-active-indicator
               className={cn(
-                colourfulRail && 'lg:hidden',
+                tileRail && 'lg:hidden',
                 "pointer-events-none absolute left-0 top-0 z-0 bg-gradient-to-br from-white/20 via-white/10 to-white/5 border border-white/30",
                 isLightTheme
                   ? "shadow-[0_2px_8px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(255,255,255,0.06)]"
@@ -975,7 +985,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
           )}
           {/* Rows live one level in, so `space-y` never lands a stray margin on
               the absolutely-positioned glass above. */}
-          {colourfulRail && (
+          {tileRail && (
             <div className="hidden lg:block">
               <Suspense fallback={null}>
                 <ColourfulRail
@@ -983,6 +993,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                   currentPath={activePath}
                   notificationCount={totalNotifUnread}
                   messageCount={messagesUnread}
+                  hidden={railHidden}
                 />
               </Suspense>
             </div>
@@ -990,9 +1001,11 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
           <div ref={railListRef} onClickCapture={onRailClickCapture} className={cn(
             "flex flex-col space-y-2 items-center",
             !isCollapsed && "lg:space-y-[2px] lg:items-stretch",
-            colourfulRail && "lg:hidden"
+            tileRail && !lineRail && "lg:hidden"
           )}>
-          {renderRailRows()}
+          {lineRail
+            ? <div className="flex flex-col items-center space-y-2 lg:hidden">{renderRailRows()}</div>
+            : renderRailRows()}
           {navQuery && visibleRailItems.length === 0 && !isCollapsed && (
             navQuery.trim().length >= 2
               ? <Suspense fallback={null}><SearchRequestPrompt query={navQuery} source="menu" compact className="mx-1 my-2" /></Suspense>

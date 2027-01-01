@@ -120,6 +120,7 @@ import Sparkles from "@/components/ui/cut-icons/assistant";
 
 
 import { QUICK_CHAT_REACTIONS } from '@/components/app/chat/reaction-options';
+import { pushRecent, recentFirst } from '@/lib/emoji';
 import { MoreReactionsButton } from '@/components/app/chat/MoreReactionsButton';
 import { ChatHoldSheet, isTouchHold, type ChatHoldAction } from '@/components/app/chat/ChatHoldSheet';
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
@@ -1618,7 +1619,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                         {groupGiftId(msg) ? (
                           <GroupGiftCard id={groupGiftId(msg)!} communityId={communityId} walletAddress={walletAddress} canTake={isAuthenticated && isMember} />
                         ) : msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
-                          <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full w-auto max-h-32 rounded mt-0.5" loading="lazy" />
+                          <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full w-auto max-h-48 rounded mt-0.5" loading="lazy" />
                         ) : msg.message_type === 'image' && msg.image_url ? (
                           <div className="mt-1" data-community-chat-image>
                             <a href={msg.image_url} target="_blank" rel="noopener noreferrer" className="block w-fit max-w-full">
@@ -1776,7 +1777,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                               className="w-auto p-1 bg-zinc-800 border-zinc-700 rounded-xl"
                             >
                               <div className="flex gap-0.5">
-                                {QUICK_CHAT_REACTIONS.map((emoji) => {
+                                {recentFirst(QUICK_CHAT_REACTIONS, 9).map((emoji) => {
                                   const isActive = walletAddress && msg.reactions?.[emoji]?.some(
                                     (a) => a.toLowerCase() === walletAddress.toLowerCase()
                                   );
@@ -1784,7 +1785,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                                     <button
                                       aria-pressed={!!isActive}
                                       key={emoji}
-                                      onClick={() => act.current.handleReact(msg.id, emoji)}
+                                      onClick={() => { pushRecent(emoji); act.current.handleReact(msg.id, emoji); }}
                                       className={`w-8 h-8 flex items-center justify-center text-sm rounded-lg transition-colors ${
                                         isActive ? 'bg-white/15 ring-1 ring-white/30' : 'hover:bg-zinc-700'
                                       }`}

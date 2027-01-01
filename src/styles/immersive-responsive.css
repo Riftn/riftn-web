@@ -150,10 +150,6 @@ html[data-theme='immersive'] [data-home-feed-body] [data-story-shelf] { margin-t
     /* 56px toolbar, 56px chip strip, then 24px to the media grid. */
     html[data-theme='immersive'] [data-home-tabs] { padding-block: 12px !important; }
     html[data-theme='immersive'] [data-im-guide] b { flex-shrink: 0; }
-    html[data-theme='immersive'] [data-im-guide]:not([data-compact]) > a:is([href="/app/messages"], [href="/app/profile"]) {
-      margin-top: 12px;
-      box-shadow: 0 -7px 0 -6px #444;
-    }
     html[data-theme='immersive'] [data-channel-tabs] {
       max-width: 100%;
       overscroll-behavior-inline: contain;

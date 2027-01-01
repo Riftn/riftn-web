@@ -142,7 +142,7 @@ export function hologram(stage: T.Object3D, tint: string, fine: boolean, { ray, 
   const parts = [light, dust.material as T.ShaderMaterial];
   // A ring runs out over the stones when someone steps up.
   const ring = new T.Mesh(new T.PlaneGeometry(1, 1), arrival(tint)); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; ring.renderOrder = 2; ring.visible = false; stage.add(ring);
-  let still: T.Texture | null = null, stillId = '', video: T.Texture | null = null, own = false, drawn = 0, on = false, power = 0, since = 9, first = true;
+  let still: T.Texture | null = null, stillId = '', video: T.Texture | null = null, own = false, drawn = 0, on = false, power = 0, lit = 0, since = 9, first = true;
   const show = () => {
     const map = video ?? still;
     light.uniforms.map.value = map;
@@ -169,10 +169,11 @@ export function hologram(stage: T.Object3D, tint: string, fine: boolean, { ray, 
       if (element) { video = element instanceof HTMLCanvasElement ? new T.CanvasTexture(element) : new T.VideoTexture(element); video.colorSpace = T.SRGBColorSpace; video.generateMipmaps = false; video.minFilter = T.LinearFilter; }
       show();
     },
-    /** free: how much of the corner is still waiting for a host. Its light stands there either way. */
-    tick(time: number, dt: number, pixels: number, free: number, loud: number) {
+    /** free: how much of the corner is still waiting for a host. Its light stands there either way. over: the mouse is on its microphone. */
+    tick(time: number, dt: number, pixels: number, free: number, loud: number, over: boolean) {
+      lit += ((over ? 1 : 0) - lit) * (1 - Math.exp(-12 * dt));
       power += ((on ? 1 : 0) - power) * (1 - Math.exp(-2.4 * dt));
-      mic.material.uniforms.time.value = ray.material.uniforms.time.value = time; mic.set(index, stage, at.compose(place.set(0, 2.95 + Math.sin(time * 0.8) * 0.07, 0), turn.setFromAxisAngle(UP, time * 0.5), grow.setScalar(1.36)), free > 0.02 ? free : 0);
+      mic.material.uniforms.time.value = ray.material.uniforms.time.value = time; mic.set(index, stage, at.compose(place.set(0, 2.95 + Math.sin(time * 0.8) * 0.07, 0), turn.setFromAxisAngle(UP, time * 0.5), grow.setScalar(1.36 + 0.14 * lit)), free > 0.02 ? free * (1 + 0.9 * lit) : 0);
       root.visible = power > 0.01; since += dt;
       const flash = Math.exp(-since * 1.7) * T.MathUtils.smoothstep(since, 0, 0.12); const tall = 1 + flash * 2.2; ray.set(index, stage, at.compose(place.set(0, BASE + 2.85 * tall, 0), turn.identity(), grow.set(1, tall, 1)), Math.max(power, free * 0.42) * (1 + loud * 0.4) + flash * 5);
       ring.visible = since < 2.4; ring.scale.setScalar(26); ring.material.uniforms.far.value = 1 - (1 - Math.min(1, since / 2.4)) ** 2.4; ring.material.uniforms.time.value = time;

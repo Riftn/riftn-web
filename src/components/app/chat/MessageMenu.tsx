@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { EmojiPanel } from '@/components/app/emoji/EmojiPanel';
-import { pushRecent, readRecents } from '@/lib/emoji';
+import { pushRecent, recentFirst } from '@/lib/emoji';
 import { InlineEmoji } from '@/components/app/emoji/EmojiText';
 import { ChatReactorsList, reactionEntries, reactorCount, type ReactorsSource } from './ChatReactorsList';
 import { ReactorFaces } from './ReactorFaces';
@@ -205,9 +205,10 @@ export function MessageMenu({ point, onClose, quickReactions, mine = [], onReact
 
   // With the chevron, the row side-scrolls: this person's recent reactions
   // first, then the usual quick ones, so the ones they use sit up front.
-  const [recent] = useState(() => readRecents().filter((e) => !/^:.*:$/.test(e)));
+  // Read again on every open: this menu stays mounted while the list grows.
+  const quick = useMemo(() => (open && quickReactions ? recentFirst(quickReactions) : []), [open, point?.x, point?.y, quickReactions]); // eslint-disable-line react-hooks/exhaustive-deps
   const chips = !quickReactions ? [] : allowMore
-    ? [...new Set([...recent, ...quickReactions])].slice(0, 24)
+    ? quick
     : quickReactions.slice(0, width > MENU_W ? 10 : 7);
 
   if (typeof document === 'undefined') return null;

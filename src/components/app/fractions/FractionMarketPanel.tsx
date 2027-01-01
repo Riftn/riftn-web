@@ -20,6 +20,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Loader2, Tag, HandCoins, Users, Clock } from "lucide-react";
+import Send from '@/components/ui/cut-icons/send';
 import Plus from "@/components/ui/cut-icons/add";
 
 import {
@@ -41,6 +42,7 @@ import { toast } from 'sonner';
 import { BuyFractionDrawer } from './BuyFractionDrawer';
 import { MakeOfferDrawer } from './MakeOfferDrawer';
 import { SellFractionsDrawer } from './SellFractionsDrawer';
+import { SendFractionsDrawer } from './SendFractionsDrawer';
 import { WholeSaleBanner } from './WholeSaleBanner';
 import { SellerTrustBadge } from './SellerTrustBadge';
 import { SettlementRail } from './SettlementRail';
@@ -65,6 +67,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const [sellOpen, setSellOpen] = useState(false);
+  const [sendOpen, setSendOpen] = useState(false);
   const [offerOpen, setOfferOpen] = useState(false);
   const [buyListing, setBuyListing] = useState<FractionListing | null>(null);
 
@@ -148,6 +151,13 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
           post={post}
           open={sellOpen}
           onOpenChange={setSellOpen}
+        />
+        <SendFractionsDrawer
+          tokenId={tokenId}
+          chainId={chainId}
+          post={post}
+          open={sendOpen}
+          onOpenChange={setSendOpen}
         />
         <BuyFractionDrawer
           listing={buyListing}
@@ -256,8 +266,8 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                           {isMine ? (
                             <Button
                               size="sm"
-                              variant="ghost"
-                              className="text-red-400 hover:text-red-300 text-xs mt-1 h-7 px-2"
+                              variant="secondary"
+                              className="text-xs mt-1 h-7 px-3"
                               onClick={() => handleCancelListing(listing)}
                               disabled={cancelListing.isPending}
                             >
@@ -288,6 +298,15 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                 >
                   <Plus className="w-4 h-4 mr-2" />
                   {t('fractions.sellYourFractions', { held })}
+                </Button>
+              )}
+              {holdsFractions && (
+                <Button
+                  onClick={() => setSendOpen(true)}
+                  className="w-full bg-white/10 hover:bg-white/20 text-white border border-white/20"
+                >
+                  <Send className="w-4 h-4 mr-2" />
+                  {t('fractions.giftTitle')}
                 </Button>
               )}
               {!holdsEverything && (
@@ -356,8 +375,8 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                           {isBuyer ? (
                             <Button
                               size="sm"
-                              variant="ghost"
-                              className="text-red-400 hover:text-red-300 text-xs mt-1 h-7 px-2"
+                              variant="secondary"
+                              className="text-xs mt-1 h-7 px-3"
                               onClick={() => handleCancelOffer(offer)}
                               disabled={cancelOffer.isPending}
                             >
@@ -379,8 +398,8 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                               </Button>
                               <Button
                                 size="sm"
-                                variant="ghost"
-                                className="text-red-400 hover:text-red-300 text-xs h-7 px-2"
+                                variant="secondary"
+                                className="text-xs h-7 px-3"
                                 onClick={() =>
                                   reject.mutate({ offerId: offer.id, tokenId: offer.token_id })
                                 }
@@ -398,8 +417,8 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                               ) : null}
                               <Button
                                 size="sm"
-                                variant="ghost"
-                                className="text-red-400 hover:text-red-300 text-xs h-7 px-2"
+                                variant="secondary"
+                                className="text-xs h-7 px-3"
                                 onClick={() => reject.mutate({ offerId: offer.id, tokenId: offer.token_id })}
                                 disabled={reject.isPending}
                                 data-decline-offer

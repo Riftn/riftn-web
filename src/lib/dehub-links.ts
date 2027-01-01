@@ -535,6 +535,7 @@ export const dehubLinkFor = {
   profile: (username: string) => `${shareOrigin()}/${encodeURIComponent(username)}`,
   community: (slug: string) => `${shareOrigin()}/app/communities/${encodeURIComponent(slug)}`,
   communityInvite: (code: string) => `${shareOrigin()}/app/communities/join/${encodeURIComponent(code)}`,
+  listInvite: (token: string) => `${shareOrigin()}/app/lists/join/${encodeURIComponent(token)}`,
   store: (store: Parameters<typeof storePath>[0]) => `${shareOrigin()}${storePath(store)}`,
   listing: (listing: Parameters<typeof listingPath>[0]) => `${shareOrigin()}${listingPath(listing)}`,
   event: (eventNumber: string | number) => `${shareOrigin()}/app/events/${eventNumber}`,

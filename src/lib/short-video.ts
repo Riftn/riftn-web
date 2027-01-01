@@ -8,6 +8,7 @@
  * @module lib/short-video
  */
 
+import { shownVisibility } from '@/lib/post-visibility';
 import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 import { getMediaUrl } from '@/lib/api/dehub';
 import { postVideoSet } from '@/features/post/lib/video-set';
@@ -109,7 +110,7 @@ export function mapToShortVideo(nft: any, index: number): ShortVideo & { duratio
     id,
     type: 'short',
     articleSlug: nft.articleSlug,
-    visibility: nft.visibility,
+    visibility: shownVisibility(nft),
     quotePolicy: nft.quotePolicy,
     spoilerText: nft.spoilerText,
     contentRating: nft.contentRating,
@@ -130,7 +131,7 @@ export function mapToShortVideo(nft: any, index: number): ShortVideo & { duratio
       isLocked: nft.streamInfo?.isLockContent,
       lockedPrice: nft.streamInfo?.lockContentAmount ?? nft.streamInfo?.lockAmount,
       subscriberPlans: nft.plansDetails ?? nft.plans,
-      visibility: nft.visibility,
+      visibility: shownVisibility(nft),
     }),
     storyboard: toStoryboard(nft.storyboard),
     isShort: nft.postType === 'short' || nft.isShort === true,

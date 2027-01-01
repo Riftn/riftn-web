@@ -40,9 +40,11 @@ import { useFractionPurchase } from '@/hooks/use-fraction-checkout';
 import { useSellerStats, TOTAL_FRACTIONS, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import { useTokenPrices } from '@/hooks/use-token-prices';
 import { useAuth } from '@/contexts/AuthContext';
+import { OwnersSection } from './OwnersSection';
 import { SellerTrustBadge } from './SellerTrustBadge';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { PersonName } from '@/components/app/person/PersonName';
+import { formatCount } from '@/lib/format-count';
 import { fitImage } from '@/lib/media-url';
 
 interface BuyFractionDrawerProps {
@@ -62,7 +64,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
 
-  const { available, book, unsure, checking, quote, setQuote, canSubmit, submit } =
+  const { available, cap, book, unsure, checking, quote, setQuote, canSubmit, submit } =
     useFractionPurchaseGuard(open ? listing : null, walletAddress, quantity);
   const busy = checking || buy.isPending || claim.isPending;
 
@@ -166,7 +168,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
             <div className="space-y-3" data-fraction-quantity>
               <div className="flex items-baseline justify-between">
                 <label className="text-sm text-zinc-400">{t('fractions.howMany')}</label>
-                {book.data && <span className="text-xs text-zinc-400">{t('fractions.availableCount', { count: available })}</span>}
+                {book.data && <span className="text-xs text-zinc-400">{cap ? t('fractions.upToPerPerson', { n: formatCount(cap), defaultValue: 'Up to {{n}} per person' }) : t('fractions.availableCount', { count: available })}</span>}
               </div>
               <div className="flex items-center gap-3">
                 <Slider
@@ -279,6 +281,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
               </>
             )}
           </Button>
+          <OwnersSection tokenId={listing.token_id} />
         </div>
       </DrawerContent>
     </Drawer>

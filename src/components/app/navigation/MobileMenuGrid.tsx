@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { House, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -19,10 +19,10 @@ import { applyMenuOrder } from '@/lib/nav-order';
 import { useHomeShortcuts, useNavOrderEditor } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
 import { navItemId } from './nav-item-id';
-import { menuIconKey } from './nav-icon-keys';
+import { isLineMenu, menuIconKey } from './nav-icon-keys';
 
 export { menuIconKey };
-import { defaultMenuGroupOf } from './menu-groups';
+import { MenuHomeContext } from './menu-groups';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { MENU_GROUP_MOVES_PREF_KEY, isMenuGroupId, moveMenuTile, useMenuGroupMoves, writeMenuGroupMoves } from '@/lib/menu-group-moves';
 import { MENU_FAVORITES_PREF_KEY, toggleMenuFavorite, writeMenuFavorites } from '@/lib/menu-favorites';
@@ -142,6 +142,7 @@ interface MobileMenuGridProps {
 
 export function MobileMenuGrid({ items, searching = false, currentPath, notificationCount, messageCount, onNavigate, columns = 4, showHint = true, favorites = false, onFavoriteDrop }: MobileMenuGridProps) {
   const { themeChoice } = useAppTheme();
+  const menuHomeOf = useContext(MenuHomeContext);
   const big = columns === 3;
   const { t } = useTranslation();
   const onHome = isHomePath(currentPath);
@@ -179,7 +180,7 @@ export function MobileMenuGrid({ items, searching = false, currentPath, notifica
     if (groupId && isMenuGroupId(groupId)) {
       const item = byId.get(id);
       if (!item || !items.some((i) => navItemId(i) === id)) return false;
-      const moves = moveMenuTile(id, groupId, defaultMenuGroupOf(item) ?? 'riftn');
+      const moves = moveMenuTile(id, groupId, menuHomeOf(item) ?? 'riftn');
       if (!moves) return false;
       prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, moves);
       return true;
@@ -268,8 +269,10 @@ export function MobileMenuGrid({ items, searching = false, currentPath, notifica
             <House aria-hidden className="size-4 shrink-0" />{t(pins.includes(draggingId) ? 'nav.dropToUnpinHome' : 'nav.dropToPinHome')}
           </span>
         </div>, document.body)}
-      <nav className={cn('grid gap-2', big ? 'grid-cols-3' : 'grid-cols-4')} data-menu-reorder={draggingId ? 'dragging' : 'idle'}>
+      <nav className={cn('grid gap-2', big ? 'grid-cols-3' : 'grid-cols-4')} data-menu-cols={big ? 3 : 4} data-menu-reorder={draggingId ? 'dragging' : 'idle'}>
         {order.map((id) => byId.get(id)).filter((item): item is NavItem => !!item).map(renderNavTile)}
+        {/* Empty cells, so a short last row still closes the grid (minimal-menu.css shows as many as it needs). */}
+        {isLineMenu(themeChoice) && [0, 1, 2].map((i) => <div key={`cell-${i}`} aria-hidden data-menu-cell />)}
       </nav>
       {!searching && showHint && customised && (
         <div data-menu-edit-actions className="mt-3 flex justify-center">

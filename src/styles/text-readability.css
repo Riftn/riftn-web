@@ -77,6 +77,7 @@ html:is([data-theme='light'], [data-system-tone='light']) :is(.bg-red-500, .bg-r
 
 /* Side panel "View all": its bar is transparent on paper, so the dark-bar
    white type rule (bg-zinc-900/90 *) left the label white on paper. */
-html:is([data-theme='light'], [data-system-tone='light']) :is([data-view-all], [data-view-all] *):not(#_):not(#_) {
+html:is([data-theme='light'], [data-system-tone='light']) [data-view-all]:not(#_):not(#_),
+html:is([data-theme='light'], [data-system-tone='light']) [data-view-all] *:not(#_):not(#_) {
   color: var(--ink-muted, #444) !important;
 }

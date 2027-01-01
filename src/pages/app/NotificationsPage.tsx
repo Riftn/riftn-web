@@ -36,7 +36,7 @@ import { notificationHasRequestCard, requestCardQueries } from '@/lib/notificati
 import { useBoostHold } from '@/hooks/use-boost-hold';
 import { useFollow } from '@/hooks/use-follow';
 import { useFollowStatus } from '@/hooks/use-follow-status';
-import { Music, FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, BellRing, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Filter as FilterIcon } from "lucide-react";
+import { FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, BellRing, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Filter as FilterIcon } from "lucide-react";
 import MessageSquareText from "@/components/ui/cut-icons/messages";
 import Users from "@/components/ui/cut-icons/communities";
 import Check from "@/components/ui/cut-icons/check";
@@ -98,6 +98,7 @@ import dehubMarkWhite from '@/assets/dehub-mark-white.png';
 import { useQueries, useQuery, useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 
 import { socialAccount } from '@/hooks/use-social-avatar';
+import { SongRecord } from "@/components/app/audio/SongRecord";
 import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, deviceWidth, extractAvatarPath } from '@/lib/media-url';
 import { stageLiveSentence, stageReminderSentence, stageNotificationPath } from '@/lib/stage-notifications';
 import { ClearNotificationsControl } from '@/components/app/notifications/ClearNotificationsControl';
@@ -132,19 +133,21 @@ const InviteCodeClaimCard = lazy(() => import('@/components/app/affiliate/Invite
 // ============================================================================
 // NotificationPostCards — fetches full NFT data and renders real feed cards
 // ============================================================================
-function LikedPostTile({ id, thumbnail, postType, viewer, onOpen }: {
-  id: number; thumbnail?: string; postType?: string; viewer?: string | null; onOpen: () => void;
+function LikedPostTile({ id, thumbnail, postType, quotedType, viewer, avatar, onOpen }: {
+  id: number; thumbnail?: string; postType?: string; quotedType?: string; viewer?: string | null; avatar?: string; onOpen: () => void;
 }) {
-  const audio = /audio|music|song/i.test(postType ?? '');
-  const Icon = audio ? Music : FileText;
+  const kind = quotedType ?? postType ?? '';
+  const audio = /audio|music|song/i.test(kind);
+  // A live has only its last frame to show, often an ending card: every live gets the same tile instead.
+  const live = kind === 'live';
   const width = deviceWidth(44);
-  const path = thumbnail?.trim();
+  const path = live ? undefined : thumbnail?.trim();
   const direct = path && cdnImage(/^https?:\/\//i.test(path) ? path : DEHUB_CDN_BASE + path.replace(/^\/+/, ''), { width });
   const [failed, setFailed] = useState<string[]>([]);
   const primary = direct && !failed.includes(direct) ? direct : undefined;
   const { data: cover } = useQuery({
     queryKey: ['notification-post-thumbnail', viewer?.toLowerCase(), id],
-    enabled: !!viewer && audio && !primary,
+    enabled: !!viewer && audio && !quotedType && !primary,
     queryFn: async () => {
       const post = await getNFTInfo(String(id));
       if ((post.is_locked || post.streamInfo?.isLockContent) && !post.isUnlocked && !post.isOwner) return null;
@@ -159,7 +162,12 @@ function LikedPostTile({ id, thumbnail, postType, viewer, onOpen }: {
     <Link to={`/app/post/${id}`} onClick={e => { e.stopPropagation(); onOpen(); }}
       className="relative grid aspect-square w-10 min-w-0 place-items-center overflow-hidden rounded-lg bg-muted text-muted-foreground">
       <span className="sr-only">{appI18n.t('stories.goToPost', { defaultValue: 'Go to post' })} {id}</span>
-      <Icon aria-hidden className="size-5" />
+      {audio ? <SongRecord size={34} artist={avatar} /> : live ? (
+        <>
+          {avatar && <img src={avatar} alt="" className="absolute inset-0 size-full object-cover brightness-[0.4]" />}
+          <Radio aria-hidden className="relative size-5" style={{ color: "#fff" }} />
+        </>
+      ) : <FileText aria-hidden className="size-5" />}
       {src && !failed.includes(src) && (
         <img src={src} alt="" className="absolute inset-0 size-full object-cover" onError={() => setFailed(prev => [...prev, src])} />
       )}
@@ -167,10 +175,10 @@ function LikedPostTile({ id, thumbnail, postType, viewer, onOpen }: {
   );
 }
 
-function GroupedLikeTiles({ rows, viewer, onOpen }: {
-  rows: DeHubNotification[]; viewer?: string | null; onOpen: () => void;
+function GroupedLikeTiles({ rows, viewer, avatar, onOpen }: {
+  rows: DeHubNotification[]; viewer?: string | null; avatar?: string; onOpen: () => void;
 }) {
-  const posts = new Map<number, { thumbnail?: string; postType?: string }>();
+  const posts = new Map<number, { thumbnail?: string; postType?: string; quotedType?: string }>();
   for (const row of rows) {
     const listed = row.metadata?.likedPosts;
     for (const id of likedPostTokenIds(row)) {
@@ -180,6 +188,7 @@ function GroupedLikeTiles({ rows, viewer, onOpen }: {
       posts.set(id, {
         thumbnail: entry?.thumbnail || (own ? row.tokenThumbnail : undefined),
         postType: entry?.postType || (own ? row.postType : undefined),
+        quotedType: entry?.quotedType,
       });
       if (posts.size === 5) break;
     }
@@ -189,7 +198,7 @@ function GroupedLikeTiles({ rows, viewer, onOpen }: {
   return (
     <div className="mt-2 flex gap-1.5">
       {Array.from(posts, ([id, post]) => (
-        <LikedPostTile key={id} id={id} {...post} viewer={viewer} onOpen={onOpen} />
+        <LikedPostTile key={id} id={id} {...post} viewer={viewer} avatar={avatar} onOpen={onOpen} />
       ))}
     </div>
   );
@@ -1630,7 +1639,8 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
         return !notification.read;
       })
     : !notification.read;
-  const { walletAddress } = useAuth();
+  const { walletAddress, user: me } = useAuth();
+  const ownAvatar = walletAddress && me?.avatarImageUrl ? buildAvatarUrl(walletAddress, me.avatarImageUrl) : undefined;
   const postId = notification.tokenId ?? notification.comment?.tokenId;
   const hasSinglePost = postId != null && bundle.bundleType !== 'same-actor' &&
     (notification.type !== 'fraction_offer' || !!fractionOfferPath(notification.tokenId, notification));
@@ -2073,7 +2083,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
         )}
 
         {!selecting && bundle.bundleType === 'same-actor' && notification.type === 'like' && (
-          <GroupedLikeTiles rows={bundle.allNotifications} viewer={walletAddress} onOpen={markEngaged} />
+          <GroupedLikeTiles rows={bundle.allNotifications} viewer={walletAddress} avatar={ownAvatar} onOpen={markEngaged} />
         )}
 
         {/* Post preview snippet — for replies/mentions show the comment text, otherwise the post title */}
@@ -2345,6 +2355,7 @@ export function FilteredNotificationsSection() {
   return (
     <div data-notifications-page data-filtered-notifications className="mt-3">
       <button
+        data-settings-row=""
         type="button"
         onClick={() => setOpen(v => !v)}
         aria-expanded={open}

@@ -88,6 +88,8 @@ interface Registration {
 interface UserPreferencesContextValue {
   /** True once the current wallet's blob has been fetched from the server. */
   hydrated: boolean;
+  /** True only when that read worked: safe to save without the person asking for it. */
+  synced: boolean;
   register: (key: string, reg: Registration) => () => void;
   /** Optimistically set a preference and schedule a debounced server upsert. */
   setPref: (key: string, value: unknown) => void;
@@ -125,6 +127,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   const { walletAddress, isAuthenticated, isLoading } = useAuth();
 
   const [hydrated, setHydrated] = useState(false);
+  const [synced, setSynced] = useState(false);
 
   // key → registration. Refs so (un)registration never re-renders and the
   // appliers/readers are always the latest.
@@ -251,6 +254,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
       readyRef.current = false;
       blobRef.current = {};
       setHydrated(false);
+      setSynced(false);
       if (!signedOutRef.current) {
         signedOutRef.current = true;
         resetAppearance();
@@ -282,6 +286,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
 
     prevWalletRef.current = addr;
 
+    setSynced(false);
     let cancelled = false;
     (async () => {
       try {
@@ -314,6 +319,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
         applyBlob(server, true);
         readyRef.current = true;
         setHydrated(true);
+        setSynced(true);
       } catch {
         if (cancelled) return;
         readyRef.current = true;
@@ -379,8 +385,8 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   }, [upsertNow]);
 
   const value = useMemo<UserPreferencesContextValue>(
-    () => ({ hydrated, register, setPref, flushPref }),
-    [hydrated, register, setPref, flushPref],
+    () => ({ hydrated, synced, register, setPref, flushPref }),
+    [hydrated, synced, register, setPref, flushPref],
   );
 
   return (

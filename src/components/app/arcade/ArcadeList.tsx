@@ -2,7 +2,7 @@
  * Every game as a plain list: for a device without 3D, and for anyone who
  * would rather not walk. Makers look after their own games here.
  */
-import { useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -21,6 +21,7 @@ import { ArcadePricing } from '@/pages/app/ArcadePricing';
 import ArcadeScores from './ArcadeScores';
 import { ArcadeFilters, ArcadeFilterSheet, ArcadeFinderBar, NoGames, useArcadeFinder, Ways } from './ArcadeFinder';
 import { useArcadeListing, type ArcadeMaker, type ArcadePlace } from './arcade-places';
+import { openCurtain, prepareCurtain } from './loaders/curtain';
 import { ORIGINALS } from './originals';
 import './arcade-list.css';
 
@@ -47,8 +48,8 @@ function Maker({ maker }: { maker: ArcadeMaker }) {
 /** The Riftn Originals logo in the corner of a picture, on a soft shade so it reads on a bright one. */
 function OriginalsLogo() {
   return (
-    <span data-originals aria-hidden className="absolute left-0 top-0 w-[58%] bg-[radial-gradient(farthest-side_at_0_0,rgba(0,0,0,.62),transparent)] pb-[14%] pl-3 pt-3">
-      <svg viewBox={`0 0 ${ORIGINALS.width} ${ORIGINALS.height}`} className="w-1/2">
+    <span data-originals className="absolute left-0 top-0 w-[62%] bg-[radial-gradient(farthest-side_at_0_0,rgba(0,0,0,.5),transparent)] pb-[6%] pl-3 pt-3">
+      <svg role="img" aria-label="Riftn Originals" viewBox={`0 0 ${ORIGINALS.width} ${ORIGINALS.height}`} className="w-1/2 opacity-85">
         <path fill="#fff" fillRule="evenodd" d={ORIGINALS.path} />
       </svg>
     </span>
@@ -61,6 +62,10 @@ function Game({ place, first }: { place: ArcadePlace; first: boolean }) {
   const { listing } = place;
   const action = listing && t(listing.hidden ? 'arcade.showListing' : 'arcade.hideListing');
   const more: [string, string][] = [];
+  // A click that opens another tab leaves this one alone.
+  const opens = (href: string) => (event: MouseEvent) => {
+    if (!place.external && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) openCurtain(place, href);
+  };
   if (place.manualHref) more.push([place.manualHref, t('games.chestard.howTitle', { defaultValue: 'How to play' })]);
   if (place.onlineHref) more.push([place.onlineHref, t('copy.339071395687', { defaultValue: 'Wager' })]);
   if (place.slowHref) more.push(
@@ -84,15 +89,16 @@ function Game({ place, first }: { place: ArcadePlace; first: boolean }) {
   );
   return (
     <li data-game-card data-page-bento className="flex min-w-0 flex-col gap-3 rounded-2xl">
-      {place.soon ? <div className="flex flex-col gap-3">{face}</div> : <Link to={place.href} state={{ from: 'arcade' }} target={place.external ? '_blank' : undefined} rel={place.external ? 'noopener noreferrer' : undefined}
+      {place.soon ? <div className="flex flex-col gap-3">{face}</div> : <Link to={place.href} onClick={opens(place.href)} state={{ from: 'arcade' }} target={place.external ? '_blank' : undefined} rel={place.external ? 'noopener noreferrer' : undefined}
         className="group flex flex-col gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">{face}</Link>}
       <div data-on-scene className="flex flex-col gap-1">
-        <span className="text-xs leading-4 text-zinc-300">{place.by}</span>
-        <Maker maker={place.maker} />
+        {/* Our own games say who made them on the picture. */}
+        {!place.original && <span className="text-xs leading-4 text-zinc-300">{place.by}</span>}
+        {!place.original && <Maker maker={place.maker} />}
         {place.price && <span className="text-[13px] font-semibold leading-5 text-white">{place.price}</span>}
         {more.length > 0 && (
           <div className="flex flex-wrap gap-x-4">
-            {more.map(([href, words]) => <Link key={href} to={href} className="inline-flex min-h-11 items-center text-[13px] font-semibold text-white underline-offset-4 hover:underline">{words}</Link>)}
+            {more.map(([href, words]) => <Link key={href} to={href} onClick={opens(href)} className="inline-flex min-h-11 items-center text-[13px] font-semibold text-white underline-offset-4 hover:underline">{words}</Link>)}
           </div>
         )}
       </div>
@@ -162,6 +168,7 @@ function BuilderShelf() {
 export default function ArcadeList({ places, pending, failed, wallet }: { places: ArcadePlace[]; pending: boolean; failed: boolean; wallet: string | null }) {
   const { t } = useTranslation();
   const finder = useArcadeFinder(places);
+  useEffect(prepareCurtain, []);
   const wide = useMediaQuery('(min-width: 1280px)');
   const [filtering, setFiltering] = useState(false);
   const [board, setBoard] = useState<string | null>(null);

@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { postingCommunity } from '@/lib/posting-community';
 import { useOpenCreatePage } from '@/features/post/page/useOpenCreatePage';
 import { flushSync } from 'react-dom';
 import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
@@ -98,6 +99,7 @@ function usePostComposer() {
   const navigate = useNavigate();
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [postLiveMode, setPostLiveMode] = useState<'video' | undefined>();
+  const [community, setCommunity] = useState<string | undefined>();
   // From the Live feed, the post button opens the composer on Livestream.
   const openPostModal = useCallback(() => {
     if (/^\/(?:app\/)?(?:work|bounty)(?:\/|$)/.test(location.pathname)) {
@@ -105,6 +107,7 @@ function usePostComposer() {
       return;
     }
     setPostLiveMode(isOnLiveFeed(location.pathname) ? 'video' : undefined);
+    setCommunity(postingCommunity());
     setIsPostModalOpen(true);
   }, [location.pathname, navigate]);
   // Mount on first open, keep mounted afterwards (close animation).
@@ -112,7 +115,7 @@ function usePostComposer() {
   useEffect(() => {
     if (isPostModalOpen) setPostModalMounted(true);
   }, [isPostModalOpen]);
-  return { openPostModal, isPostModalOpen, setIsPostModalOpen, postLiveMode, postModalMounted };
+  return { openPostModal, isPostModalOpen, setIsPostModalOpen, postLiveMode, community, postModalMounted };
 }
 
 function ImmersiveSidebar() {
@@ -280,7 +283,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
     closeSearch();
     closeMenu();
   }, [menuQuery, addToHistory, navigate, closeSearch, closeMenu]);
-  const { openPostModal, isPostModalOpen, setIsPostModalOpen, postLiveMode, postModalMounted } = usePostComposer();
+  const { openPostModal, isPostModalOpen, setIsPostModalOpen, postLiveMode, community, postModalMounted } = usePostComposer();
 
   // Follower and following numbers under your name in the phone menu, like
   // the app's menu header. Falls back to the @handle when the counts are not
@@ -309,7 +312,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
       {/* Log in Button - shown at top when not authenticated */}
       {!isAuthenticated && (
         <div className="mb-4 pb-4 px-1">
-          <LiquidGlassBubble shimmer noBorder className="w-full box-border cursor-pointer border border-white/30 rounded-2xl" onClick={() => { closeMenu(); setIsPostModalOpen(true); }}>
+          <LiquidGlassBubble shimmer noBorder className="w-full box-border cursor-pointer border border-white/30 rounded-2xl" onClick={() => { closeMenu(); openPostModal(); }}>
             <div className="flex items-center justify-center gap-2 font-semibold text-base text-white py-1.5">
               <LogIn className="w-5 h-5" />
               {t('sidebar.logIn')}
@@ -319,9 +322,9 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
       )}
 
       {/* Who is signed in, and what they hold. The chip opens the wallet.
-          Right padding keeps the account switcher clear of the sheet's corner X. */}
+          The sheet's X sits in this row, the same size and style as the account switcher. */}
       {isAuthenticated && user && (
-        <div className="mb-3 flex items-center gap-3 pl-1 pr-8">
+        <div className="mb-3 flex items-center gap-2.5 px-1">
           <Avatar className="h-11 w-11 flex-shrink-0">
             {user.avatarImageUrl && user.address && (
               <AvatarImage src={buildAvatarUrl(user.address, user.avatarImageUrl)} alt="" className="object-cover" />
@@ -337,7 +340,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
               </BadgedName>
             </p>
             {menuFollowers != null || menuFollowing != null ? (
-              <p data-testid="menu-follow-counts" className="flex min-w-0 flex-wrap items-center gap-x-3 text-[13px] font-semibold text-zinc-400 tabular-nums">
+              <p data-testid="menu-follow-counts" className="flex min-w-0 flex-wrap items-center gap-x-2.5 text-[13px] font-semibold text-zinc-400 tabular-nums">
                 <button type="button" data-testid="menu-followers" onClick={() => openFollowList('followers')} className="flex min-w-0 items-center gap-1 py-1 -my-1 text-left">
                   <span className="flex-shrink-0 font-bold text-zinc-200">{compactCount(menuFollowers ?? 0)}</span>
                   <span className="min-w-0 truncate">{countWord(t('profile.followers'), menuFollowers)}</span>
@@ -355,6 +358,16 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
           <Suspense fallback={null}>
             <MenuAccountSwitcher onNavigate={closeMenu} />
           </Suspense>
+          <button
+            type="button"
+            onClick={closeMenu}
+            aria-label={t('common.close', 'Close')}
+            data-menu-chip
+            data-drawer-close
+            className="-ml-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-zinc-200"
+          >
+            <X className="h-[18px] w-[18px]" />
+          </button>
         </div>
       )}
 
@@ -545,7 +558,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
       {/* Post Modal */}
       {postModalMounted && (
         <Suspense fallback={null}>
-          <PostModal isOpen={isPostModalOpen} onClose={() => setIsPostModalOpen(false)} initialLiveMode={postLiveMode} />
+          <PostModal isOpen={isPostModalOpen} onClose={() => setIsPostModalOpen(false)} initialLiveMode={postLiveMode} initialCategory={community} />
         </Suspense>
       )}
     </>

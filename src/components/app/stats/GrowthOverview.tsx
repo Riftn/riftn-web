@@ -31,6 +31,7 @@ const MISSION_ICONS: Record<string, ThemeIconKey> = {
   registered: 'subscriptions',
   activeMonthly: 'communities',
   agents: 'assistant',
+  interactions: 'messages',
 };
 
 /** True from the first time the element is on screen, so its bar glides in view. */
@@ -69,7 +70,9 @@ function MissionCard({ mission, order, label, period, formatDate }: {
   const [card, seen] = useSeen<HTMLElement>();
   const title = t('statsGrowth.roadTo', { target: formatCount(mission.target), label });
   const percent = Math.min(100, mission.percent ?? 0);
-  const stage = mission.done
+  // A mission with one goal has no ladder to show.
+  const ladder = mission.steps.length > 1;
+  const stage = !ladder ? '' : mission.done
     ? t('statsGrowth.allDone')
     : t('statsGrowth.stage', { n: mission.stage, total: mission.steps.length });
   // Light themes draw the lit parts in ink for contrast.
@@ -82,7 +85,7 @@ function MissionCard({ mission, order, label, period, formatDate }: {
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="text-[15px] font-semibold leading-snug text-white">{title}</h3>
-          <p className="mt-0.5 text-xs leading-snug text-zinc-400 tabular-nums">{period} · {stage}</p>
+          <p className="mt-0.5 text-xs leading-snug text-zinc-400 tabular-nums">{[period, stage].filter(Boolean).join(' · ')}</p>
         </div>
         {mission.value != null && (
           <span className={cn('shrink-0 text-xl font-semibold tabular-nums text-white', ink)}>{percent}%</span>
@@ -123,8 +126,14 @@ function MissionCard({ mission, order, label, period, formatDate }: {
         </p>
       )}
 
+      {!!mission.peopleToday && (
+        <p className="mt-2 text-xs text-zinc-300 tabular-nums">
+          {t('statsGrowth.peopleToday', { value: formatCount(mission.peopleToday) })}
+        </p>
+      )}
+
       {/* One line of equal steps on phones: a wrapped row left its last step alone underneath. */}
-      <ol className="mt-3 flex gap-1 sm:flex-wrap sm:gap-1.5">
+      {ladder && <ol className="mt-3 flex gap-1 sm:flex-wrap sm:gap-1.5">
         {mission.steps.map((step, index) => {
           const open = !mission.done && index === mission.stage - 1;
           return (
@@ -143,7 +152,7 @@ function MissionCard({ mission, order, label, period, formatDate }: {
             </li>
           );
         })}
-      </ol>
+      </ol>}
     </article>
   );
 }
@@ -222,7 +231,7 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
         ) : (
           <ul className="mt-2 divide-y divide-[color-mix(in_srgb,currentColor_8%,transparent)]">
             {finished.map(item => (
-              <li key={item.key + item.target} className="flex items-center gap-3 py-2">
+              <li key={item.key + item.target + item.date} className="flex items-center gap-3 py-2">
                 <Check aria-hidden className="h-4 w-4 shrink-0 text-zinc-400" />
                 <span className="min-w-0 flex-1 text-sm text-white">
                   {t('statsGrowth.finishedItem', { target: formatCount(item.target), label: labelOf(item.key, item.label) })}
@@ -242,7 +251,7 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
 
       <div data-on-scene data-scene-pane="bar" className="space-y-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1 text-sm text-zinc-300">
-        <Link className="underline" to="/app/explore#new-members">{t('statsGrowth.meetNew')}</Link>
+        <Link className="underline" to="/app/meet">{t('statsGrowth.meetNew')}</Link>
         <Link className="underline" to="/app/explore">{t('statsGrowth.discover')}</Link>
         <a className="underline" href={USER_STATS_ENDPOINT}>{t('statsGrowth.source')}</a>
         <button type="button" className="underline" onClick={() => download(stats, true)}>{t('statsGrowth.csv')}</button>

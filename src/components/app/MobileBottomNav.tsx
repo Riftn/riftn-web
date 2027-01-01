@@ -3,6 +3,7 @@ import { isPhoneWelcome, supportsPhoneWelcome, watchPhoneWelcome } from '@/hooks
 import { useBottomNavHeld } from '@/lib/bottom-nav-hold';
 import { setPublicChatOnBar } from '@/lib/public-chat-on-bar';
 import { getFeedSearchState, parkFeedSearch } from '@/lib/feed-search';
+import { postingCommunity } from '@/lib/posting-community';
 import Film from "@/components/ui/cut-icons/editor";
 import { immersiveShortsEntry } from '@/lib/immersive-shorts';
 import Shorts from "@/components/ui/cut-icons/shorts";
@@ -29,7 +30,6 @@ import Store from "@/components/ui/cut-icons/store";
 import AtSign from "@/components/ui/cut-icons/usernames";
 import Megaphone from "@/components/ui/cut-icons/advertising";
 import ArrowDownToLine from "@/components/ui/cut-icons/converter";
-import FolderInput from "@/components/ui/cut-icons/migrate";
 import Target from "@/components/ui/cut-icons/target";
 import Handshake from "@/components/ui/cut-icons/affiliate";
 import { Gavel, IdCard, ScrollText, Loader2 } from "lucide-react";
@@ -157,8 +157,7 @@ export const BAR_LABEL_KEYS: Record<string, string> = {
   'Moderation': 'nav.moderation',
   'Connect AI': 'nav.connectAi',
   'Creators': 'nav.creators',
-  'Converter': 'nav.converter',
-  'Migrate': 'migrate.title',
+  Import: 'converter.import',
   'Compare Riftn': 'nav.compareRiftn',
   'Live TV': 'nav.liveTv',
   'Stores': 'stores.title',
@@ -211,8 +210,7 @@ const SCROLL_NAV_ITEMS = [
   { icon: FileText, label: 'Blog', path: '/docs/blog' },
   { icon: Briefcase, label: 'Careers', path: '/app/jobs' },
   { icon: Star, label: 'Creators', path: '/creators' },
-  { icon: ArrowDownToLine, label: 'Converter', path: '/converter' },
-  { icon: FolderInput, label: 'Migrate', path: '/migrate-youtube' },
+  { icon: ArrowDownToLine, label: 'Import', path: '/converter' },
   { icon: GlossaryIcon, label: 'Glossary', path: '/app/glossary' },
   { icon: ScrollText, label: 'Compare Riftn', path: '/compare' },
   { icon: Gamepad2, label: 'Arcade', path: '/arcade' },
@@ -375,6 +373,7 @@ export function MobileBottomNav() {
   const navHeld = useBottomNavHeld();
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [postLiveMode, setPostLiveMode] = useState<'video' | undefined>();
+  const [community, setCommunity] = useState<string | undefined>();
   // Mount on first open, keep mounted afterwards (close animation).
   const [postModalMounted, setPostModalMounted] = useState(false);
   useEffect(() => {
@@ -534,6 +533,7 @@ export function MobileBottomNav() {
       return;
     }
     setPostLiveMode(isOnLiveFeed(location.pathname) ? 'video' : undefined);
+    setCommunity(postingCommunity());
     setIsPostModalOpen(true);
   };
 
@@ -743,7 +743,7 @@ export function MobileBottomNav() {
       {!media && navColour === 'badge' && <Suspense fallback={null}><NavBadgeTint /></Suspense>}
       {postModalMounted && (
         <Suspense fallback={<ComposerOnItsWay />}>
-          <PostModal isOpen={isPostModalOpen} onClose={() => setIsPostModalOpen(false)} initialLiveMode={postLiveMode} />
+          <PostModal isOpen={isPostModalOpen} onClose={() => setIsPostModalOpen(false)} initialLiveMode={postLiveMode} initialCategory={community} />
         </Suspense>
       )}
       <AuthPrompt isOpen={showAuthPrompt} onClose={() => setShowAuthPrompt(false)} />

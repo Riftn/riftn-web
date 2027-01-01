@@ -295,8 +295,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Creator: ['create', 'creator studio', 'studio', 'tools', 'ai tools', 'generate', 'image', 'video', 'audio', 'music', 'voiceover', 'thumbnail', 'design', '3d'],
   // Nobody types "converter" looking for this — they type the platform
   // they're bringing content over from, or what they're trying to do with it.
-  Converter: ['youtube', 'yt', 'yt-dlp', 'import youtube', 'import video', 'migrate', 'migrate all', 'download', 'convert', 'tiktok', 'instagram', 'reel', 'reels', 'twitter', 'x', 'facebook', 'twitch', 'clip', 'kick', 'rumble', 'vimeo', 'dailymotion', 'reddit', 'bluesky', 'odysee', 'streamable', 'loom', 'tumblr', 'pinterest', 'snapchat', 'vk', 'rutube', 'bilibili'],
-  Migrate: ['migrate all', 'import channel', 'youtube channel', 'bulk import', 'back catalogue', 'move channel', 'move my channel', 'youtube', 'yt'],
+  'Import': ['converter', 'bulk import', 'import channel', 'youtube channel', 'back catalogue', 'move channel', 'move my channel', 'youtube', 'yt', 'yt-dlp', 'import youtube', 'import video', 'migrate', 'migrate all', 'download', 'convert', 'tiktok', 'instagram', 'reel', 'reels', 'twitter', 'x', 'facebook', 'twitch', 'clip', 'kick', 'rumble', 'vimeo', 'dailymotion', 'reddit', 'bluesky', 'odysee', 'streamable', 'loom', 'tumblr', 'pinterest', 'snapchat', 'vk', 'rutube', 'bilibili'],
   Notifications: ['alerts', 'activity', 'mentions', 'replies', 'likes', 'bell', 'notifs', 'pings', 'updates', 'new followers', 'tips'],
   Messages: ['dm', 'dms', 'direct messages', 'message', 'chat', 'chats', 'inbox', 'conversations', 'pm', 'private message', 'text', 'group chat', 'talk', 'contact'],
   Friends: ['friends', 'family', 'acquaintances', 'following', 'follow groups'],
@@ -400,6 +399,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Creators: ['creator program', 'creator programme', 'creator fund', 'ambassadors', 'partners', 'apply as creator', 'monetise', 'monetize', 'influencer'],
   'Get the App': ['apk', 'android', 'download', 'desktop app', 'windows', 'mac', 'linux', 'exe', 'mobile app', 'phone app', 'install', 'play store', 'ios', 'iphone', 'app store', 'testflight'],
   'Engagement checker': ['bot', 'bots', 'botted', 'fake likes', 'fake followers', 'bought likes', 'engagement', 'engagement checker', 'audit', 'twitter', 'x account'],
+  'Meet people': ['meet', 'new members', 'new people', 'find people', 'who to follow', 'swipe'],
   'Share to Riftn': ['share', 'share button', 'share link', 'add to website', 'website button', 'embed'],
   Podcasters: ['podcast', 'podcasts', 'podcaster', 'podcasters', 'episodes', 'show', 'podcast partner', 'partner kit'],
   GPUs: ['gpu', 'gpus', 'rent a gpu', 'graphics card', 'unreal', 'unreal engine', 'game engine', 'make a game', 'build games', 'vast', 'runpod', 'akash', 'cloud computer'],
@@ -436,7 +436,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
  */
 export const NAV_FIND_WORDS: Record<string, string> = {
   Home: 'home', Profile: 'profile', Explore: 'explore', Editor: 'editor',
-  Creator: 'creator', Converter: 'converter', Migrate: 'migrate', Notifications: 'notifications',
+  Creator: 'creator', 'Import': 'converter', Notifications: 'notifications',
   Messages: 'messages', Friends: 'profile', Communities: 'communities', Assistant: 'assistant', Settings: 'settings',
   Leaderboard: 'leaderboard', Bookmarks: 'bookmarks', Wallet: 'wallet',
   Events: 'events', Stages: 'stages', 'Feature Requests': 'featureRequests', Feedback: 'feedback',
@@ -447,7 +447,7 @@ export const NAV_FIND_WORDS: Record<string, string> = {
   Docs: 'docs', Blog: 'blog', Videos: 'videos', Shorts: 'shorts', Music: 'music', 'Live TV': 'liveTv',
   'Buy Tokens': 'buyTokens', 'Top 100': 'top100', 'AI Agents': 'agents',
   'Advertise on Riftn': 'advertising', Advertising: 'advertising', Premium: 'premium', Pricing: 'pricing', Creators: 'creators',
-  'Get the App': 'getTheApp', 'TV App': 'tvApp', Podcasters: 'podcasters', GPUs: 'gpus', 'Engagement checker': 'botCheck', 'Share to Riftn': 'shareButton', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
+  'Get the App': 'getTheApp', 'TV App': 'tvApp', Podcasters: 'podcasters', GPUs: 'gpus', 'Engagement checker': 'botCheck', 'Meet people': 'meetPeople', 'Share to Riftn': 'shareButton', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
   Planned: 'planned', 'Live Studio': 'liveStudio', Launchpad: 'launchpad',
   'NFT Market': 'fractions', 'My Files': 'myFiles', Books: 'books',
 };
@@ -508,6 +508,7 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Mic, label: "Podcasters", path: '/podcasters' },
   { icon: Cpu, label: "GPUs", path: '/gpu' },
   { icon: Search, label: 'Engagement checker', path: '/botcheck' },
+  { icon: Star, label: 'Meet people', path: '/meet' },
   { icon: Share, label: 'Share to Riftn', path: '/share' },
   { icon: Plug, label: "Connect AI", path: '/connect' },
   { icon: Chat, label: "Public Chat", path: '/chat' },

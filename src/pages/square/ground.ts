@@ -5,14 +5,48 @@ export const ground = { z: -15, rx: 35, rz: 30 };
 /** How close to a corner you have to be to see its host move and hear them well. */
 export const REACH = 17;
 
-/** The way a corner faces: the middle of the square, where people come in. */
-export const heading = ({ x, z }: { x: number; z: number }) => Math.atan2(2.5 - x, 13 - z);
+/** Where the radio stand is, at the edge so that the middle stays open, and how much room it takes. */
+export const STAND = { x: -26.5, z: -4.5, room: 3 };
+/** Where the busker sings: at the back on the other side, more than fifty metres from the radio, so that nobody hears both well. */
+export const BUSKER = { x: 23, z: -33, room: 1.6 };
+
+/** Where the street performers are, and how much room each of them takes. Everybody has seventeen metres or more to the next one. The two without a voice stand nearest to the stages, and the fortune teller has her tent on the lawn. */
+export const ACTS = { magician: { x: 28, z: -5.5, room: 2.5 }, statue: { x: 11.5, z: -17.5, room: 1.15 }, mime: { x: -11, z: -12.5, room: 1.3 }, crier: { x: 4.5, z: -36.5, room: 1.2 }, juggler: { x: -23, z: -32.5, room: 1.7 }, teller: { x: -37.74, z: -18.65, room: 1.6, face: 1.47 } };
+export type Act = keyof typeof ACTS;
+/** Where the dancers dance: to the left of the way in. */
+export const FLOOR = { x: -11, z: 8, room: 3 };
+/** And the other crew, across from them. */
+export const REVUE = { x: 11, z: -0.4, room: 3 };
+/** Where the food stalls stand, out on the lawn with the counter to the square. */
+export const STALLS = { cocoa: { x: 23.58, z: 10.51, room: 1.6 }, chestnuts: { x: -29.84, z: 5.14, room: 1.6 }, doughnuts: { x: 36.6, z: -23.66, room: 1.6 } };
+export type Stall = keyof typeof STALLS;
+/** Two tables with a game of chess on each, near the Town Hall. */
+export const CHESS = { x: -9, z: -36.5, room: 2.6 };
+/** Straight in from the edge of the square. */
+export const inward = ({ x, z }: { x: number; z: number }) => Math.atan2(-x / ground.rx ** 2, (ground.z - z) / ground.rz ** 2);
+/** The wishing fountain in the middle of the square. Its room ends a step from the rim. */
+export const FOUNTAIN = { x: -1, z: -18.5, room: 6 };
+/** Everything that people walk round, besides the stages. */
+export const SOLID = [STAND, BUSKER, FOUNTAIN, ...Object.values(ACTS), FLOOR, REVUE, ...Object.values(STALLS), CHESS];
+
+/** Whether something with a floor of its own stands there, so that no flowers or grass come up through it. */
+export const covered = (x: number, z: number) => SOLID.some(one => out(one.x, one.z) > 1 && Math.hypot(one.x - x, one.z - z) < one.room + 0.15);
+
+/** The street lamp that stood there has moved over. light.webp has its light on the new place too. */
+export const lampsRound = (lamps: [number, number][]) => lamps.map(([x, z]): [number, number] => Math.hypot(x - FOUNTAIN.x, z - FOUNTAIN.z) < FOUNTAIN.room ? [-10.5, -20.5] : [x, z]);
+
+/** The way a corner faces: the middle of the square, where people come in, unless it says otherwise. */
+export const heading = ({ x, z, face }: { x: number; z: number; face?: number }) => face ?? Math.atan2(2.5 - x, 13 - z);
 
 /** Where a step ends once the stages and the edge of the square have had their say. */
 export function settle(x: number, z: number, corners: Corner[]): [number, number] {
   for (const corner of corners) {
     const dx = x - corner.x, dz = z - corner.z, away = Math.hypot(dx, dz) || 0.001, clear = 3.5 * corner.s;
     if (away < clear) { x = corner.x + dx / away * clear; z = corner.z + dz / away * clear; }
+  }
+  for (const { x: ax, z: az, room } of SOLID) {
+    const sx = x - ax, sz = z - az, beside = Math.hypot(sx, sz) || 0.001;
+    if (beside < room) { x = ax + sx / beside * room; z = az + sz / beside * room; }
   }
   const over = out(x, z) / 0.985;
   return over > 1 ? [x / over, ground.z + (z - ground.z) / over] : [x, z];
@@ -64,3 +98,8 @@ export function nearest(x: number, z: number, corners: Corner[]) {
 
 /** How loud a host is from a distance: full up close, gone by the edge of the corner's reach. */
 export const loudness = (away: number, size = 1) => Math.min(1, Math.max(0, 1 - (away - 7 * size) / (REACH + 3 - 7 * size)));
+
+/** Who sits or lies on the ground is sent as walking (1) or running (2) without getting anywhere, on a spot of a half metre grid. Nobody else stands like that. */
+export type Rest = 0 | 1 | 2;
+export const restful = (x: number, z: number): [number, number] => [Math.round(x * 2) / 2, Math.round(z * 2) / 2];
+export const resting = (x: number, z: number, move: number): Rest => { const [ex, ez] = restful(x, z); return move && Math.abs(ex - x) < 0.02 && Math.abs(ez - z) < 0.02 ? move as Rest : 0; };

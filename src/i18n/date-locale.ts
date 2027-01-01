@@ -1,3 +1,4 @@
+import { arabicAge, isArabic, type AgeUnit } from './arabic-age';
 import { formatDistance, setDefaultOptions } from 'date-fns';
 import { ar, es, fr, nl, tr, enUS } from 'date-fns/locale';
 
@@ -52,6 +53,9 @@ export function formatRelativeTime(input: string | number | Date | null | undefi
     ['day', 86400000], ['hour', 3600000], ['minute', 60000],
   ];
   const [unit, size] = units.find(([, duration]) => elapsed >= duration) || ['second', Infinity];
+  if (style === 'narrow' && unit !== 'second' && isArabic(language)) {
+    return arabicAge(Math.floor(elapsed / size), unit as AgeUnit);
+  }
   try {
     return new Intl.RelativeTimeFormat(language.replace('_', '-'), { numeric: 'auto', style })
       .format(-Math.floor(elapsed / size), unit);

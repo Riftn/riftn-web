@@ -11,7 +11,8 @@
       --im-white: #f1f1f1;
     }
 
-    [data-immersive-desktop] [data-main-panel] {
+    /* New Year's sky stands behind the page (components/app/new-year). */
+    html:not([data-new-year]) [data-immersive-desktop] [data-main-panel] {
       background: var(--im-canvas) !important;
     }
     [data-immersive-page] {

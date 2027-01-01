@@ -9,7 +9,7 @@ interface Destination {
 }
 
 const destinations: Destination[] = [
-  { layout: 'people', parent: '/communities', paths: ['/friends'] },
+  { layout: 'people', parent: '/communities', paths: ['/friends', '/meet'] },
   { layout: 'list', parent: '/app/earnings', paths: ['/week'] },
   { layout: 'table', parent: '/arcade', paths: ['/playcoins'] },
   { layout: 'table', parent: '/profile', paths: ['/earnings'] },
@@ -32,6 +32,7 @@ const destinations: Destination[] = [
   { layout: 'feature', parent: '/books', paths: ['/book/:slug'] },
   { layout: 'feature', parent: '/cinema', paths: ['/cinema/:filmType/:filmId'] },
   { layout: 'feature', parent: '/communities', paths: ['/communities/join/:code'] },
+  { layout: 'feature', parent: '/friends', paths: ['/lists/join/:token'] },
   { layout: 'feature', parent: '/creator/flow', paths: ['/creator/flow/:id'], standalone: true },
   { layout: 'feature', parent: '/docs', paths: ['/depin'], standalone: true },
   { layout: 'feature', parent: '/events', paths: ['/events/:eventNumber'] },
@@ -72,7 +73,7 @@ const destinations: Destination[] = [
   { layout: 'list', parent: '/app', paths: ['/gpu'] },
   { layout: 'list', parent: '/dao', paths: ['/governance'] },
   { layout: 'list', parent: '/download', paths: ['/apk'], standalone: true },
-  { layout: 'list', parent: '/post/:postId', paths: ['/post/:postId/info'] },
+  { layout: 'list', parent: '/post/:postId', paths: ['/post/:postId/info', '/post/:postId/test'] },
   { layout: 'list', parent: '/settings', paths: ['/connect'], standalone: true },
   { layout: 'list', parent: '/work', paths: ['/work/disputes'] },
   { layout: 'market', parent: '/app/wallet', paths: ['/fractions'] },
@@ -105,7 +106,7 @@ const destinations: Destination[] = [
   { layout: 'settings', parent: '/profile', paths: ['/settings'] },
   { layout: 'stage', parent: '/apps/dev', paths: ['/apps/dev/run'], standalone: true },
   { layout: 'stage', parent: '/apps', paths: ['/apps/:slug'], standalone: true },
-  { layout: 'stage', parent: '/arcade', paths: ['/arcade/correspondence-chess', '/arcade/okey', '/arcade/sillycoin', '/arcade/streamwich', '/arcade/santa-dash', '/arcade/gratitude', '/arcade/spend', '/arcade/chestard', '/arcade/splurge', '/arcade/:slug', '/arcade/kings-gambit/online'], standalone: true },
+  { layout: 'stage', parent: '/arcade', paths: ['/arcade/correspondence-chess', '/arcade/okey', '/arcade/poker', '/arcade/sillycoin', '/arcade/streamwich', '/arcade/santa-dash', '/arcade/gratitude', '/arcade/spend', '/arcade/chestard', '/arcade/splurge', '/arcade/:slug', '/arcade/kings-gambit/online'], standalone: true },
   { layout: 'stage', parent: '/builder', paths: ['/builder/preview/:id'], standalone: true },
   { layout: 'stage', parent: '/stages', paths: ['/square'], standalone: true },
   { layout: 'status', parent: '/app', paths: ['*'], standalone: true },

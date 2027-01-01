@@ -29,15 +29,15 @@ export default function UploadPage() {
   const { openPostModal, isPostModalOpen } = useGlobalDropZone();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const cameFrom = (useLocation().state as { from?: string } | null)?.from;
+  const { from: cameFrom, community } = (useLocation().state as { from?: string; community?: string } | null) ?? {};
   // Whether the modal has actually been up yet: on the first render it is
   // still closed, and treating that as "closed again" would bounce straight
   // back to the feed before the composer ever appeared.
   const [wasOpen, setWasOpen] = useState(false);
 
   useEffect(() => {
-    openPostModal();
-  }, [openPostModal]);
+    openPostModal(undefined, community);
+  }, [openPostModal, community]);
 
   useEffect(() => {
     if (isPostModalOpen) setWasOpen(true);

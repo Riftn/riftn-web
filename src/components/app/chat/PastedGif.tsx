@@ -9,7 +9,7 @@ export function PastedGif({ url, onRemove, className }: { url: string; onRemove:
   const { t } = useTranslation();
   return (
     <div data-attach-preview="gif" className={cn('relative mb-2 w-fit', className)}>
-      <img src={outsideImage(url)} alt={t('emojiPicker.tabGif', 'GIF')} className="h-20 max-w-[200px] rounded-lg object-cover" />
+      <img src={outsideImage(url)} alt={t('emojiPicker.tabGif', 'GIF')} className="max-h-28 max-w-[200px] rounded-lg" />
       <button
         type="button"
         data-keep-dark

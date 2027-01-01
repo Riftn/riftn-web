@@ -20,6 +20,7 @@ vi.mock('@/lib/utils', () => ({ cn: () => '' }));
 vi.mock('@/components/app/navigation/ImmersiveSearch', () => ({ useImmersivePage: () => false }));
 vi.mock('@/components/app/page-kit/PageKit', () => ({ PageBody: 'div', PageIsland: 'div', PageSection: 'section', PageTabs: 'div' }));
 vi.mock('@/components/app/FeedbackLink', () => ({ FeedbackLink: () => null }));
+vi.mock('@/components/app/converter/BringTabs', () => ({ BringTabs: () => null }));
 vi.mock('@/components/app/converter/ImportDetailsDialog', () => ({ ImportDetailsDialog: () => null }));
 vi.mock('@/components/app/converter/PodcastImportSection', () => ({ PodcastImportSection: () => null }));
 vi.mock('@/components/app/mint/MintChainSheet', () => ({ MintChainSheet: () => null }));

@@ -29,6 +29,7 @@ import {
   AnswerCache,
   fetchPeople,
   guessPeople,
+  keepStill,
   normalizeMentionQuery,
   onMentionPeopleChange,
   rememberMentionPick,
@@ -409,7 +410,22 @@ export function UserMentionDropdown({
     [isOpen, q, includeLinks, _copy],
   );
   // People, then communities, then pages: one flat list for the arrow keys.
-  const users = useMemo(() => [...people, ...communities, ...pages], [people, communities, pages]);
+  // Each group waits for the one above it to be complete, and rows on screen
+  // keep their place until another letter is typed, so nothing slides away
+  // from under a finger or the mouse.
+  const shownRef = useRef<{ q: string; rows: MentionUser[] }>({ q: '', rows: [] });
+  const peopleDone = !q || !!settled;
+  const communitiesDone = peopleDone && !!settledCommunities;
+  const users = useMemo(() => {
+    if (!isOpen) {
+      shownRef.current = { q: '', rows: [] };
+      return [];
+    }
+    const next = [...people, ...(peopleDone ? communities : []), ...(communitiesDone ? pages : [])];
+    const rows = shownRef.current.q === q ? keepStill(shownRef.current.rows, next) : next;
+    shownRef.current = { q, rows };
+    return rows;
+  }, [isOpen, q, people, communities, pages, peopleDone, communitiesDone]);
   const loading = !!q && isOpen && !settled;
 
   // Ask the server. People and communities each show as they arrive: the

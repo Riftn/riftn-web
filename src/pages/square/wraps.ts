@@ -2,6 +2,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { haze, thin } from './light';
 import { mouths } from './arms';
+import { JOINTS, told } from './moves';
 import { pose } from './phones';
 
 /** The bones in a body: the neck, the head, and from there on eleven a side: seven from the collarbone to the fingers, then four from the thigh to the toes. */
@@ -63,10 +64,10 @@ function scarf() {
 
 /** For a shader of something somebody `hold`s or has on: their numbers, and how a joint of theirs is turned and moved right now. */
 export const JOINT = `
-  uniform sampler2D moves, rows; uniform float tall, time; attribute vec2 hold;
+  ${told(JOINTS)} uniform sampler2D rows; uniform float tall, time; attribute vec2 hold;
   vec4 cell(int i) { return texelFetch(rows, ivec2(i, int(hold.x)), 0); } ${pose}
-  vec4 swing(vec3 pose, int which) { vec4 q = texelFetch(moves, ivec2(which * 2, int(pose.x)), 0), r = texelFetch(moves, ivec2(which * 2, int(pose.y)), 0); return normalize(mix(q, dot(q, r) < 0. ? -r : r, pose.z)); }
-  vec3 shift(vec3 pose, int which) { return mix(texelFetch(moves, ivec2(which * 2 + 1, int(pose.x)), 0).xyz, texelFetch(moves, ivec2(which * 2 + 1, int(pose.y)), 0).xyz, pose.z) * tall; }
+  vec4 swing(vec3 pose, int which) { vec4 q = told(which * 2, pose.x), r = told(which * 2, pose.y); return normalize(mix(q, dot(q, r) < 0. ? -r : r, pose.z)); }
+  vec3 shift(vec3 pose, int which) { return mix(told(which * 2 + 1, pose.x).xyz, told(which * 2 + 1, pose.y).xyz, pose.z) * tall; }
   vec3 spin(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }`;
 
 /** What people have on and give off in the cold: a scarf for most of them, and breath. One draw each, on the same moves the bodies play. */

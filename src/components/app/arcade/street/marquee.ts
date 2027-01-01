@@ -1,26 +1,32 @@
 /** Scoreboard artwork and picking share the same coordinates, including in the reflected scene. */
+export type Sight = '' | 'near' | 'far';
+export interface MarqueeRow { rank: number; name: string; value: string; avatar?: string; badge?: string }
+/** One game's page. */
 export interface Marquee {
+  id: string;
   title: string;
-  rows: { id: string; title: string; name: string; value: string; loading: boolean }[];
+  /** The game's own logo stands where the title would. */
+  logo?: string;
+  /** From far away, or on a phone, only the top 3 fit in letters big enough to read. */
+  big?: boolean;
+  /** More pages to turn to. */
+  turns?: boolean;
+  rows: MarqueeRow[];
 }
+/** What a click on an arrow picks, in place of a game. */
+export const PREVIOUS = '<', NEXT = '>';
+export type Pictures = (src: string | undefined) => HTMLImageElement | null | undefined;
 
 export const panelWidth = 2048, panelHeight = 464;
-const top = 150, rowsHeight = 240, edge = 86;
-const capacity = 6;
-const amber = '#ffaa34', cream = '#fff0d6';
+const top = 150, rowsHeight = 240, left = 210, right = panelWidth - left;
+const TOP = 3;
+const amber = '#ffaa34', gold = '#ffca28', cream = '#fff0d6';
+const PLACES = ['#ffca28', '#d6dbe6', '#e0935a'];
 type Pen = CanvasRenderingContext2D;
 
-function layout(sign: Marquee) {
-  const perColumn = Math.max(1, Math.ceil(Math.min(sign.rows.length, capacity) / 2));
-  return { perColumn, rowHeight: rowsHeight / perColumn };
-}
-
-export function pickedScore(sign: Marquee, u: number, v: number) {
-  const x = u * panelWidth, y = (1 - v) * panelHeight;
-  if (x < edge || x > panelWidth - edge || y < top || y >= top + rowsHeight) return '';
-  const { perColumn, rowHeight } = layout(sign);
-  const column = x < panelWidth / 2 ? 0 : 1;
-  return sign.rows[perColumn * column + Math.floor((y - top) / rowHeight)]?.id ?? '';
+export function pickedScore(sign: Marquee, u: number) {
+  const x = u * panelWidth;
+  return !sign.turns ? sign.id : x < left ? PREVIOUS : x > right ? NEXT : sign.id;
 }
 
 function tube(p: Pen, x: number, y: number, w: number, h: number) {
@@ -34,7 +40,7 @@ function tube(p: Pen, x: number, y: number, w: number, h: number) {
   p.restore();
 }
 
-function casing(p: Pen, rowHeight: number) {
+function casing(p: Pen) {
   const outline = new Path2D('M92 88 H309 L385 12 H1663 L1739 88 H1956 L2040 160 V376 L1960 456 H88 L8 376 V160 Z');
   const steel = p.createLinearGradient(0, 0, 0, panelHeight);
   ['#ffd4ae','#50515f','#181827','#8b6246','#292333','#100e15','#be8551'].forEach((colour, i) => steel.addColorStop(i / 6, colour));
@@ -46,10 +52,6 @@ function casing(p: Pen, rowHeight: number) {
   }
   p.fillStyle = '#08070b';
   p.fillRect(76, top, panelWidth - 152, rowsHeight);
-  p.fillStyle = '#b688652a';
-  for (let y = top; y <= top + rowsHeight; y += rowHeight) p.fillRect(76, y, panelWidth - 152, 2);
-  p.fillStyle = '#ce9866';
-  p.fillRect(1023, top + 5, 2, rowsHeight - 10);
   tube(p, 96, 423, 1856, 6);
   for (const right of [false, true]) {
     p.save();
@@ -78,71 +80,92 @@ function trophy(p: Pen) {
   }));
 }
 
-/** Small pixel signs at the left of the six rows. */
-function emblem(p: Pen, id: string, x: number, y: number) {
+const letters = (p: Pen, size: number) => { p.font = `${size}px "Arcade score", Manrope, monospace`; };
+/** Cut to the room there is rather than squeezed into it. */
+function fitted(p: Pen, words: string, room: number) {
+  if (p.measureText(words).width <= room) return words;
+  const all = Array.from(words);
+  while (all.length > 1 && p.measureText(all.join('').trimEnd() + '…').width > room) all.pop();
+  return all.join('').trimEnd() + '…';
+}
+
+function arrow(p: Pen, x: number, way: number) {
+  const y = top + rowsHeight / 2;
   p.save();
-  p.translate(x, y - 28);
-  p.scale(4,4);
-  const mark = (colour: string, l: number, t: number, w: number, h: number) => { p.fillStyle = colour; p.fillRect(l,t,w,h); };
-  if (id === 'street-slayer') {
-    [4,8,5,12,9,6,10,5].forEach((h,i) => {
-      mark(i%3 ? '#ff40ac' : '#48ddff', i*3,13-h,2,h);
-      for (let j=14-h; j<12; j+=2) mark('#561c67',i*3,j,1,1);
-    });
-  } else if (id === 'kings-gambit') {
-    p.lineWidth = 1; p.strokeStyle = '#ffbf34'; p.beginPath(); p.arc(11,8,6,Math.PI,2*Math.PI); p.stroke();
-    [3,6,11,7,3].forEach((h,i) => { mark('#ffb133',i*4+2,14-h,3,h); mark('#fff5b4',i*4+3,12-h,1,2); });
-  } else if (id === 'chestard') {
-    mark('#ffbc24',3,4,17,9); mark('#b23c3c',4,5,15,7);
-    mark('#ff9c14',5,2,13,2); mark('#ffc045',3,7,17,1); mark('#fff189',10,6,3,4);
-    for (const l of [6,16]) mark('#ffaf2b',l,4,1,9);
-  } else if (id === 'claude-of-duty') {
-    mark('#ff6943',3,11,5,2); mark('#ffca26',1,13,3,1);
-    for (let i=0;i<10;i++) mark(i>7 ? '#ff394b' : '#ebf6ff',6+i,10-i,5,2);
-    mark('#2987db',12,5,3,3); mark('#ec3443',7,6,2,4); mark('#e62e4b',11,10,4,2);
-  } else if (id === 'streamwich') {
-    for (let i=0;i<22;i++) {
-      const t = Math.round(7+Math.sin(i*.32 + 1)*4);
-      mark('#078bd8',i,t,1,14-t); mark('#82f8ff',i,t,1,2);
-    }
-  } else {
-    mark('#ffac16',5,3,13,9); mark('#ffd440',7,1,9,13);
-    mark('#e6730f',8,3,7,9); mark('#fff6a2',10,4,2,7);
-  }
+  p.lineWidth = 16; p.lineCap = p.lineJoin = 'round';
+  p.strokeStyle = amber; p.shadowBlur = 16; p.shadowColor = '#ff7900';
+  p.beginPath(); p.moveTo(x - 18 * way, y - 44); p.lineTo(x + 18 * way, y); p.lineTo(x - 18 * way, y + 44); p.stroke();
   p.restore();
 }
 
-export function paintMarquee(p: Pen, sign: Marquee) {
-  const { perColumn, rowHeight } = layout(sign);
+/** The top 3: place, face, name, badge, score. */
+function leader(p: Pen, row: MarqueeRow, index: number, big: boolean, end: number, pictures: Pictures) {
+  const high = rowsHeight / TOP, y = top + high * (index + .5), side = 70, size = big ? 58 : 40;
+  letters(p, size);
+  p.textAlign = 'center'; p.fillStyle = PLACES[index];
+  p.fillText(String(row.rank), left + 22, y + 4);
+  const x = left + (big ? 72 : 62);
+  p.save();
+  p.beginPath(); p.roundRect(x, y - side / 2, side, side, side * .2); p.clip();
+  p.fillStyle = '#2a2433'; p.fillRect(x, y - side / 2, side, side);
+  const face = pictures(row.avatar);
+  if (face) {
+    const grow = Math.max(side / face.width, side / face.height), w = face.width * grow, h = face.height * grow;
+    p.drawImage(face, x + (side - w) / 2, y - h / 2, w, h);
+  } else {
+    p.fillStyle = cream; letters(p, 36);
+    p.fillText((Array.from(row.name)[0] ?? '').toUpperCase(), x + side / 2, y + 4);
+  }
+  p.restore();
+  letters(p, size);
+  p.textAlign = 'right'; p.fillStyle = cream;
+  p.fillText(row.value, end, y + 4);
+  const start = x + side + 24, mark = size * 1.05, badge = pictures(row.badge);
+  const name = fitted(p, row.name.toUpperCase(), end - p.measureText(row.value).width - 30 - start - (badge ? mark + 14 : 0));
+  p.textAlign = 'left'; p.fillStyle = gold;
+  p.fillText(name, start, y + 4);
+  if (badge) {
+    const grow = mark / Math.max(badge.width, badge.height), w = badge.width * grow, h = badge.height * grow;
+    p.drawImage(badge, start + p.measureText(name).width + 14, y - h / 2, w, h);
+  }
+}
+
+export function paintMarquee(p: Pen, sign: Marquee, pictures: Pictures = () => null) {
   p.clearRect(0, 0, panelWidth, panelHeight);
-  casing(p, rowHeight);
-  trophy(p);
-  p.fillStyle = cream;
+  casing(p);
   p.textBaseline = 'middle';
-  p.textAlign = 'center';
-  p.font = '82px "Arcade score", Manrope, monospace';
-  p.fillText(sign.title.toUpperCase(), 1084, 87, 906);
-  p.font = '39px "Arcade score", Manrope, monospace';
-  sign.rows.slice(0,capacity).forEach((row,i) => {
-    const x = i < perColumn ? edge : panelWidth/2 + 25;
-    const y = top + rowHeight * (i%perColumn + .5);
-    emblem(p,row.id,x,y);
-    p.textAlign = 'left';
+  const logo = pictures(sign.logo);
+  if (logo) {
+    const grow = Math.min(124 / logo.height, 1080 / logo.width), w = logo.width * grow, h = logo.height * grow;
+    p.drawImage(logo, (panelWidth - w) / 2, 82 - h / 2, w, h);
+  } else if (!sign.logo || logo === null) {
+    if (!sign.logo) trophy(p);
     p.fillStyle = cream;
-    p.fillText(row.title.toUpperCase(),x+119,y+4,391);
-    if (row.loading) {
-      p.fillStyle = '#ffffff19';
-      p.fillRect(x+536,y-13,160,26); p.fillRect(x+786,y-13,99,26);
-      return;
-    }
-    p.fillStyle = '#ffca28';
-    let name = Array.from(row.name.toUpperCase()).slice(0,12).join('');
-    if (Array.from(row.name).length > 12) name += '…';
-    p.fillText(name,x+534,y+4,190);
-    p.textAlign = 'right';
-    p.fillStyle = cream;
-    p.fillText(row.value || '—',x+896,y+4,145);
-  });
+    p.textAlign = 'center';
+    letters(p, 82);
+    p.fillText(sign.title.toUpperCase(), sign.logo ? 1024 : 1084, 87, 906);
+  }
+  if (sign.turns) { arrow(p, 140, -1); arrow(p, panelWidth - 140, 1); }
+  if (!sign.rows.length) {
+    p.fillStyle = '#ffffff19';
+    for (let i = 0; i < TOP; i++) p.fillRect(left + 62, top + 24 + i * 80, 640, 32);
+  }
+  const rest = sign.big ? [] : sign.rows.slice(TOP, 13);
+  const end = rest.length ? 1130 : right - 10;
+  sign.rows.slice(0, TOP).forEach((row, i) => leader(p, row, i, !!sign.big || !rest.length, end, pictures));
+  if (rest.length) {
+    p.fillStyle = '#ce986680';
+    p.fillRect(1164, top + 10, 2, rowsHeight - 20);
+    // The pixel letters are too wide for ten names here.
+    p.font = '600 32px Manrope, sans-serif';
+    rest.forEach((row, i) => {
+      const x = 1196 + (i > 4 ? 330 : 0), y = top + rowsHeight / 5 * (i % 5 + .5);
+      p.textAlign = 'right'; p.fillStyle = '#b9a58c';
+      p.fillText(String(row.rank), x + 34, y + 3);
+      p.textAlign = 'left'; p.fillStyle = cream;
+      p.fillText(fitted(p, row.name, 262), x + 50, y + 3);
+    });
+  }
   p.fillStyle = 'rgba(0,0,0,.14)';
-  for (let y=top; y<top+rowsHeight; y+=4) p.fillRect(78,y,panelWidth-156,1);
+  for (let y = top; y < top + rowsHeight; y += 4) p.fillRect(78, y, panelWidth - 156, 1);
 }

@@ -1,6 +1,11 @@
 import type { Vector3 } from 'three';
 import type { Landed } from './gait';
+import { gigs } from './gig';
 import { music } from './music';
+import { BUSKER, STAND } from './ground';
+import { since, TOAST, until } from './newyear';
+import { wireless } from './radio';
+import { rushing } from './rushing';
 import { winter } from './season';
 
 /** What the ears need to know, every frame. right: which way that is, across the ground. crowd: how many people stand close. landed: the feet that have just come down, `me` whose of them are yours, and `at` where you are. */
@@ -9,9 +14,12 @@ export type Heard = { eye: Vector3; right: [x: number, z: number]; crowd: number
 const KINDS = 8, SLOT = 0.5;
 /** How far away you still hear somebody walk, and how many of them at once. */
 const EARSHOT = 9, STEPS = 8;
+/** From how far away the busker can be heard at all. Beyond it his songs are not even fetched. */
+const EARS = 34;
 
 type Session = { type: string };
 const session = () => (navigator as Navigator & { audioSession?: Session }).audioSession;
+const finger = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const apple = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 /**
@@ -26,9 +34,9 @@ export function evening(snowy: (x: number, z: number) => number) {
   if (typeof AudioContext === 'undefined' || (apple() && !session())) return null;
   const air = new AudioContext(), rate = air.sampleRate, stop = new AbortController(), on = { signal: stop.signal };
   const all = air.createGain(), cap = air.createDynamicsCompressor(), room = air.createConvolver(), wet = air.createGain(); all.gain.value = 0; all.connect(cap).connect(air.destination); wet.gain.value = 0.5; room.connect(wet).connect(all);
-  let quiet = false, voice = false, ready = false, hour = -1;
+  let quiet = false, voice = false, ready = false, hour = -1, told = 0;
   const level = () => { all.gain.setTargetAtTime(quiet || !ready ? 0 : voice ? 0.14 : 0.5, air.currentTime, 0.5); const at = session(); if (at) at.type = voice ? 'auto' : 'ambient'; };
-  const wake = () => { if (document.hidden || quiet) void air.suspend(); else void air.resume().catch(() => undefined); };
+  const wake = () => { if (document.hidden || quiet) { set.rest(); void air.suspend(); } else { set.wake(); void air.resume().catch(() => undefined); } };
   addEventListener('pointerdown', wake, on); addEventListener('keydown', wake, on); document.addEventListener('visibilitychange', wake, on);
 
   const made = (seconds: number, fill: (data: Float32Array) => void, sides = 1) => { const buffer = air.createBuffer(sides, Math.round(seconds * rate), rate); for (let i = 0; i < sides; i++) fill(buffer.getChannelData(i)); return buffer; };
@@ -85,7 +93,7 @@ export function evening(snowy: (x: number, z: number) => number) {
   /** One foot on the ground. Snow and stone are mixed by how much of each is under it. */
   const tread = ({ n, x, z, foot, run, last }: Landed, { me, at, right }: Heard) => {
     const mine = n === me, away = mine ? 0 : Math.hypot(x - at.x, z - at.z); if (!steps || away > EARSHOT || !mine && others >= STEPS) return;
-    const snow = snowy(x, z), loud = (last ? 0.22 : run ? 0.5 : 0.38) * (0.85 + Math.random() * 0.3) * (mine ? 1 : 0.6 * (1 - away / EARSHOT) / (1 + (away / 2.5) ** 2)), side = air.createStereoPanner(), when = air.currentTime;
+    const snow = snowy(x, z), loud = (last ? 0.165 : run ? 0.375 : 0.285) * (0.85 + Math.random() * 0.3) * (mine ? 1 : 0.6 * (1 - away / EARSHOT) / (1 + (away / 2.5) ** 2)), side = air.createStereoPanner(), when = air.currentTime;
     side.pan.value = mine ? -0.14 * foot : Math.max(-0.8, Math.min(0.8, ((x - at.x) * right[0] + (z - at.z) * right[1]) / 5)); side.connect(all); side.connect(gain(0.22)).connect(room);
     for (const [ground, much] of [[0, snow], [2, 1 - snow]]) {
       if (much < 0.12) continue;
@@ -95,29 +103,73 @@ export function evening(snowy: (x: number, z: number) => number) {
       node.start(when, starts + ((ground + (run ? 1 : 0)) * KINDS + kind) * SLOT, SLOT * 0.92);
     }
   };
-  const tune = music(air, all, room, hiss);
-  let ear: Heard | null = null; const live = () => ready && !quiet && air.state === 'running';
+  // The tune of the light show steps back for whoever stands at the radio.
+  const stage = gain(1), hall = gain(1), tune = music(air, stage, hall, hiss), booth = music(air, all, room, hiss), set = wireless(air, all); stage.connect(all); hall.connect(room); let muted = false, party = false;
+  /** How far to the side something is, from left to right, by the way you look. */
+  const aside = ({ x, z }: { x: number; z: number }, { eye, right }: Heard) => { const dx = x - eye.x, dz = z - eye.z, away = Math.hypot(dx, dz) || 1; return Math.max(-0.75, Math.min(0.75, (dx * right[0] + dz * right[1]) / away * Math.min(1, away / 4))); };
+  // The busker has a small amplifier of his own: loud in front of him, faint across the square, and nothing at all from the other side.
+  const amp = air.createPanner(), far = gain(0), warmth = filter('lowpass', 9000); amp.panningModel = 'HRTF'; amp.distanceModel = 'inverse'; amp.refDistance = 3.5; amp.rolloffFactor = 1.5; amp.positionX.value = BUSKER.x; amp.positionY.value = 1.3; amp.positionZ.value = BUSKER.z;
+  far.connect(warmth).connect(amp).connect(all); const songs = gigs(air, far, stop.signal), hears = (x: number, z: number) => Math.min(1, Math.max(0, (EARS - Math.hypot(x - BUSKER.x, z - BUSKER.z)) / 10));
+  /** Where the ears are and which way they point. Older browsers only take it all at once. */
+  const listen = ({ eye, right: [x, z] }: Heard) => {
+    const { listener } = air, long = Math.hypot(x, z) || 1, now = air.currentTime;
+    if (listener.positionX) { for (const [value, to] of [[listener.positionX, eye.x], [listener.positionY, eye.y], [listener.positionZ, eye.z], [listener.forwardX, z / long], [listener.forwardZ, -x / long]] as const) value.setTargetAtTime(to, now, 0.05); }
+    else { listener.setPosition(eye.x, eye.y, eye.z); listener.setOrientation(z / long, 0, -x / long, 0, 1, 0); }
+  };
+  /** Recordings of the street performers, fetched the first time somebody is near enough to hear them. */
+  const acts = new Map<string, Promise<AudioBuffer | null>>();
+  const act = (name: string, x: number, y: number, z: number, into: number) => {
+    if (!live() || !ear || Math.hypot(x - ear.eye.x, z - ear.eye.z) > 18) return;
+    const asked = air.currentTime; let file = acts.get(name);
+    if (!file) acts.set(name, file = fetch(`/square/acts/${name}.mp3`, { signal: stop.signal }).then(reply => reply.ok ? reply.arrayBuffer() : Promise.reject(reply.status)).then(data => air.decodeAudioData(data)).catch(() => null));
+    void file.then(buffer => {
+      const late = into + air.currentTime - asked; if (!buffer || late > buffer.duration - 0.2 || !live()) return;
+      const node = air.createBufferSource(), from = air.createPanner(), echo = gain(0.16); node.buffer = buffer; from.panningModel = finger ? 'equalpower' : 'HRTF'; from.refDistance = 2.5; from.rolloffFactor = 1.8; from.positionX.value = x; from.positionY.value = y; from.positionZ.value = z;
+      node.connect(from).connect(all); node.connect(echo).connect(room); node.start(air.currentTime + Math.max(0, -late), Math.max(0, late)); node.onended = () => { from.disconnect(); echo.disconnect(); };
+    });
+  };
+  const water = rushing(air, hiss, all); let ear: Heard | null = null; const live = () => ready && !quiet && air.state === 'running';
   level(); wake();
   return {
     quiet(yes: boolean) { quiet = yes; level(); wake(); },
     /** Somebody is speaking to you, so the evening steps back. */
     voice(yes: boolean) { if (yes !== voice) { voice = yes; level(); } },
     /** A shell that opens there, so many seconds from now. The thud takes its time to reach you. */
-    shell(x: number, y: number, z: number, crackles: boolean, after: number) {
+    shell(x: number, y: number, z: number, crackles: boolean, after: number, loud = 1) {
       if (!live() || !ear) return;
-      const dx = x - ear.eye.x, dz = z - ear.eye.z, away = Math.hypot(dx, y, dz), at = air.currentTime + after + away / 343, side = air.createStereoPanner(), near = Math.min(1, 45 / away); side.pan.value = Math.max(-0.8, Math.min(0.8, (dx * ear.right[0] + dz * ear.right[1]) / away)); side.connect(all); side.connect(room);
+      const dx = x - ear.eye.x, dz = z - ear.eye.z, away = Math.hypot(dx, y, dz), at = air.currentTime + after + away / 343, side = air.createStereoPanner(), near = Math.min(1, 45 / away) * loud; side.pan.value = Math.max(-0.8, Math.min(0.8, (dx * ear.right[0] + dz * ear.right[1]) / away)); side.connect(all); side.connect(room);
       const thud = filter('lowpass', 420); thud.frequency.setValueAtTime(420, at); thud.frequency.exponentialRampToValueAtTime(70, at + 0.7); knock(at, 1.6, 4.2 * near, [thud], [side]);
       if (crackles) for (let i = 0; i < 26; i++) knock(at + 0.75 + Math.random() * 1.3, 0.03, 0.16 * near * Math.random() ** 2, [filter('highpass', 2600)], [side]);
     },
     /** The tune of the light show, so many seconds in, or null while there is none. It keeps quiet when somebody speaks. */
-    show(into: number | null, which: number) { tune.play(live() && !voice ? into : null, which); },
+    show(into: number | null, which: number, clock: number) {
+      const on = live() && !voice; tune.play(on ? into : null, which);
+      // The turn of the year has music of its own, all over the square, and the radio is silent for it.
+      party = until(clock) < 120 || since(clock) < TOAST; booth.stand(on && !muted && party && into === null ? clock / 1000 : null, until(clock));
+      const close = ear ? hears(ear.eye.x, ear.eye.z) : 0, sings = on && into === null && !party; far.gain.setTargetAtTime(sings ? close : 0, air.currentTime, 0.3); songs.step(close > 0 && live() && !party, close > 0 && sings, clock);
+    },
+    /** The radio in the stand: which station, and who wants to know how it goes. */
+    station: set.tune,
+    /** The thump of what the stand plays, or null. */
+    thump: set.thump,
+    /** How wide the busker's mouth is open, or null when nobody hears him. */
+    mouth: songs.mouth,
+    act,
+    /** The music stand alone, off or on. */
+    music(yes: boolean) { muted = !yes; },
     step(now: Heard, clock: number) {
       ear = now; const quarter = Math.floor(clock / 900_000); if (hour < 0) hour = quarter;
-      if (quarter !== hour) { hour = quarter; if (live()) { const strikes = quarter % 4 ? 1 : (new Date(clock).getHours() + 11) % 12 + 1; for (let i = 0; i < strikes; i++) strike(air.currentTime + 0.1 + i * 2.1, 0.05); } }
+      if (quarter !== hour) { hour = quarter; if (live()) { const now = new Date(clock), strikes = now.getMinutes() ? 1 : (now.getHours() + 11) % 12 + 1; for (let i = 0; i < strikes; i++) strike(air.currentTime + 0.1 + i * 2.1, 0.05); } }
+      // The last ten seconds of the year, each with a thump you feel.
+      const rest = Math.ceil(until(clock)); if (rest !== told) { told = rest; if (rest <= 10 && live()) { knock(air.currentTime, 0.7, 3.4, [filter('lowpass', 150)], [all, room]); strike(air.currentTime, 0.022); } }
+      const near = set.step(Math.hypot(now.eye.x - STAND.x, now.eye.z - STAND.z), aside(STAND, now), live() && !muted && !party); for (const part of [stage, hall]) part.gain.setTargetAtTime(1 - near, air.currentTime, 0.3);
       if (!live()) return;
       talk.gain.setTargetAtTime(0.075 * (1 - Math.exp(-now.crowd / 14)), air.currentTime, 0.6);
+      listen(now); water.step(now.eye, now.right);
       for (const one of now.landed) tread(one, now);
     },
-    dispose() { stop.abort(); const at = session(); if (at) at.type = 'auto'; void air.close().catch(() => undefined); },
+    /** A coin goes into the fountain, so many seconds from now and so far from you. */
+    plop(after: number, away: number) { if (live()) water.plop(after, away); },
+    dispose() { stop.abort(); set.dispose(); const at = session(); if (at) at.type = 'auto'; void air.close().catch(() => undefined); },
   };
 }

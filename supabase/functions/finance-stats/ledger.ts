@@ -129,6 +129,8 @@ export const TOKEN_PRICES_PER_M: Record<string, { input: number; output: number;
   'gemini-3.1-flash-lite-preview': { input: 0.25, output: 1.50 },
   // developers.cloudflare.com/workers-ai/models/llama-3.1-8b-instruct-fp8/
   'llama-3.1-8b-instruct-fp8': { input: 0.152, output: 0.287 },
+  // developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/
+  'gemma-4-26b-a4b-it': { input: 0.1, output: 0.3 },
   'gemini-2.5-flash': { input: 0.3, output: 2.5 },
   'gemini-2.5-flash-lite': { input: 0.1, output: 0.4 },
   'gemini-2.5-pro': { input: 1.25, output: 10 },

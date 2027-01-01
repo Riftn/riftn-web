@@ -49,7 +49,7 @@ export function level2(G) {
   };
   // ---------------------------------------------------------------- and down through the trees
   S.fly = (on_ = 0) => {
-    const p = P(), w = G.wing, e = on_ || {}; p.on = false; p.duck = 0; p.glide = 1; p.inv = .6; p.air = 1; p.s = Math.max(p.s, FLY + 6); let ex = 0, tk = 0, r = 0, out = 0; G.tsT = 1; p.vh = on_ ? p.vh : 0; p.h = on_ ? Math.max(5, p.h) : clamp(p.h, 5, 9); w.reset(); if (!on_) Object.assign(e, { a: 0, d: 6.2, z: 1.9, y: .3, f: 72 }); else { e.z = (e.z ?? 1.2) + 1; e.y = (e.y ?? .3) + 1; }
+    const p = P(), w = G.wing, own = typeof on_ === 'object', e = own ? on_ : {}; p.on = false; p.duck = 0; p.glide = 1; p.inv = .6; p.air = 1; p.s = Math.max(p.s, FLY + 6); let ex = 0, tk = 0, r = 0, out = 0; G.tsT = 1; p.vh = on_ ? p.vh : 0; p.h = on_ ? Math.max(5, p.h) : clamp(p.h, 5, 9); w.reset(); if (!own) Object.assign(e, { a: 0, d: 6.2, z: 1.9, y: .3, f: 72 }); else { e.z = (e.z ?? 1.2) + 1; e.y = (e.y ?? .3) + 1; }
     G.scr = { t: 0, own: 1, leap: 1, bars: 0, wing: 1, clip: () => ['glide', G.t * .8], mat: m => G.mat(m, p.s, p.x, p.h, p.yaw, w.pt, w.roll, 1, 1), step: dt => {
       r += dt; p.air += dt; p.inv -= dt; w.step(dt, lerp(54, 74, smooth(FLY, S.end - 200, p.s)), { side: 9, lo: .8, hi: 14 }); p.s += p.v * dt; if (O.vis && !G.hunt.busy) { ex += dt; O.put(O.pos.clone().addScaledVector(up, (6 + 26 * ex) * dt).addScaledVector(S.track.t(p.s), 34 * dt), S.track.t(p.s).clone().add(new V3(0, 0, .5)), up, 1.35); O.step(dt, { beat: 2.4, legs: 1, grip: 1 }); if (ex > 1.3) O.show(false); }
       if (!tk && r > .5) { tk = 1; const on = G.kids.filter(k => k.st === 'on'); if (on.length && !S.flew) { S.flew = 1; G.toss(on[on.length - 1].i); } }

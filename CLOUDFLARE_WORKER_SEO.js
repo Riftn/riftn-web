@@ -235,7 +235,7 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'feedbuilder', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'gpu', 'moderation', 'botcheck', 'share', 'jackpot',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'gpu', 'moderation', 'botcheck', 'meet', 'share', 'jackpot',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'download', 'square', 'admin-manual',
@@ -243,7 +243,7 @@ const OG_CARD_ROUTES = new Set([
   'arcade', 'arcade/kings-gambit', 'arcade/claude-of-duty', 'arcade/jungle-trail',
   'arcade/street-slayer',
   'arcade/trenchstar', 'arcade/love-lock-bridge',
-  'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/playcoins', 'arcade/gratitude', 'arcade/chestard', 'arcade/splurge', 'arcade/spend',
+  'arcade/correspondence-chess', 'arcade/okey', 'arcade/poker', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/playcoins', 'arcade/gratitude', 'arcade/chestard', 'arcade/splurge', 'arcade/spend',
   'music/binary-metal',
   'apps', 'apps/dev',
   // App surfaces that had no card of their own and unfurled as the homepage.
@@ -900,7 +900,10 @@ async function getBlogContent(request, env, slug) {
 }
 
 function relatedPostsHtml(manifest, currentSlug, limit = 5) {
-  const posts = [...manifest.values()].sort((a, b) =>
+  // A guide offered to Google suggests others that are too. The rest suggest
+  // everything, which with the blog index keeps the whole archive reachable.
+  const all = manifest.get(currentSlug)?.outOfGoogle;
+  const posts = [...manifest.values()].filter((p) => all || !p.outOfGoogle).sort((a, b) =>
     Date.parse(b.publishedAt || '1970') - Date.parse(a.publishedAt || '1970') || a.slug.localeCompare(b.slug));
   const at = posts.findIndex(p => p.slug === currentSlug);
   const tags = new Set(posts[at]?.tags || []);
@@ -1091,7 +1094,7 @@ function buildBlogHtml(post, canonicalUrl, contentHtml, manifest, wordCount, lis
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escHtml(title)}</title>
 <meta name="description" content="${escHtml(description)}">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">${post.outOfGoogle ? '\n<meta name="googlebot" content="noindex, follow">' : ''}
 <link rel="canonical" href="${escHtml(canonicalUrl)}">
 <link rel="alternate" type="application/rss+xml" title="Riftn Blog RSS Feed" href="${APP_URL}/rss.xml">
 <meta property="og:type" content="article">
@@ -1295,6 +1298,7 @@ const SECTION_PAGES = {
 <li><a href="${APP_URL}/podcasters">Bring your podcast to Riftn</a></li>
 <li><a href="${APP_URL}/gpu">Make Unreal games without installing anything</a></li>
 <li><a href="${APP_URL}/moderation">Decentralized moderation</a></li>
+<li><a href="${APP_URL}/meet">Meet people and new members on Riftn</a></li>
 <li><a href="${APP_URL}/botcheck">Engagement checker for X accounts</a></li>
 <li><a href="${APP_URL}/share">Share to Riftn button for websites</a></li>
 <li><a href="${APP_URL}/christmasjackpot">The Christmas Jackpot</a></li>
@@ -1576,6 +1580,7 @@ const MARKETING_PAGES = {
 <li><a href="${APP_URL}/arcade/street-slayer">Street Slayer</a>, a side-scrolling beat 'em up down a neon-lit street, built for Riftn rather than found.</li>
 <li><a href="${APP_URL}/arcade/trenchstar">Chartopia</a>, a trading floor you can walk, built out of forty live market screens.</li>
 <li><a href="${APP_URL}/arcade/correspondence-chess">Correspondence Chess: Play A Friend At Your Own Pace</a></li>
+<li><a href="${APP_URL}/arcade/poker">Poker: Hold'em And Omaha With Free Chips</a></li>
 <li><a href="${APP_URL}/arcade/okey">Okey 101: Four Seats, Friends Or Bots</a></li>
 <li><a href="${APP_URL}/arcade/chestard">Chestard: Roll, Drop, Clear the Row</a></li>
 <li><a href="${APP_URL}/arcade/gratitude">Gratitude Pen Pals: Take Turns Being Grateful</a></li>
@@ -1628,7 +1633,7 @@ const MARKETING_PAGES = {
     title: 'Riftoff | Riftn Arcade',
     description: 'Play Riftoff free in your browser: hide in tall grass and hunt walking machines in a ruined green city. Six solo modes and online rooms for eight. No install.',
     heading: 'Riftoff: A Free Browser Shooter in an Overgrown City',
-    ...arcadeGameLd('/arcade/riftoff-3.webp'),
+    ...arcadeGameLd('/arcade/riftoff-4.webp'),
     bodyHtml: `<p>A first-person shooter in a city that nature took back. Sneak through tall grass, hunt walking machines in six solo modes, or play online with up to eight players.</p>
 <p>It is also hidden inside the War theme, where an arrow key offers to deploy you.</p>
 <h2>Controls</h2>
@@ -1671,6 +1676,15 @@ const MARKETING_PAGES = {
     bodyHtml: `<p>Chess the slow way. Challenge a friend by username, or post an open challenge anyone can take, and pick 1, 2, 3, 5 or 7 days per move.</p>
 <p>The board waits for you. When your opponent moves you get a notification, and a reminder when a move is close to running out. Offer a draw, resign, or share the game link so others can follow along.</p>
 <p><a href="${APP_URL}/arcade/correspondence-chess">Start a game</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
+  },
+  'arcade/poker': {
+    title: 'Free Poker With Friends | Riftn Arcade',
+    description: "Play Hold'em and Omaha with friends on Riftn. Free chips, table chat, tournaments and a shuffle you can check yourself. In your browser and the Riftn app.",
+    heading: "Poker: Hold'em And Omaha With Free Chips",
+    ...arcadeGameLd('/og/arcade-poker.jpg'),
+    bodyHtml: `<p>Open a room for up to six people, pick Hold'em or four-card Omaha, and set the blinds. Talk in the table chat, send a voice note, or start a tournament with re-entries. You can also practice with bots.</p>
+<p>Chips are free and only for fun. They can't be bought, sold or cashed out. The deck is locked before every player's device adds a random number to the shuffle, and anyone at the table can check the hand afterwards. The rules and the shuffle are open source.</p>
+<p><a href="${APP_URL}/arcade/poker">Find a table</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
   },
   'arcade/okey': {
     title: 'Okey 101 With Friends | Riftn Arcade',
@@ -1799,7 +1813,7 @@ const MARKETING_PAGES = {
     title: 'Street Slayer | Riftn Arcade',
     description: "Play Street Slayer on Riftn, a side-scrolling beat 'em up down a neon-lit street, with three fighters and a boss. Free, in your browser, no install.",
     heading: "Street Slayer: A Neon-Street Beat 'Em Up",
-    ...arcadeGameLd('/arcade/street-slayer.webp'),
+    ...arcadeGameLd('/arcade/street-slayer-2.webp'),
     bodyHtml: `<p>A side-scrolling beat 'em up down a neon-lit street: pick one of three fighters, Mike, Indi or Lerone, then punch, kick and throw your way through everything the block sends at you.</p>
 <p>The only game in the arcade that was not found: it was commissioned for Riftn and built by Studio Shook Pixel, so it exists nowhere else. Arrows or WASD to move, Z to jump, four attack keys, and a full set of on-screen controls on a touchscreen.</p>
 <p><a href="${APP_URL}/arcade/street-slayer">Play Street Slayer</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
@@ -1808,7 +1822,7 @@ const MARKETING_PAGES = {
     title: 'Chartopia | Riftn Arcade',
     description: 'The mother of all arenas. Trade like a time traveller with dozens of screens. Enjoy live feeds from Binance, Dexscreener or any thing you want from videos, to browser tabs and all between.',
     heading: 'Chartopia: A Trading Floor Built Out Of Live Markets',
-    ...arcadeGameLd('/arcade/trenchstar.webp'),
+    ...arcadeGameLd('/arcade/trenchstar-2.webp'),
     bodyHtml: `<p>The mother of all arenas. Trade like a time traveller with dozens of screens. Enjoy live feeds from Binance, Dexscreener or any thing you want from videos, to browser tabs and all between.</p>
 <p>Drag any screen to move it, drop it on another to swap them, and put a chart, a heatmap, a live web page or your own tab on any panel. Pick a character and walk the floor, or stay at the desk and fly the camera.</p>
 <p><a href="${APP_URL}/arcade/trenchstar">Take the desk</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
@@ -2152,6 +2166,16 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 <li>Likes per view doesn't count against an account. A high number there just means strong engagement.</li></ul>
 <p>This shows how the numbers compare, not why. X hides who liked a post, and accounts with a lot of critics can score high too.</p>
 <p><a href="${APP_URL}/botcheck">Check an account</a></p>`,
+  },
+  // Meet people. Copy mirrors en.json meetPeople, which MeetPeoplePage.tsx renders.
+  'meet': {
+    title: 'Meet people and new members on Riftn',
+    description: 'Say hello to new members and find people who like what you like. Swipe right to follow, left to skip.',
+    heading: 'Meet people',
+    bodyHtml: `<p>New members and people who like the same posts as you, one card at a time.</p>
+<ul><li>Swipe right to follow.</li>
+<li>Swipe left to skip.</li>
+<li>Tap a card to open the profile.</li></ul>`,
   },
   // The Share to Riftn button. Copy mirrors en.json sharePage, which
   // SharePage.tsx renders.
@@ -3838,6 +3862,11 @@ export function publicReplayFile(record) {
  */
 function enrichVideoPost(html, record, pageUrl) {
   if (postKind(record, html)[0] !== 'video') return html;
+  // A paid or subscriber-only file answers 403 to everyone without access, so
+  // naming it gives a shared link a player that never starts. The cover stays.
+  if (record?.streamInfo?.isPayPerView || record?.plansDetails?.some((plan) => plan?.chains?.some((chain) => chain?.isPublished))) {
+    return html.replace(/[ \t]*<meta (?:property|name)="(?:og:video|twitter:player)[^"]*" content="[^"]*"[^>]*>\n?/gi, '');
+  }
   const media = postVideoUrl(html, record);
   if (!media) return html;
   const image = (html.match(/<meta property="og:image" content="([^"]*)">/) || [])[1] || '';
@@ -5256,6 +5285,30 @@ function buildCoStreamHtml(room) {
       url: canonicalUrl,
       isPartOf: { '@type': 'WebSite', name: 'Riftn', url: APP_URL },
     },
+  });
+}
+
+/**
+ * An invite to a Friends list, /lists/join/<token>: who asks and the name they
+ * gave the list. Who is on it is never shown, and the page is never indexed.
+ * Copy mirrors en.json network.invite, which ListInvitePage.tsx renders.
+ */
+function buildListInviteHtml(token, invite) {
+  const canonicalUrl = `${APP_URL}/app/lists/join/${token}`;
+  const owner = invite.owner || {};
+  const name = owner.displayName || (owner.username ? `@${owner.username}` : 'Someone');
+  const title = `${name} invites you to a list: ${invite.title}`;
+  const description = `Join and you and ${name} follow each other. You can leave any time.`;
+  return entityHtml({
+    canonicalUrl,
+    title,
+    description,
+    image: invite.cover || shareImage('invite'),
+    noindex: true,
+    heading: title,
+    breadcrumb: `<a href="${APP_URL}">Riftn</a>`,
+    bodyHtml: `<p>${escHtml(description)}</p>`,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: canonicalUrl },
   });
 }
 
@@ -6904,6 +6957,8 @@ function shouldServeSSR(pathname) {
   if (/^\/(?:app\/)?events\/\d+/.test(pathname)) return true;
   // A company's jobs, and one job. `careers` is a reserved ROUTE_SEGMENT.
   if (/^\/(?:app\/)?careers\/[^/]+(?:\/[^/]+)?\/?$/.test(pathname)) return true;
+  // An invite to someone's list, rendered from the API below.
+  if (/^\/(?:app\/)?lists\/join\/[A-Za-z0-9]{12}\/?$/.test(pathname)) return true;
   // A co-stream invite link, rendered from PostgREST below.
   if (/^\/app\/live\/join\/[0-9a-fA-F-]{36}\/?$/.test(pathname)) return true;
   // A single governance proposal, rendered from PostgREST below.
@@ -10904,6 +10959,19 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       }));
     }
     return entityMiss(stage);
+  }
+
+  const listInviteMatch = cleanPath.match(/^\/(?:app\/)?lists\/join\/([A-Za-z0-9]{12})$/);
+  if (listInviteMatch) {
+    const answer = await fetch(`https://api.dehub.io/api/lists/invite/${listInviteMatch[1]}`, { signal: AbortSignal.timeout(4000) }).catch(() => null);
+    const invite = answer?.ok ? (await answer.json().catch(() => null))?.result : null;
+    if (invite?.title) {
+      return guard(new Response(buildListInviteHtml(listInviteMatch[1], invite), {
+        status: 200,
+        headers: { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' },
+      }));
+    }
+    return entityMiss(answer?.status === 404 ? null : undefined);
   }
 
   const costreamMatch = cleanPath.match(/^\/app\/live\/join\/([0-9a-fA-F-]{36})$/);

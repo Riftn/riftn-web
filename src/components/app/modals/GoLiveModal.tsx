@@ -79,6 +79,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useStreamerProgress } from '@/hooks/use-streamer-progress';
 import { hlsUrlFor } from '@/lib/live-ingest';
 import { clearEncoderLive, encoderWindowOpen, saveEncoderLive } from '@/lib/encoder-live';
+import { openObs } from '@/lib/device-platform';
 import { CaptureCardSetup } from '@/components/app/live/CaptureCardSetup';
 import { PetInvite } from '@/components/app/pet/PetInvite';
 import { SCREEN_CONSTRAINTS, canShareScreen, noSoundMessage, requestDisplayCapture } from '@/lib/livepeer/display-capture';
@@ -172,7 +173,9 @@ interface GoLiveModalProps {
     /** Already on air before the page was refreshed: back on at once. */
     resume?: { screen: MediaStream | null; capture: boolean; startedAt: number };
     /** Sent from OBS and its window was closed: straight back to it. */
-    encoder?: { isPrivate: boolean };
+    encoder?: { isPrivate: boolean; startedAt?: number };
+    /** A minted live is kept whole. Unset when nobody knows: then no replay warning. */
+    whole?: boolean;
   } | null;
 }
 
@@ -306,7 +309,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [encoderOnAir, setEncoderOnAir] = useState(false);
   const [encoderSince, setEncoderSince] = useState<number | null>(null);
-  useEffect(() => { if (encoderOnAir) setEncoderSince(old => old ?? Date.now()); }, [encoderOnAir]);
+  useEffect(() => { if (encoderOnAir) setEncoderSince(old => old ?? initialStream?.encoder?.startedAt ?? Date.now()); }, [encoderOnAir, initialStream]);
   useEffect(() => { if (step !== 'ready') setEncoderSince(null); }, [step]);
   // An encoder left on "auto" sends a keyframe only every 8 seconds or so,
   // and a viewer cannot start watching until the next one arrives.
@@ -676,6 +679,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const appBounty = useAppTokensConfig(isOpen).data?.enabled === true && isWatch2Earn;
   const mintRequired = isWatch2Earn && !appBounty;
   const effectiveShouldMint = shouldMint || mintRequired;
+  const keepsWhole = initialStream ? initialStream.whole !== false : effectiveShouldMint;
 
   // Keep the game dock reachable while the regular studio fills the viewport.
   const isMobile = useIsMobile();
@@ -716,7 +720,9 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
   const replayBudget = useMemo(() => {
     if (!quota) return null;
-    const remaining = Math.max(0, quota.mediaBytesPerDay - quota.mediaBytesUsed);
+    const left = quota.mediaBytesPerDay - quota.mediaBytesUsed;
+    // Counted to the byte: what is left of a full day can be less than one.
+    const remaining = left < 1024 * 1024 ? 0 : left;
     return { remaining, tier: quota.tier };
   }, [quota]);
 
@@ -1323,7 +1329,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       // credentials screen so the creator can paste them into their encoder.
       setStep(source !== 'rtmp' ? 'broadcasting' : 'ready');
       if (source === 'rtmp' && (walletAddress || minterAddress)) {
-        saveEncoderLive({ tokenId: String(tokenId), streamId, hlsUrl, playbackId, provider, isPrivate: isPrivateLive, address: (walletAddress || minterAddress)!.toLowerCase() });
+        saveEncoderLive({ tokenId: String(tokenId), streamId, hlsUrl, playbackId, provider, isPrivate: isPrivateLive, whole: mintingThisStream, address: (walletAddress || minterAddress)!.toLowerCase() });
       }
       logger.info('Stream setup ready', { streamId, tokenId, source });
       toast.success(t(source !== 'rtmp' ? 'goLive.youAreGoingLive' : 'goLive.streamIsReady'));
@@ -1842,7 +1848,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     tokenId={String(streamData.tokenId)}
                     startedAt={initialStream?.resume?.startedAt}
                     // A live picked up again no longer says whether it was minted.
-                    keepsWhole={effectiveShouldMint || !!initialStream}
+                    keepsWhole={keepsWhole}
                     onEnd={handleEndStream}
                     onLive={handleOnAir}
                     // Every self-hosted route failed before any media: the
@@ -1869,7 +1875,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                       <EncoderPicture key={streamData.streamId} streamId={streamData.streamId} hlsUrl={streamData.hlsUrl} onAirChange={setEncoderOnAir} />
                     </Suspense>
                   )}
-                  <ReplayRoomPill since={encoderSince} whole={effectiveShouldMint || !!initialStream} className="block text-[13px] text-zinc-300" />
+                  <ReplayRoomPill since={encoderSince} whole={keepsWhole} className="block text-[13px] text-zinc-300" />
                   {streamData.provider === 'mediamtx' && <SlowKeyframeNotice streamId={streamData.streamId} />}
                   {isPrivateLive && streamData.streamId && <EncoderPrivateList streamId={streamData.streamId} />}
 
@@ -1955,7 +1961,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
             <div className="flex flex-wrap gap-2">
               {/* Goals, polls and alerts. A new tab: this window keeps the chat. */}
               <button
-                onClick={() => window.open('/live-studio', '_blank', 'noopener')}
+                onClick={() => {
+                  window.open('/live-studio', '_blank', 'noopener');
+                  openObs();
+                }}
                 className="flex h-14 basis-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 text-sm font-medium text-white transition-colors hover:bg-white/10 sm:flex-1 sm:basis-0"
               >
                 <StudioIcon className="h-4 w-4" /> {t('liveStudio.title')}

@@ -17,7 +17,7 @@ const PIECE: Partial<Record<GiftTierKey, string>> = {
 };
 
 /** A gift on its own, on a clear background. */
-export const giftPicture = (key: GiftTierKey): string => (PIECE[key] ? `/gift-show/art/${PIECE[key]}.webp?v=4` : `/gift-show/small/${key}.webp?v=5`);
+export const giftPicture = (key: GiftTierKey): string => (PIECE[key] ? `/gift-show/art/${PIECE[key]}.webp?v=4` : `/gift-show/small/${key}.webp?v=6`);
 
 const STORE = 'riftn.postGifts';
 const MOST_KEPT = 300;
@@ -59,6 +59,9 @@ export function usePostGift(postId?: string | number | null): GiftTierKey | unde
   const id = postId == null ? '' : String(postId);
   return useSyncExternalStore(subscribe, () => gifts().get(id), () => undefined);
 }
+
+/** A person's picture on their profile, where a gift sent from the profile lands. */
+export const profileGem = (address: string): string => `profile:${address.toLowerCase()}`;
 
 /** A private tip's place, kept apart the same way. */
 export const dmTipGem = (messageId: string): string => `dm:${messageId}`;

@@ -64,6 +64,11 @@ export function appendMoment(rows: StreamActivity[], event: StreamActivity): Str
       } : row);
     }
   }
+  // A whale opening the live after watching it from the feed: this is the line to greet.
+  if (event.arrival) {
+    const who = event.address.toLowerCase();
+    return capMoments([...rows.filter(row => row.type !== 'join' || row.address?.toLowerCase() !== who), event]);
+  }
   return capMoments(uniqueStreamJoins([...rows, event]));
 }
 
@@ -118,12 +123,13 @@ export function useStreamChatMoments(streamId?: string, offline = false): { join
       if (!loaded) pending.push(event);
       else setState((prev) => ({ streamId, joins: appendMoment(prev.joins, event), loaded: true }));
     };
-    const joins = offline ? null : watchStreamJoins(streamId, (user) => {
+    const joins = offline ? null : watchStreamJoins(streamId, (user, arrival) => {
       push({
         id: `arrival:${streamId}:${++sequence}`,
         type: 'join', address: user.address || '',
         username: user.displayName || user.username,
         avatarUrl: user.avatarImageUrl || undefined,
+        badgeBalance: user.badgeBalance, badgeLock: user.badgeLock, arrival: arrival && !!user.address,
         timestamp: new Date().toISOString(),
       });
     });
@@ -209,7 +215,7 @@ export function useStreamChatMoments(streamId?: string, offline = false): { join
     });
     loadChatMoments(streamId).then((history) => {
       if (cancelled) return;
-      const fresh = pending.filter((event) => !alreadyRecorded(history, event));
+      const fresh = pending.filter((event) => event.arrival || !alreadyRecorded(history, event));
       setState({ streamId, joins: capMoments(fresh.reduce(appendMoment, history)), loaded: true });
     }).catch(() => {
       if (!cancelled) setState({ streamId, joins: capMoments(pending.reduce<StreamActivity[]>(appendMoment, [])), loaded: true });

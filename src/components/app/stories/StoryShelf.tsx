@@ -8,7 +8,7 @@ import { roomPlace, useGameLobbies, useGameLobbiesLoading } from '@/hooks/use-ga
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { lobbyFace, useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
-import { lazy, startTransition, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { Fragment, lazy, startTransition, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { QueryClientContext } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { personHandle, personName } from '@/lib/person-name';
@@ -291,7 +291,9 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
     seen.add(key);
     return true;
   };
-  const liveOne = eligibleLive.filter(item => firstFor(item.wallet));
+  // Yours leads, where your own tile sits.
+  const isMine = (item: LiveNowItem) => !!me && (item.wallet || '').toLowerCase() === me;
+  const liveOne = [...eligibleLive.filter(isMine), ...eligibleLive.filter(item => !isMine(item))].filter(item => firstFor(item.wallet));
   const lobbyOne = lobbies.filter(room => firstFor(room.hostAddress));
   const shownOthers = (storiesEnabled ? others : []).filter(entry => firstFor(entry.author.address));
   const moreOne = more.filter(row => firstFor(row.wallet));
@@ -443,10 +445,10 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
   // Immersive's wider desktop feed keeps them up to 25 (owner 2026-12-22).
   // The row's menu can fix either look, whatever the count.
   const avatarsOnly = view === 'faces' || (view === 'auto' && steadyFaces(upCount > (isDesktop ? (immersiveDesktop ? 25 : 12) : 6)));
-  // Faces only: your story and the + share one circle, or the + sits on your picture.
+  // Faces only: your live or story and the + share one circle, or the + sits on your picture.
   const canCreate = storiesEnabled && isAuthenticated && !showCreateBar;
-  const oneCircle = avatarsOnly && canCreate && showMe;
-  const createTile = !canCreate || oneCircle ? null : avatarsOnly && !onAir ? <StoryCreateFace><ShelfAvatar src={ownFace} /></StoryCreateFace> : <StoryCreateTile />;
+  const oneCircle = avatarsOnly && canCreate && (showMe || onAir);
+  const createTile = !canCreate || oneCircle ? null : avatarsOnly ? <StoryCreateFace><ShelfAvatar src={ownFace} /></StoryCreateFace> : <StoryCreateTile />;
   look.current = { faces: avatarsOnly, count: upCount, create: canCreate && !oneCircle, own: oneCircle };
 
   const restTile = ({ entry, row }: (typeof rest)[number]) => entry ? (
@@ -485,13 +487,16 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
             onMenu={ownWatchable && !pending ? event => openMenu(event, storyTarget(ownWatchable, event.currentTarget)) : undefined}
           />
         )}
-        {oneCircle && <StoryCreatePlus />}
-        {liveOne.map(item => (
-          <LiveTile key={liveKey(item)} item={item} seen={item.kind === 'stage' && viewed.has(liveKey(item))} avatarsOnly={avatarsOnly} onOpen={el => openPlaylist(item.wallet, el, viewing(liveKey(item), () => openLive(item)))}
+        {oneCircle && showMe && <StoryCreatePlus />}
+        {liveOne.map((item, index) => (
+          <Fragment key={liveKey(item)}>
+          <LiveTile item={item} plus={oneCircle && !showMe && index === 0} seen={item.kind === 'stage' && viewed.has(liveKey(item))} avatarsOnly={avatarsOnly} onOpen={el => openPlaylist(item.wallet, el, viewing(liveKey(item), () => openLive(item)))}
             onMenu={event => openMenu(event, {
               kind: item.kind, ids: [liveKey(item)], open: viewing(liveKey(item), () => openLive(item)),
               creator: { address: item.wallet, name: item.displayName || item.username },
             })} />
+          {oneCircle && !showMe && index === 0 && <StoryCreatePlus />}
+          </Fragment>
         ))}
         {lobbyOne.map(room => (
           <button key={room.code} type="button" data-story-tile data-kind="live" {...activityTag('lobby')} data-seen={viewed.has('lobby:' + room.code)} aria-label={`${room.host}, ${roomPlace(room).name}, ${room.players}/${room.max}`} onClick={e => openPlaylist(room.hostAddress, e.currentTarget, viewing('lobby:' + room.code, () => select(room.code)))}
@@ -772,7 +777,7 @@ function TileIdentity({ address, username, displayName, live }: {
   );
 }
 
-function LiveTile({ item, seen, avatarsOnly, onOpen, onMenu }: { item: LiveNowItem; seen: boolean; avatarsOnly: boolean; onOpen: (el: HTMLElement) => void; onMenu: OpenActivityMenu }) {
+function LiveTile({ item, seen, plus, avatarsOnly, onOpen, onMenu }: { item: LiveNowItem; seen: boolean; plus: boolean; avatarsOnly: boolean; onOpen: (el: HTMLElement) => void; onMenu: OpenActivityMenu }) {
   const { t } = useTranslation();
   const face = faceUrlOf(item);
   const line = item.kind === 'stage'
@@ -782,7 +787,7 @@ function LiveTile({ item, seen, avatarsOnly, onOpen, onMenu }: { item: LiveNowIt
         item.views != null ? t('stories.spot.views', { count: item.views, n: formatCount(item.views) }) : '',
       ];
   return (
-    <button type="button" data-story-tile data-kind="live" {...activityTag(item.kind)} data-seen={seen} onClick={e => onOpen(e.currentTarget)} aria-label={item.title || personName(item)} {...menuEvents(onMenu)}>
+    <button type="button" data-story-tile data-kind="live" data-plus={plus || undefined} {...activityTag(item.kind)} data-seen={seen} onClick={e => onOpen(e.currentTarget)} aria-label={item.title || personName(item)} {...menuEvents(onMenu)}>
       <ShelfAvatar src={face} />
       {avatarsOnly && <FaceTag kind={item.kind} />}
       {!avatarsOnly && <span data-st-text>

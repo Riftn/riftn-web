@@ -59,6 +59,7 @@ import {
   isSharedTabAudioSuppressed,
   noSoundMessage,
   requestDisplayCapture,
+  requestTabMusic,
   SCREEN_CONSTRAINTS,
   tuneDisplayAudio,
   tuneDisplayTrack,
@@ -477,8 +478,8 @@ const DESK_STORAGE_KEY = 'dehub.studio.desk.v1';
 /** The mixer settings a creator left last time, so their levels carry over. */
 function loadDeskState(): DeskState {
   const fallback: DeskState = {
-    volume: { mic: 1, game: 1, clip: 1 },
-    muted: { mic: false, game: false, clip: false },
+    volume: { mic: 1, game: 1, music: 0.45, clip: 1 },
+    muted: { mic: false, game: false, music: false, clip: false },
     gate: 'off',
     mode: null,
   };
@@ -640,6 +641,8 @@ export function GoLiveBroadcaster({
   const rawMicStreamRef = useRef<MediaStream | null>(null);
   const screenStreamRef = useRef<MediaStream | null>(null);
   const systemAudioRef = useRef<MediaStreamTrack | null>(null);
+  /** Sound taken from a tab that is not the picture on air. */
+  const musicTabRef = useRef<MediaStreamTrack | null>(null);
   const audioMixRef = useRef<AudioMix | null>(null);
   // The canvas composite and the webcam it draws, held apart from the published
   // stream: while the bubble is on, what goes out is the canvas, and both the
@@ -955,6 +958,8 @@ export function GoLiveBroadcaster({
     screenStreamRef.current = null;
     cardStreamRef.current?.getTracks().forEach((t) => t.stop());
     cardStreamRef.current = null;
+    musicTabRef.current?.stop();
+    musicTabRef.current = null;
     systemAudioRef.current = null;
     sharedAudioMonitor.setTrack(null);
     audioMixRef.current?.track.stop();
@@ -2215,6 +2220,7 @@ export function GoLiveBroadcaster({
         camera: videoOn && captureMode === 'camera',
         mic: micOn && hasMic,
         startedAt: Date.now() - elapsed * 1000,
+        whole: keepsWhole,
       }
     : null;
   useEffect(() => {
@@ -2223,6 +2229,7 @@ export function GoLiveBroadcaster({
       void sessionRef.current?.stop();
       streamRef.current?.getTracks().forEach((t) => t.stop());
       micTrackRef.current?.stop();
+      musicTabRef.current?.stop();
       screenStreamRef.current?.getTracks().forEach((t) => t.stop());
     };
     window.addEventListener('pagehide', onPageHide);
@@ -2456,17 +2463,22 @@ export function GoLiveBroadcaster({
   };
 
   /**
-   * Soundboard clips ride the published track — see SoundboardPanel. Without a
-   * graph (mic denied, or the fallback to the bare capture) injectSound is a
-   * no-op, so this fails loudly instead of lighting a pad that plays nothing.
+   * Soundboard clips go into the audio desk, so they need no mic. Without the
+   * desk they ride the mic's own graph, and with neither this fails loudly
+   * instead of lighting a pad that plays nothing.
    */
   const playClip = useCallback(
     async (blob: Blob) => {
+      if (deskRef.current) return deskRef.current.playSound(blob);
       if (!getProcessedStream()) throw new Error('No voice graph to mix into');
       await injectSound(blob);
     },
     [injectSound, getProcessedStream]
   );
+  const stopClip = useCallback(() => {
+    deskRef.current?.stopSound();
+    stopInjectedSound();
+  }, [stopInjectedSound]);
 
   const toggleVideo = () => {
     const track = streamRef.current?.getVideoTracks()[0];
@@ -2618,6 +2630,41 @@ export function GoLiveBroadcaster({
     updateDesk((s) => ({ ...s, gate }));
   };
 
+  const stopMusicTab = () => {
+    musicTabRef.current?.stop();
+    musicTabRef.current = null;
+    deskRef.current?.setInput('music', null);
+    setDeskState((s) => ({ ...s }));
+  };
+  const addMusicTab = async () => {
+    let track: MediaStreamTrack | null = null;
+    try {
+      track = await requestTabMusic();
+    } catch (error) {
+      // Closing the picker is an answer, not a problem.
+      if ((error as { name?: string } | null)?.name !== 'NotAllowedError') toast.error(t('studioDeck.sources.failed'));
+      return;
+    }
+    if (!track) {
+      toast.info(noSoundMessage(t), { duration: 10_000 });
+      return;
+    }
+    const deskNow = deskRef.current;
+    // The live may have ended while the picker was open.
+    if (!deskNow) {
+      track.stop();
+      return;
+    }
+    musicTabRef.current?.stop();
+    musicTabRef.current = track;
+    deskNow.setInput('music', track);
+    const added = track;
+    added.addEventListener('ended', () => {
+      if (musicTabRef.current === added) stopMusicTab();
+    });
+    setDeskState((s) => ({ ...s }));
+  };
+
   /** Talking, Gaming or Music: moves every slider to where the mode starts. */
   const setSoundMode = (mode: SoundMode) => {
     const levels = MODE_LEVELS[mode];
@@ -2626,7 +2673,7 @@ export function GoLiveBroadcaster({
     // Music with nothing shared is played into the mic, where speech
     // processing would strip it. Reopening the mic drops a voice effect, so a
     // creator using one keeps the mic they have.
-    const musicMic = mode === 'music' && (micMusic || !systemAudioRef.current);
+    const musicMic = mode === 'music' && (micMusic || !(systemAudioRef.current || musicTabRef.current));
     if (musicMic !== micMusic && effect === 'none') void changeMicMusic(musicMic);
   };
 
@@ -3199,8 +3246,8 @@ export function GoLiveBroadcaster({
           floating={fullBleed}
           active pressed={openPanel === 'sounds'}
           onClick={() => toggleTool('sounds')}
-          disabled={phase === 'error' || !hasMic}
-          label={hasMic ? _copy("copy.07ff885c843a", { defaultValue: "Soundboard" }) : _copy("copy.9cd12c3c2540", { defaultValue: "The soundboard needs a microphone" })}
+          disabled={phase === 'error' || (!hasMic && !desk)}
+          label={hasMic || desk ? _copy("copy.07ff885c843a", { defaultValue: "Soundboard" }) : _copy("copy.9cd12c3c2540", { defaultValue: "The soundboard needs a microphone" })}
         >
           <Music className="h-5 w-5" />
         </ControlButton>
@@ -3515,6 +3562,8 @@ export function GoLiveBroadcaster({
             hearSharedTab={hearSharedTab}
             sharedTabPlaysHere={!!systemAudioRef.current && isSharedTabAudioSuppressed(systemAudioRef.current)}
             onHearSharedTab={changeSharedTabMonitor}
+            onAddMusic={canShareScreen ? addMusicTab : undefined}
+            onStopMusic={stopMusicTab}
           />
         </div>
       )}
@@ -3537,8 +3586,7 @@ export function GoLiveBroadcaster({
         isVisible={openPanel === 'sounds'}
         onClose={() => setTool(null)}
         playClip={playClip}
-        stopClip={stopInjectedSound}
-        errorMessage="Could not play that. Your microphone feed is not running"
+        stopClip={stopClip}
       />
       </div>
       </div>

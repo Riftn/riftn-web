@@ -1,5 +1,5 @@
 {
-  "version": "d2d1f7dbdff82f6c",
+  "version": "d697268dea6a03de",
   "routes": {
     "/": [
       "ar",
@@ -149,6 +149,13 @@
       "tr"
     ],
     "/arcade/playcoins": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/arcade/poker": [
       "ar",
       "es",
       "fr",
@@ -2388,6 +2395,13 @@
       "tr"
     ],
     "/live-studio": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/meet": [
       "ar",
       "es",
       "fr",

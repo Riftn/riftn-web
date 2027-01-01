@@ -58,6 +58,7 @@ export interface BaseFeedItem {
   hideAssetCards?: boolean;
   /** Links in the text whose preview card the poster closed, so no surface draws one. */
   hiddenLinkPreviews?: string[];
+  desoArchive?: import('@/lib/deso-archive').DesoArchiveSource;
   /** People tagged on the photos. */
   imageTags?: { address?: string; username: string; i: number; x: number; y: number }[];
   /** A quiz hangs off this post (GET /quiz/:tokenId). */
@@ -83,7 +84,7 @@ export interface BaseFeedItem {
   /** Who may reply; absent means anyone. */
   replyPolicy?: 'public' | 'followers' | 'following' | 'mentioned';
   /** Who may see it; absent means everyone. */
-  visibility?: 'public' | 'followers' | 'direct';
+  visibility?: import('@/lib/api/dehub/types').PostVisibility;
   /**
    * The creator published this for children — the Kids Mode allowlist.
    *

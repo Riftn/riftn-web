@@ -18,6 +18,7 @@ import { cleaners } from './cleaners';
 import { dayPlan, minutesNow } from './day';
 import { bolt, cigarette, lunchTable, places, wisp } from './lunch';
 import { television, TV, tvReach } from './tv';
+import { PAD_LOOK, type PadLook } from '@/lib/pad-look';
 import { BEAT, fixtures, LENGTH } from './lightshow';
 import { breaks, dances, person, type Move } from './people';
 import { hearing, voiceFrom } from './desk-sounds';
@@ -25,6 +26,8 @@ import { visitors, type Spot } from './visitors';
 import { christmas } from './christmas';
 import { jumpers } from './jumpers';
 import { festive } from './season';
+import { newYear } from './new-year';
+import type { Sky } from './fireworks';
 import { radioReach } from './radio';
 import { glass, workWall, type Section } from './wall';
 import skyline from './night.webp';
@@ -163,7 +166,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   desks.forEach(({z},i)=>gear(tech,people[i].post.x,z,i,displays[i].page,common));
   bake(tech);
   const festivities=xmas?christmas(scene,compact,still):undefined;
-  const lit=fixtures(scene), party=celebration(scene,lit,compact,still), alert=redAlert(scene,lit,compact);
+  const lit=fixtures(scene), party=celebration(scene,lit,compact,still,newYear()?.year), alert=redAlert(scene,lit,compact);
   const tidy=cleaners(scene,desks,party);
   let messy=false;
   const marker=new T.Mesh(new T.RingGeometry(.19,.225,40),new T.MeshBasicMaterial({color:0xffffff}));
@@ -193,7 +196,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   const options={signal:controls.signal};
   // Looking up at you, just turning to you, and waving: that is only for coming in and for a wave.
   const hello=desks.map(()=>0), leaning=desks.map(()=>0), waving=desks.map(()=>0);
-  let alarm=false;
+  let alarm=false, heavens:Sky='empty', revel=0;
   let clock=0, atWall=false, near=0, holding=false;
   const glide={time:1,from:at(),yaw:0,pitch:0};
   let paused=false, last=-1, previous=0, step=0;
@@ -202,8 +205,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   let focus=-1,remembered=false;
   const before=new T.Vector3(), rotation=new T.Euler();
   /** Everyone celebrates. The same occasion gives the same dances on every screen. */
-  const cheer=(what:string)=>{
-    keepUp();messy=true;tidy.clear();others.dance(14);party.begin(camera,luck(what+' party'));
+  const cheer=(what:string,gold=false)=>{
+    keepUp();messy=true;tidy.clear();others.dance(14);party.begin(camera,luck(what+' party'),gold);
     // Everyone leaves the desk for the aisle with a routine of three dances. One party in three they all do the same one.
     const roll=luck(what+' dances'), deck=[...dances];
     for(let i=deck.length;--i;){const j=Math.floor(roll()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
@@ -228,6 +231,9 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   },options);
   window.addEventListener('keyup',e=>keys.delete(e.code),options);
   window.addEventListener('blur',stop,options);
+  // The right stick of a controller.
+  const turning=new T.Vector2();
+  window.addEventListener(PAD_LOOK,e=>{const {x,y}=(e as PadLook).detail;turning.set(x,y);},options);
   let startX=0,startY=0,px=0,py=0;
   const ray=new T.Raycaster();
   /** Where a pointer touches the glass, if it does. */
@@ -326,7 +332,7 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     clock+=dt;
     if(clock-planned>1){planned=clock;plan=dayPlan(minutesNow());}
     // Nobody stops dancing under a banner that says there is something to dance about.
-    const airing=banner.up();
+    const airing=banner.up()||clock<revel;
     people.forEach((actor,i)=>{
       const {root,s,post,way,act}=actor, here=root.position;
       hello[i]=Math.max(0,hello[i]-dt);leaning[i]=Math.max(0,leaning[i]-dt);waving[i]=Math.max(0,waving[i]-dt);
@@ -399,8 +405,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
       snacks[i].visible=move==='eat' && bite>.55 && bite<1.75;
     });
     remote.visible=people[4].move==='remote';
-    party.step(dt,canvas.width,canvas.height);
-    if(messy && party.time>LENGTH+1.2){messy=false;tidy.begin();}
+    party.step(dt,canvas.width,canvas.height);party.sky(dt,camera,alarm?'empty':heavens);
+    if(messy && party.time>LENGTH+1.2 && clock>=revel){messy=false;tidy.begin();}
     tidy.step(dt);
   }
   const resize=()=>{
@@ -452,7 +458,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     const behind=Math.min(LONGEST,Math.max(0,time-previous)/1000), dt=Math.min(.095,behind);previous=time;
     const held=(code:string)=>Number(keys.has(code));
     const p=camera.position;
-    if(!paused && !atWall)camera.rotation.y+=(held('ArrowLeft')-held('ArrowRight'))*dt*1.85;
+    if(!paused && !atWall)camera.rotation.y+=(held('ArrowLeft')-held('ArrowRight')-turning.x*1.3)*dt*1.85;
+    if(!paused && !atWall && turning.y)camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-turning.y*dt*1.5,-1.1,1);
     if(!paused){
       const f=Math.max(held('KeyW'),held('ArrowUp'))-Math.max(held('KeyS'),held('ArrowDown'))-analog.y;
       const s=held('KeyD')-held('KeyA')+analog.x, a=camera.rotation.y;
@@ -528,6 +535,12 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     analog,cheer,
     /** Something went live: a banner in the air for each, and everyone dances until the last one is gone. */
     announce(lines:string[],what:string){banner.say(lines);cheer(what);},
+    /** The New Year: a line in gold for this many seconds. */
+    gold(text:string,seconds:number){banner.now(text,seconds,camera);},
+    /** Midnight. They keep dancing for this long, however many songs that takes. */
+    midnight(what:string,seconds:number){revel=clock+seconds;cheer(what,true);},
+    /** Fireworks over the city. */
+    sky(mood:Sky){heavens=mood;},
     /** Red alert, or all clear. */
     alarm(on:boolean){
       if(on===alarm)return;

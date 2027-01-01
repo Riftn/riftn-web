@@ -1,4 +1,5 @@
 import { ProfileFollowButton } from './ProfileFollowButton';
+import { profileGem } from '@/lib/post-gift';
 import { RollingCount } from '@/components/ui/rolling-count';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { Star, EllipsisVertical, Loader2, Mail, Trophy } from "lucide-react";
@@ -609,7 +610,7 @@ export function ProfileHeader({
         {featuredCommunity && <PinnedCommunityWash community={featuredCommunity} />}
         {/* Avatar */}
         <div data-channel-controls className="relative -mt-12 sm:-mt-14 mb-1.5 flex items-end justify-between">
-          <div className="relative [--profile-avatar-size:6rem] sm:[--profile-avatar-size:7rem] [--profile-avatar-radius:calc(var(--profile-avatar-size)/5)]" data-round-avatar={roundAvatar || undefined} data-profile-avatar>
+          <div className="relative [--profile-avatar-size:6rem] sm:[--profile-avatar-size:7rem] [--profile-avatar-radius:calc(var(--profile-avatar-size)/5)]" data-round-avatar={roundAvatar || undefined} data-profile-avatar data-tip-post={profile.walletAddress && !isViewingOwnProfile ? profileGem(profile.walletAddress) : undefined}>
               <svg data-profile-pull-ring aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none">
                 <rect x="2" y="2" width="96" height="96" rx={roundAvatar ? "50%" : "20%"} pathLength="100" />
               </svg>

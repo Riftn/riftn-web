@@ -1,8 +1,8 @@
 import * as T from 'three';
 import { annex } from './floor';
 import { airy, at, ease } from './kit';
-import { fireworks } from './fireworks';
-import { BEAT, FIRST, LENGTH, lightShow, palettes, type Fixtures } from './lightshow';
+import { fireworks, type Sky } from './fireworks';
+import { BEAT, champagne, FIRST, LENGTH, lightShow, palettes, type Fixtures } from './lightshow';
 import { smoke } from './smoke';
 import { ceiling } from './station';
 
@@ -13,7 +13,7 @@ type Bit = { p: T.Vector3; v: T.Vector3; axis: T.Vector3; angle: number; spin: n
 const hash = (n: number) => { const s = Math.sin(n * 91.7) * 43758.5453; return s - Math.floor(s); };
 
 /** A party in time with the song: foil that tumbles, catches the light and settles, ribbons, moving light, smoke, a city that flashes along, and fireworks on both sides. */
-export function celebration(scene: T.Scene, fittings: Fixtures, compact: boolean, still: boolean) {
+export function celebration(scene: T.Scene, fittings: Fixtures, compact: boolean, still: boolean, year?: number) {
   const limit = compact ? 480 : 1500;
   // Foil: a little curved, so every piece flashes as it turns.
   const shape = new T.PlaneGeometry(0.062, 0.1, 1, 4), corners = shape.attributes.position;
@@ -86,21 +86,24 @@ export function celebration(scene: T.Scene, fittings: Fixtures, compact: boolean
   });
   const lamps = [0, 1, 2].map(i => { const lamp = new T.PointLight('#ffffff', 0, 11, 1.3); lamp.position.set(i % 2 ? 1.4 : -1.4, 3, 5 - i * 5); scene.add(lamp); return lamp; });
 
-  const works = fireworks(scene, compact), jets = smoke(scene, compact ? cannons.slice(0, 4) : cannons, compact), lights = lightShow(fittings, still);
+  const works = fireworks(scene, compact, year), jets = smoke(scene, compact ? cannons.slice(0, 4) : cannons, compact), lights = lightShow(fittings, still);
 
   let time = LENGTH + 20, shot = -1, party = 0, firing = 0, sweep = 1;
   /** Loud on the beat, falling until the next. */
   const pulse = () => { const beat = (time - FIRST) / BEAT; return still ? 0.6 : 1 - (beat - Math.floor(beat)) * 0.75; };
   return {
     /** `roll` decides the colours, the order of the lights and what is in the sky. The same roll is the same party on every screen. */
-    begin(camera: T.PerspectiveCamera, roll: () => number) {
-      time = 0; shot = -1; colours = palettes[Math.floor(roll() * palettes.length)]; paint();
+    begin(camera: T.PerspectiveCamera, roll: () => number, gold = false) {
+      const pick = Math.floor(roll() * palettes.length);
+      time = 0; shot = -1; colours = gold ? champagne : palettes[pick]; paint();
       for (let i = 0; i < lanes; i++) { tint.set(colours[(i * 3 + 1) % 6]); dye.set([tint.r, tint.g, tint.b], i * 3); }
       ribbons.attributes.dye.needsUpdate = true; rays.forEach(({ material }, i) => material.uniforms.tone.value.set(colours[i % 6]));
       const first = Math.floor(roll() * 4), way = roll() < 0.5 ? 1 : 3;
       lights.begin(colours, [0, 1, 2, 3].map(i => (first + i * way) % 4)); jets.begin(Math.floor(roll() * 3)); firing = Math.floor(roll() * 3); sweep = 0.7 + roll() * 0.6;
       works.aim(camera, colours, roll);
     },
+    /** Fireworks over the city while nobody is dancing. */
+    sky(dt: number, camera: T.PerspectiveCamera, mood: Sky) { works.drift(dt, camera, mood, champagne); },
     /** How much of a party it is right now, from 0 to 1, and how hard the beat hits. */
     get mood() { return { party, pulse: pulse() }; },
     get time() { return time; },

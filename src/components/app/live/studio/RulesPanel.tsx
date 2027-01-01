@@ -95,7 +95,7 @@ export function RulesPanel({ hasAlertWidget }: Props) {
       name: t(`liveStudio.rules.presets.${preset}`),
       say: t('liveStudio.rules.presetText.readChat'),
       alert: t('liveStudio.rules.presetText.bigTip'),
-      chat: preset === 'command' ? t('liveStudio.rules.presetText.command') : t('liveStudio.rules.presetText.thankFollowers'),
+      chat: t(`liveStudio.rules.presetText.${preset === 'command' || preset === 'tipReply' ? preset : 'thankFollowers'}`),
     });
     edit([...rules, rule]);
     setOpenId(rule.id);
@@ -209,7 +209,9 @@ function summary(rule: LiveRule, t: (key: string, opts?: Record<string, unknown>
   const trigger = rule.trigger;
   const when =
     trigger.type === 'tip'
-      ? t('liveStudio.rules.summary.tip', { amount: (trigger.minAmount ?? 0).toLocaleString() })
+      ? trigger.maxAmount
+        ? t('liveStudio.rules.summary.tipRange', { min: (trigger.minAmount ?? 0).toLocaleString(), max: trigger.maxAmount.toLocaleString() })
+        : t('liveStudio.rules.summary.tip', { amount: (trigger.minAmount ?? 0).toLocaleString() })
       : trigger.type === 'command'
         ? trigger.command || ''
         : trigger.type === 'keyword'
@@ -250,17 +252,19 @@ function RuleEditor({ rule, onChange }: { rule: LiveRule; onChange: (change: Par
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t('liveStudio.rules.when')}>
-          {(id) => (
-            <select id={id} className={selectClass} value={trig.type} onChange={(e) => setTrigger(e.target.value as RuleTriggerType)}>
-              {RULE_TRIGGERS.map((type) => (
-                <option key={type} value={type}>
-                  {t(`liveStudio.rules.triggers.${type}`)}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
+        <div className={cn(trig.type === 'tip' && 'sm:col-span-2')}>
+          <Field label={t('liveStudio.rules.when')}>
+            {(id) => (
+              <select id={id} className={selectClass} value={trig.type} onChange={(e) => setTrigger(e.target.value as RuleTriggerType)}>
+                {RULE_TRIGGERS.map((type) => (
+                  <option key={type} value={type}>
+                    {t(`liveStudio.rules.triggers.${type}`)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+        </div>
         {trig.type === 'tip' && (
           <Field label={t('liveStudio.rules.minAmount')}>
             {(id) => (
@@ -270,6 +274,20 @@ function RuleEditor({ rule, onChange }: { rule: LiveRule; onChange: (change: Par
                 max={1_000_000_000_000}
                 value={trig.minAmount ?? 0}
                 onValue={(minAmount) => onChange({ trigger: { ...trig, minAmount } })}
+                className={SETTINGS_FIELD_CLASS}
+              />
+            )}
+          </Field>
+        )}
+        {trig.type === 'tip' && (
+          <Field label={t('liveStudio.rules.maxAmount')}>
+            {(id) => (
+              <NumberInput
+                id={id}
+                min={0}
+                max={1_000_000_000_000}
+                value={trig.maxAmount ?? 0}
+                onValue={(maxAmount) => onChange({ trigger: { ...trig, maxAmount: maxAmount || undefined } })}
                 className={SETTINGS_FIELD_CLASS}
               />
             )}

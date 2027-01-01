@@ -26,9 +26,11 @@ describe('allowance warnings', () => {
   });
 
   it('a post hears about Home only when it is nearly used up', () => {
-    const { rerender } = render(<HomePostsWarning quota={quota as never} />);
+    const { rerender } = render(<HomePostsWarning text quota={quota as never} />);
     expect(screen.queryByRole('link')).toBeNull();
-    rerender(<HomePostsWarning quota={{ ...quota, homePostsRemaining: 0 } as never} />);
+    rerender(<HomePostsWarning text quota={{ ...quota, homePostsRemaining: 0 } as never} />);
     expect(screen.getByRole('link').getAttribute('href')).toContain('daily-allowance');
+    rerender(<HomePostsWarning text={false} quota={{ ...quota, tier: 'Crab', homePostsRemaining: 0 } as never} />);
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });

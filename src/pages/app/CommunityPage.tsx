@@ -11,6 +11,7 @@ import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useHoldBottomNav } from '@/lib/bottom-nav-hold';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import Users from "@/components/ui/cut-icons/communities";
+import SquarePen from "@/components/ui/cut-icons/edit";
 
 
 import { useAuth } from '@/contexts/AuthContext';
@@ -37,6 +38,8 @@ import { useAppTokensConfig } from '@/hooks/use-app-tokens';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
+import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
+import { setPostingCommunity } from '@/lib/posting-community';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
@@ -122,6 +125,7 @@ export default function CommunityPage() {
   // an elapsed timed ban reads as active here too -- the server already lets
   // that member post again, and it reuses the row rather than re-inserting.
   const isMember = isEffectivelyActive(membership);
+  const { openPostModal } = useGlobalDropZone();
   const isPendingMember = !!membership && membership.status === 'pending';
   const isBanned = isActivelyBanned(membership);
   // Role alone no longer decides what an admin may do -- each control asks the
@@ -163,6 +167,9 @@ export default function CommunityPage() {
   // Chat fills the phone screen with its own box (or Join bar) at the bottom,
   // so the phone bottom bar stands down on the Chat tab for visitors too.
   const pageOnScreen = useContext(CachedPageActiveContext);
+  // Every way to start a post from this page files it here.
+  const postsInto = pageOnScreen && isMember && community?.slug;
+  useEffect(() => (postsInto ? setPostingCommunity(postsInto) : undefined), [postsInto]);
   useHoldBottomNav(tab === 'chat' && !!community && pageOnScreen);
 
   if (isLoading) {
@@ -358,6 +365,13 @@ export default function CommunityPage() {
                 <Suspense fallback={null}>
                   <LazyEarnNftStrip action="join_community" targetId={community.id} refreshKey={isMember} className="mb-3" />
                 </Suspense>
+                {walletAddress && isMember && (
+                  <div className="mb-3 [&>button]:w-full">
+                    <KitButton onClick={() => openPostModal(undefined, community.slug)}>
+                      <SquarePen className="h-4 w-4" />{t('shareIn.newPost')}
+                    </KitButton>
+                  </div>
+                )}
                 {walletAddress && abilities.can('send_messages') && abilities.can('embed_links') && (
                   <AddExistingPost communityId={community.id} wallet={walletAddress} />
                 )}

@@ -14,6 +14,8 @@ export interface EncoderLive {
   playbackId?: string;
   provider?: string;
   isPrivate?: boolean;
+  /** A minted live: its replay is kept whole. */
+  whole?: boolean;
   address: string;
   at: number;
 }

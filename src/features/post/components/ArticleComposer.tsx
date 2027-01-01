@@ -3,7 +3,7 @@ import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bold, Heading1, Heading2, ImagePlus, Italic, List, ListOrdered, Loader2, PencilLine, Save } from "lucide-react";
+import { Bold, BookOpen, Heading1, Heading2, ImagePlus, Italic, List, ListOrdered, Loader2, PencilLine, Save } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 import Eye from "@/components/ui/cut-icons/visibility";
 import Link2 from "@/components/ui/cut-icons/link";
@@ -22,10 +22,12 @@ import { uploadArticleImage } from '../lib/articleImages';
 import { formatCount } from '@/lib/format-count';
 import { ArticleBody } from '@/components/app/article/ArticleBody';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import Images from '@/components/ui/cut-icons/images';
 import { PageSlot, useComposerPage } from '../page/slots';
 import { MainButton, Section } from '../page/PageParts';
+import { MakeCover } from './MakeCover';
+import { NEW_STORY, ShortStoryForm } from './ShortStoryForm';
 import { FadeRow } from '@/components/ui/fade-row';
 
 interface ArticleComposerProps {
@@ -88,6 +90,10 @@ export function ArticleComposer(props: ArticleComposerProps) {
   const page = useComposerPage();
   const [step, setStep] = useState<'write' | 'publish'>('write');
   const [preview, setPreview] = useState(false);
+  // Short story: the form, its answers, and the text it last wrote (it only ever replaces that).
+  const [asking, setAsking] = useState(false);
+  const [ask, setAsk] = useState(NEW_STORY);
+  const [written, setWritten] = useState<string | null>(null);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   useAutoGrow(titleRef, title);
@@ -232,6 +238,18 @@ export function ArticleComposer(props: ArticleComposerProps) {
               </section>
             );
 
+  const canCover = title.trim().length > 0 && bodyReady;
+  const canRewrite = written !== null && body === written;
+  const storyForm = (
+    <ShortStoryForm ask={ask} onAsk={setAsk} onClose={() => setAsking(false)} onStory={(name, text) => {
+      setTitle(name.slice(0, 150));
+      setBody(text);
+      setWritten(text);
+      setAsking(false);
+      setPreview(false);
+    }} />
+  );
+
   // The create post page: the article fills the work area, how it is shared sits beside it.
   if (page) {
     const pickCover = <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e => onCoverChange(e.target.files?.[0] || null)} />;
@@ -239,6 +257,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
       <>
         <PageSlot name="article">
           <div data-article className="cp-article">
+            {asking ? storyForm : <>
             {coverPreview ? (
               <div className="cp-media cp-article-cover" data-keep-dark>
                 <img src={coverPreview} alt="" />
@@ -249,9 +268,12 @@ export function ArticleComposer(props: ArticleComposerProps) {
                 </div>
               </div>
             ) : (
-              <div className="cp-article-empty">
+              <div className="cp-article-empty" data-three={!body.trim() || canCover ? '' : undefined}>
                 <label className="cp-drop"><Images />{t('articles.addCover', 'Add a cover')}<small>{t('articles.coverHint', 'Shown on top and when shared')}</small>{pickCover}</label>
                 <button type="button" className="cp-drop" onClick={onOpenFreeImages}><ImagePlus />{t('freeImages.title', { defaultValue: 'Free images' })}</button>
+                {!body.trim()
+                  ? <button type="button" className="cp-drop" onClick={() => setAsking(true)}><BookOpen />{t('shortStory.title', { defaultValue: 'Short story' })}</button>
+                  : canCover && <MakeCover className="cp-drop" title={title} body={body} onCover={onCoverChange} />}
               </div>
             )}
             {preview ? (
@@ -274,6 +296,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
                 <div className="cp-tools cp-article-tools" role="toolbar" aria-label={t('articles.formatting', 'Formatting')}>
                   {formatTools}
                   <span className="cp-tools-end">
+                    {canRewrite && <button type="button" className="cp-link me-3" onClick={() => setAsking(true)}>{t('quiz.rewrite', { defaultValue: 'Write again' })}</button>}
                     {t('createPage.article.words', { defaultValue: '{{total}} words', total: formatCount(words) })}, {t('articles.minRead', { count: minutes, defaultValue: '{{count}} min read' })}
                   </span>
                 </div>
@@ -289,6 +312,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
                 {captions}
               </>
             )}
+            </>}
           </div>
         </PageSlot>
         <PageSlot name="articleSide">
@@ -398,6 +422,7 @@ export function ArticleComposer(props: ArticleComposerProps) {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+        {asking ? <div className="pt-3">{storyForm}</div> : <>
         {coverPreview ? (
           <div className="article-cover aspect-[1.91/1]">
             <img src={coverPreview} alt="" />
@@ -417,10 +442,21 @@ export function ArticleComposer(props: ArticleComposerProps) {
             <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e => onCoverChange(e.target.files?.[0] || null)} />
           </label>
         )}
-        <Button type="button" variant="secondary" className="mt-2 min-h-11 max-w-full whitespace-normal" onClick={onOpenFreeImages}>
-          <Images aria-hidden="true" />
-          {t('freeImages.title', { defaultValue: 'Free images' })}
-        </Button>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button type="button" variant="secondary" className="min-h-11 max-w-full whitespace-normal" onClick={onOpenFreeImages}>
+            <Images aria-hidden="true" />
+            {t('freeImages.title', { defaultValue: 'Free images' })}
+          </Button>
+          {(!body.trim() || canRewrite) && (
+            <Button type="button" variant="secondary" className="min-h-11 max-w-full whitespace-normal" onClick={() => setAsking(true)}>
+              <BookOpen aria-hidden="true" />
+              {canRewrite ? t('quiz.rewrite', { defaultValue: 'Write again' }) : t('shortStory.title', { defaultValue: 'Short story' })}
+            </Button>
+          )}
+          {canCover && !coverPreview && (
+            <MakeCover className={buttonVariants({ variant: 'secondary', className: 'min-h-11 max-w-full whitespace-normal' })} title={title} body={body} onCover={onCoverChange} />
+          )}
+        </div>
 
         {preview ? (
           <div className="pt-5">
@@ -457,9 +493,10 @@ export function ArticleComposer(props: ArticleComposerProps) {
           </>
         )}
         {quotedContent}
+        </>}
       </div>
       <p className="article-meta px-4 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-1 text-center text-xs tabular-nums">
-        {hint ?? `${t('articles.wordCount', { count: words, defaultValue: '{{count}} words' })} · ${t('articles.minRead', { count: minutes, defaultValue: '{{count}} min read' })}`}
+        {asking ? null : hint ?? `${t('articles.wordCount', { count: words, defaultValue: '{{count}} words' })} · ${t('articles.minRead', { count: minutes, defaultValue: '{{count}} min read' })}`}
       </p>
     </div>
   );

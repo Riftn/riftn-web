@@ -1,70 +1,10 @@
 import * as THREE from 'three';
 import { HOME } from '../arcade-view';
 import { paintMarquee, panelHeight, panelWidth, pickedScore, type Marquee } from './marquee';
+import { gateArch } from './gate-arch';
 import { ARCH } from './portal';
 
 type Keep = <T extends { dispose: () => void }>(obj: T) => T;
-type Pen = CanvasRenderingContext2D;
-
-function halo(p: Pen, x: number, y: number, radius: number, light: string) {
-  const gradient = p.createRadialGradient(x, y, 0, x, y, radius);
-  gradient.addColorStop(0, light);
-  gradient.addColorStop(1, 'transparent');
-  p.fillStyle = gradient;
-  p.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-}
-
-/** Work in metres. Only the masonry and its brass inlay are painted here. */
-function masonry(p: Pen, width: number, height: number, radius: number, spring: number) {
-  p.save();
-  p.scale(p.canvas.width / width, -p.canvas.height / height);
-  p.translate(width / 2, -height);
-  let seed = 127;
-  const next = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  p.fillStyle = '#100f19';
-  p.fillRect(-width / 2, 0, width, height);
-  for (let j = 0; j < 20; j++) {
-    for (let i = -10; i < 10; i++) {
-      const x = i * 1.14 + (j % 2) * .57, y = j * .56;
-      const grain = 31 + Math.floor(next() * 18);
-      p.fillStyle = 'rgb(' + grain + ',' + (grain - 3) + ',' + (grain + 7) + ')';
-      p.fillRect(x, y, 1.12, .54);
-      p.fillStyle = '#ccab9347';
-      p.fillRect(x, y + .516, 1.12, .024);
-    }
-  }
-  for (let n = 0; n < 8000; n++) {
-    p.fillStyle = n % 2 ? '#f6d5aa0e' : '#04050c18';
-    p.fillRect((next() - .5) * width, next() * height, next() * .075, .025);
-  }
-  const cap = p.createLinearGradient(0, height, 0, height - 1.05);
-  cap.addColorStop(0, '#ffb66699'); cap.addColorStop(1, '#ff883300');
-  p.fillStyle = cap; p.fillRect(-width / 2, height - 1.05, width, 1.05);
-  for (const side of [-1,1]) {
-    halo(p, side * 8.38, 7.5, 4.65, '#ff9038be');
-    p.save();
-    p.scale(side, 1);
-    p.lineJoin = 'round';
-    p.beginPath(); p.moveTo(6,0); p.lineTo(6,7.66); p.lineTo(6.6,8.35); p.lineTo(6.6,height);
-    for (const [w, c] of [[1.17,'#171219'],[1.09,'#836657'],[1,'#302d39'],[.76,'#16131b'],[.62,'#574743'],[.56,'#2c2730']] as const) {
-      p.strokeStyle = c; p.lineWidth = w; p.stroke();
-    }
-    for (const [x,y,h] of [[6,2,.75],[6,5.6,1.8],[6.6,9,.88]]) {
-      p.shadowColor = '#ff7b13'; p.shadowBlur = 12;
-      p.fillStyle = '#ff8414'; p.fillRect(x-.083,y,.166,h);
-      p.fillStyle = '#fff8c6'; p.fillRect(x-.037,y,.074,h);
-    }
-    p.restore();
-  }
-  p.beginPath();
-  p.moveTo(-radius,0); p.lineTo(-radius,spring);
-  p.arc(0,spring,radius,Math.PI,0,true); p.lineTo(radius,0);
-  for (const [w,c] of [[.98,'#090d19'],[.88,'#917870'],[.81,'#36364b'],[.6,'#10162a'],[.22,'#548fd5']] as const) {
-    p.strokeStyle = c; p.lineWidth = w; p.stroke();
-  }
-  p.restore();
-}
-
 /** One mesh for both lanterns, their finials and the flowers along the planters. */
 function garden(keep: Keep) {
   const vertices: number[] = [], colors: number[] = [];
@@ -124,11 +64,7 @@ export function gateFraming(distance: number, aspect: number, fov: number, lens:
 export function homeGate(keep: Keep, scale: number, small: boolean, redraw: () => void) {
   const group = new THREE.Group();
   group.scale.setScalar(1 / scale);
-  const height = 10.86, width = 19, radius = ARCH.width * scale / 2, spring = ARCH.height * scale - radius;
-  const wall = new THREE.Shape();
-  wall.moveTo(-width/2,0); wall.lineTo(-radius,0); wall.lineTo(-radius,spring);
-  wall.absarc(0,spring,radius,Math.PI,0,true);
-  wall.lineTo(radius,0); wall.lineTo(width/2,0); wall.lineTo(width/2,height); wall.lineTo(-width/2,height); wall.closePath();
+  const height = 12, radius = ARCH.width * scale / 2, spring = ARCH.height * scale - radius;
   const texture = (w: number, h: number) => {
     const canvas = document.createElement('canvas');
     canvas.width = w; canvas.height = h;
@@ -137,16 +73,10 @@ export function homeGate(keep: Keep, scale: number, small: boolean, redraw: () =
     map.anisotropy = small ? 1 : 4;
     return { pen: canvas.getContext('2d')!, map };
   };
-  const stone = texture(small ? 768 : 1536, small ? 448 : 896);
-  masonry(stone.pen, width, height, radius, spring);
-  const wallGeometry = keep(new THREE.ExtrudeGeometry(wall,{ depth:.64, bevelEnabled:false, curveSegments:32 }));
-  const uv = wallGeometry.getAttribute('uv'), position = wallGeometry.getAttribute('position');
-  for (let i=0;i<uv.count;i++) uv.setXY(i,position.getX(i)/width+.5,position.getY(i)/height);
   const dark = keep(new THREE.MeshBasicMaterial({ color:0x211c23 }));
-  const stonework = new THREE.Mesh(wallGeometry, [keep(new THREE.MeshBasicMaterial({map:stone.map})), dark]);
-  stonework.position.z = -.72;
-  stonework.userData = { index:HOME, part:'surround' };
-  group.add(stonework, garden(keep));
+  const arch = gateArch(keep, radius, spring, height + .45, small);
+  arch.traverse((part) => { part.userData = { index:HOME, part:'surround' }; });
+  group.add(arch, garden(keep));
 
   const w = 20.7, h = w * panelHeight / panelWidth;
   const frame = new THREE.Mesh(keep(new THREE.BoxGeometry(w-1.6,h-1.12,.8)),dark);
@@ -158,9 +88,24 @@ export function homeGate(keep: Keep, scale: number, small: boolean, redraw: () =
   panel.position.set(0,height+h/2-.12,.6);
   panel.userData = { index:HOME, part:'scores' };
   group.add(frame, panel);
-  let sign: Marquee = { title:'', rows:[] }, previous = '';
+  let sign: Marquee = { id:'', title:'', rows:[] }, previous = '';
+  const album = new Map<string, HTMLImageElement | null | undefined>();
+  /** Undefined while a picture is on its way, null when there is none. */
+  const pictures = (src: string | undefined) => {
+    if (!src) return null;
+    if (!album.has(src)) {
+      album.set(src, undefined);
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      const done = (found: HTMLImageElement | null) => { album.set(src, found); if (!closed) draw(); };
+      image.onload = () => done(image);
+      image.onerror = () => done(null);
+      image.src = src;
+    }
+    return album.get(src);
+  };
   const draw = () => {
-    paintMarquee(display.pen,sign);
+    paintMarquee(display.pen,sign,pictures);
     display.map.needsUpdate = true;
     redraw();
   };
@@ -176,7 +121,7 @@ export function homeGate(keep: Keep, scale: number, small: boolean, redraw: () =
   };
   return {
     group, update, panel,
-    pick: (uv: THREE.Vector2) => pickedScore(sign,uv.x,uv.y),
+    pick: (uv: THREE.Vector2) => pickedScore(sign,uv.x),
     close: () => { closed = true; },
   };
 }

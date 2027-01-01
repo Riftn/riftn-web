@@ -22,6 +22,12 @@ export function chatModelLadder(env: (k: string) => string | undefined = (k) => 
   return configured.length ? configured : DEFAULT_LADDER;
 }
 
+/**
+ * Models that take tools on OpenAI's newer Responses endpoint only. Asked with
+ * tools here they answer 400 every time, so those rounds start one step down.
+ */
+const NO_TOOLS_HERE = new Set(['gpt-6.1-sol']);
+
 const deadModels = new Set<string>();
 let vaultKey: { expiresAt: number; result: Promise<string | null> } | undefined;
 
@@ -75,15 +81,17 @@ export async function openAiChat(
     return null;
   }
   const maxTokens = Number(body.max_completion_tokens) || 2000;
+  const withTools = Array.isArray(body.tools) && body.tools.length > 0;
   for (const model of ladder) {
-    if (deadModels.has(model)) continue;
+    if (deadModels.has(model) || (withTools && NO_TOOLS_HERE.has(model))) continue;
     const payload: Record<string, unknown> = {
       ...body,
       model,
       messages: openAiMessages(body.messages),
       // Reasoning tokens come out of the same budget as the answer. Low effort
       // keeps a chat reply fast; the floor keeps it from being spent on thought.
-      reasoning_effort: 'low',
+      // This endpoint refuses an effort sent together with tools.
+      ...(withTools ? {} : { reasoning_effort: 'low' }),
       max_completion_tokens: Math.max(maxTokens, 2000),
     };
     delete payload.max_tokens;

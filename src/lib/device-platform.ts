@@ -56,10 +56,20 @@ export function platformFromParam(param: string | null, detected: DevicePlatform
 export interface DesktopAppMarker {
   version: string;
   os: 'windows' | 'mac' | 'linux';
+  /** OBS is installed here, and the app can open it (0.1.3 on). */
+  obs?: boolean;
 }
 
 export function desktopAppMarker(): DesktopAppMarker | null {
   if (typeof window === 'undefined') return null;
   const m = (window as unknown as { __RIFTN_DESKTOP__?: DesktopAppMarker }).__RIFTN_DESKTOP__;
   return m && typeof m.version === 'string' ? m : null;
+}
+
+/**
+ * Brings OBS up for somebody streaming with it. Only the desktop app can start
+ * a program; in a browser this does nothing.
+ */
+export function openObs(): void {
+  if (desktopAppMarker()?.obs) window.location.href = 'riftn-obs:open';
 }

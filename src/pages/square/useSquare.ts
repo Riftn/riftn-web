@@ -6,13 +6,14 @@ import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice
 import { signIn } from '../app/hq/useTogether';
 import type { Pass } from './air';
 import { myLook } from './look';
-import { emotes, far, near, type Card, type Corner, type Hall, type Look } from './wire';
+import { KEEP, added, emotes, far, near, recalled, type Card, type Corner, type Earlier, type Hall, type Line, type Look } from './wire';
 import type { Walk } from './walk';
 
-export type Line = { id: number; n: number; name: string; text: string };
 export type Refusal = 'signin' | 'slow' | 'refused' | 'banned' | 'away' | 'empty' | 'taken' | 'full';
-type Entry = { ok?: true; error?: Refusal; you: number; name: string; code: string; signedIn: boolean; staff: boolean; corners: (Corner & { hall: Hall | null })[]; people: Card[]; hall?: Pass };
-const KEEP = 60;
+/** What the hats of the street performers take, or nothing while tips are off. */
+export type Tips = { to: string[]; amounts: number[]; /** The smallest amount somebody can type, or nothing where only the quick picks will do. */ least?: number };
+export type TipTrouble = 'signin' | 'kids' | 'short' | 'slow' | 'refused' | 'away';
+type Entry = { tips?: Tips;  ok?: true; error?: Refusal; you: number; name: string; code: string; signedIn: boolean; staff: boolean; corners: (Corner & { hall: Hall | null })[]; people: Card[]; hall?: Pass };
 
 export const stillUrl = (id: string) => `${API_ORIGIN}/api/square/still/${id}.jpg`;
 
@@ -28,7 +29,10 @@ export function useSquare({ on, embedded, account, code, build }: {
   const [corners, setCorners] = useState<Corner[]>([]);
   const [count, setCount] = useState(0);
   const [lines, setLines] = useState<Line[]>([]);
+  /** The line that older ones can still be fetched before, or null at the first there is. */
+  const [before, setBefore] = useState<number | null>(null);
   const [pass, setPass] = useState<Pass | null>(null);
+  const [tips, setTips] = useState<Tips | null>(null);
   const [failed, setFailed] = useState(false);
   const socket = useRef<Socket | null>(null), walk = useRef<Walk | null>(null), names = useRef(new Map<number, string>());
   const maker = useRef(build); maker.current = build;
@@ -56,7 +60,7 @@ export function useSquare({ on, embedded, account, code, build }: {
       const now = entry.corners.map(({ hall }) => hall);
       setCorners(entry.corners); setHalls(now); walk.current.halls(now);
       setMe({ n: mine, name: entry.name, code: entry.code, signedIn: entry.signedIn, staff: entry.staff });
-      setPass(entry.hall ?? null); setCount(known.size + 1); setState('in');
+      setTips(entry.tips ?? null); setPass(entry.hall ?? null); setCount(known.size + 1); setState('in');
     });
     const hear = {
       in: (cards: Card[]) => {
@@ -81,7 +85,9 @@ export function useSquare({ on, embedded, account, code, build }: {
       line.on('m', (packed: string) => walk.current?.near(near(packed)));
       line.on('f', (packed: string) => walk.current?.far(far(packed)));
       line.on('halls', (next: (Hall | null)[]) => { setHalls(next); walk.current?.halls(next); });
-      line.on('chat', (said: Line) => setLines(old => [...old, said].slice(-KEEP)));
+      line.on('chat', (said: Line) => setLines(old => added(old, said)));
+      line.on('past', (past: Earlier[], next?: number | null) => { setLines(old => recalled(old, past)); setBefore(next ?? null); });
+      line.on('tipped', ({ n, to, amount }: { n: number; to: string; amount: number }) => walk.current?.tipped(n, to, amount));
       line.on('ended', () => setPass(null));
       if (embedded) gameVoice.lend(token);
       line.on('voice', (roster: VoiceRoster) => gameVoice.roster(roster));
@@ -97,7 +103,7 @@ export function useSquare({ on, embedded, account, code, build }: {
     return () => {
       life.abort(); clearInterval(timer); line?.disconnect(); socket.current = null; gameVoice.roster(null);
       walk.current?.dispose(); walk.current = null; known.clear();
-      setState('out'); setLines([]); setPass(null);
+      setState('out'); setLines([]); setBefore(null); setPass(null);
     };
   }, [on, embedded, account, code]);
 
@@ -110,12 +116,26 @@ export function useSquare({ on, embedded, account, code, build }: {
     if ('hall' in reply && reply.hall) { setPass(reply.hall); return { pass: reply.hall }; }
     return { error: reply.error as Refusal };
   }, [ask]);
+  const reading = useRef(false), full = lines.length >= KEEP;
+  /** Fetches the lines before the oldest, one page at a time. */
+  const earlier = useCallback(async () => {
+    if (!before || full || reading.current) return;
+    reading.current = true;
+    // The server answers one page every fifth of a second.
+    const [reply] = await Promise.all([ask<{ past?: Earlier[]; next?: number | null; error?: string }>('earlier', { before }), new Promise(done => setTimeout(done, 250))]);
+    reading.current = false;
+    if (!('past' in reply) || !reply.past) return;
+    const { past, next } = reply; setLines(old => recalled(old, past)); setBefore(next ?? null);
+  }, [ask, before, full]);
   return {
-    state, failed, me, halls, corners, count, lines, pass, walk, names,
+    earlier, state, failed, tips, me, halls, corners, count, lines, pass, walk, names,
     host,
     say: useCallback(async (text: string) => (await ask<{ error?: Refusal }>('chat', { text })).error, [ask]),
     end: useCallback((corner: number) => ask('end', { corner }), [ask]),
     watch: useCallback((corner: number) => ask<{ path?: string; picture?: boolean; error?: string }>('watch', { corner }), [ask]),
+    /** How many tokens you have, and putting some of them into a hat. */
+    purse: useCallback(() => ask<{ balance?: number; error?: TipTrouble }>('purse', {}) as Promise<{ balance?: number; error?: TipTrouble }>, [ask]),
+    tip: useCallback((body: { to: string; amount: number; key: string }) => ask<{ balance?: number; error?: TipTrouble }>('tip', body) as Promise<{ balance?: number; error?: TipTrouble }>, [ask]),
     unwatch: useCallback(() => { socket.current?.emit('unwatch'); }, []),
     still: useCallback((jpeg: ArrayBuffer) => { socket.current?.emit('still', jpeg); }, []),
     dress: useCallback((look: Look) => { walk.current?.dress(look); socket.current?.emit('look', look); }, []),

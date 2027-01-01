@@ -24,6 +24,24 @@ const CHANGES = [
   'signInWithWeb3', 'exchangeCodeForSession', 'verifyOtp', 'updateUser',
 ] as const;
 
+/** Longer than a sign-in is ever renewed for: past it the holder is a tab the phone froze with the lock in hand. */
+export const LOCK_WAIT_MS = 10_000;
+
+/** The browser's lock, taken over from a frozen tab. Without that every sign-in in this browser waits for good. */
+async function lockOrTakeOver(name: string, run: () => Promise<void>): Promise<void> {
+  let inside = false;
+  try {
+    await navigatorLock(name, LOCK_WAIT_MS, () => { inside = true; return run(); });
+  } catch (error) {
+    // The browser's own refusal is a DOMException; the library's carries the flag.
+    const e = error as { name?: string; isAcquireTimeout?: boolean } | null;
+    if (!e?.isAcquireTimeout && e?.name !== 'AbortError') throw error;
+    // Another tab took it over from this one, which is awake after all and goes on.
+    if (inside) return;
+    await navigator.locks.request(name, { steal: true }, run);
+  }
+}
+
 let waiting: { run: () => Promise<void>; fail: (reason: unknown) => void }[] = [];
 
 /** The library's own lock, taken once for everybody in this tab who waits for it. They still go one by one. */
@@ -34,7 +52,7 @@ export const sharedLock: LockFunc = (name, timeout, run) => {
   return new Promise((resolve, fail) => {
     waiting.push({ run: () => run().then(resolve, fail), fail });
     if (waiting.length > 1) return;
-    navigatorLock(name, timeout, async () => {
+    lockOrTakeOver(name, async () => {
       // The first stays in the list until it is done, so nobody asks for a second lock meanwhile.
       for (; waiting.length; waiting.shift()) await waiting[0].run();
     }).catch((reason) => {

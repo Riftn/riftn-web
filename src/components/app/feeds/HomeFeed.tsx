@@ -1,3 +1,4 @@
+import { shownVisibility } from '@/lib/post-visibility';
 import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 import { articleRestrictions } from '@/lib/article-translation';
 import { shortWallet } from '@/lib/person-name';
@@ -541,9 +542,10 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
     const nftPostType = pinnedPost.postType || 'video';
 
   // The feed mapper can play audio and build a video URL from the token
-  // when the refreshed post only has a video extension and a cover.
+  // when the refreshed post only has a video extension and a cover. A live
+  // keeps its picture on the nested stream, which only that mapper reads.
   const needsVideoUrl = !pinnedPost.videoUrl && !pinnedPost.media_url && isReelVideo(pinnedPost);
-  if (nftPostType === 'audio' || nftPostType === 'feed-audio' || needsVideoUrl) {
+  if (nftPostType === 'live' || nftPostType === 'audio' || nftPostType === 'feed-audio' || needsVideoUrl) {
     return { type: 'video', data: mapToVideoItem(pinnedPost, 0) };
   }
     
@@ -577,7 +579,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         quotePolicy: pinnedPost.quotePolicy,
         license: pinnedPost.license,
         downloads: pinnedPost.downloads,
-        visibility: pinnedPost.visibility,
+        visibility: shownVisibility(pinnedPost),
         quoteRevoked: pinnedPost.quoteRevoked,
         replyPolicy: pinnedPost.replyPolicy,
         username: pinnedPost.minterDisplayName || pinnedPost.mintername || 'unknown',
@@ -625,7 +627,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         quotePolicy: pinnedPost.quotePolicy,
         license: pinnedPost.license,
         downloads: pinnedPost.downloads,
-        visibility: pinnedPost.visibility,
+        visibility: shownVisibility(pinnedPost),
         quoteRevoked: pinnedPost.quoteRevoked,
         replyPolicy: pinnedPost.replyPolicy,
         thumbnail,
@@ -680,7 +682,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         quotePolicy: pinnedPost.quotePolicy,
         license: pinnedPost.license,
         downloads: pinnedPost.downloads,
-        visibility: pinnedPost.visibility,
+        visibility: shownVisibility(pinnedPost),
         quoteRevoked: pinnedPost.quoteRevoked,
         replyPolicy: pinnedPost.replyPolicy,
         author: {
@@ -2116,7 +2118,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         case 'post':
           return <FeedPostBgSlot key={`post-${item.data.id}`} post={item.data}><PostCard post={item.data} /></FeedPostBgSlot>;
         case 'video':
-          return <VideoCard key={`video-${item.data.id}`} video={item.data} aboveFold={eager} deferMediaOnBoot firstFeedPost={firstFeedPost} disableAutoplay={shouldSkipInlineAutoplay()} />;
+          return <VideoCard key={`video-${item.data.id}`} video={item.data} aboveFold={eager} deferMediaOnBoot disableAutoplay={shouldSkipInlineAutoplay()} />;
         case 'image':
           return <ImageCard key={`image-${item.data.id}`} post={item.data} aboveFold={eager} />;
         case 'shorts':

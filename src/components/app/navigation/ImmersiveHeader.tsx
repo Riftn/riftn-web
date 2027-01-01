@@ -54,7 +54,7 @@ function Toolbar({ rail, post, guide, logo, onHome, onCreate, onWarm, actionLabe
   const [createPress, setCreatePress] = useState(0);
   const [createOpen, setCreateOpen] = useState(false);
   const messages = account?.messages ?? 0;
-  const defaultLogo = <img src={wordmark} alt="Riftn" width={108} height={36} />;
+  const defaultLogo = <img data-riftn-logo="word" src={wordmark} alt="Riftn" width={108} height={36} />;
 
   function warm() {
     onWarm();

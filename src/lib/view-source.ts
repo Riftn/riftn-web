@@ -21,6 +21,7 @@
 import { getAuthToken } from '@/lib/api/dehub/core';
 import { API_ORIGIN } from '@/lib/api/api-origin';
 import { getAnonViewerId } from '@/lib/anon-view-id';
+import { shownTestVersion } from '@/lib/post-test';
 
 export type ViewSource =
   | 'feed'
@@ -94,7 +95,7 @@ export function currentViewSource(): ViewSource {
 // ── Beacon ─────────────────────────────────────────────────────────────────
 
 type Kind = 'imp' | 'view';
-interface ReachEvent { t: number; k: Kind; s: ViewSource }
+interface ReachEvent { t: number; k: Kind; s: ViewSource; /** Cover and title shown, on a post under test. */ c?: number; n?: number }
 
 const FLUSH_MS = 5000;
 const MAX_EVENTS = 100;
@@ -149,7 +150,7 @@ export function queueReach(kind: Kind, tokenId: string | number, source: ViewSou
   const key = `${kind}:${t}`;
   if (queued.has(key)) return;
   queued.add(key);
-  queue.push({ t, k: kind, s: source });
+  queue.push({ t, k: kind, s: source, ...shownTestVersion(t) });
   listen();
   if (queue.length >= MAX_EVENTS) flushReach();
   else if (!timer) timer = setTimeout(() => flushReach(), FLUSH_MS);

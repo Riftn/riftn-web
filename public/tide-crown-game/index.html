@@ -103,6 +103,7 @@ details{border-top:1px solid var(--line);padding:10px 0}details summary{cursor:p
 .rank{display:grid;gap:8px;margin:14px 0}.rank>div{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid #1d4b59}
 .rank .n{font:700 18px Georgia,serif;color:var(--mute)}.rank .win{border-color:var(--gold)}.rank .win .n{color:var(--gold)}
 .rank .pts{font:700 20px Georgia,serif}.rank .bd{font-size:12px;color:var(--mute)}.rank .meter{height:5px;border-radius:3px;background:#082530;margin-top:6px;overflow:hidden}.rank .meter i{display:block;height:100%;border-radius:3px}
+#after{--you:#ffda8b26;margin-top:14px}#after:empty{display:none}#dlg #after img{margin:0;aspect-ratio:1}#dlg #after .face{width:26px;height:26px;border-radius:7px}#dlg #after .badge{width:18px;height:18px;border-radius:0}
 .crownbig{width:54px;height:54px;margin:0 auto 4px;color:var(--gold)}.center{text-align:center}
 /* map editor */
 #tools4{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#tools4 button{padding:7px 10px;border-width:2px}
@@ -172,6 +173,7 @@ details{border-top:1px solid var(--line);padding:10px 0}details summary{cursor:p
 <main><section><div id="mapwrap"><div id="scroll"><svg id="map" viewBox="0 0 1125 592"></svg></div><div id="toasts" aria-live="polite"></div><div id="mapctl"><button onclick="zoom(1)" aria-label="Zoom in">+</button><button onclick="zoom(-1)" aria-label="Zoom out">−</button><button onclick="home()" aria-label="Go to your capital" id="homebtn"></button></div></div><div id="log"></div></section><aside><div id="panel" class="tide"></div></aside></main>
 <footer><div id="turn"></div><div class="foot"><button id="next" onclick="focusNext()"></button><button id="end" onclick="end()">End turn</button></div></footer>
 <dialog id="dlg"><div id="dlgin" class="tide"></div></dialog>
+<script src="/arcade/after-run.js?v=1"></script>
 <script>
 const $=id=>document.getElementById(id),colors=['#50f3da','#ff8169','#ffda6d','#cf9cff','#9fcaff'],names=['Jade','Ember','Sun','Iris','Frost'],symbols={Knight:'♞',Settler:'♟',Ship:'⚓'},key='tideCrownIsles2'
 // Inside Riftn the game runs in a sandboxed frame with no storage of its own, so the page around it keeps the match and maps.
@@ -690,7 +692,9 @@ function results(){
  const order=S.p.map((p,a)=>a).filter(a=>cities(a).length).sort((a,b)=>score(b)-score(a)),out=S.p.map((p,a)=>a).filter(a=>!cities(a).length)
  const tie=order.length>1&&score(order[0])===score(order[1]),lost=S.h===1&&order[0]!==0,top=score(order[0])||1
  const row=(a,n)=>'<div class="'+(n===1&&!tie?'win':'')+'"><span class="n">'+(n||'–')+'</span><div><b style="color:'+colors[a]+'">'+names[a]+(S.h===1&&a===0?' · you':'')+'</b><div class="bd">'+(n?held(a).length+' land · '+cities(a).length+' cities · '+cities(a).reduce((k,i)=>k+B(i).c.size,0)+' people · '+all(a).length+' units · '+S.p[a].tech.length+' discoveries':'Lost every city')+'</div>'+(n?'<div class="meter"><i style="width:'+Math.round(100*score(a)/top)+'%;background:'+colors[a]+'"></i></div>':'')+'</div><span class="pts">'+(n?score(a):'')+'</span></div>'
- modal('<div class="center">'+icon('Crown','crownbig')+'<small>'+(S.r>=60?'After 60 rounds':'Round '+S.r)+'</small><h2>'+(lost?'Defeat':tie?'Draw':names[order[0]]+' wins')+'</h2><p class="muted">'+(lost?names[order[0]]+' takes the crown this time.':tie?'Equal scores share the crown.':order.length===1?'Every rival city has fallen.':'Ahead on points when the tide turned.')+'</p></div><div class="rank">'+order.map((a,k)=>row(a,k+1)).join('')+out.map(a=>row(a,0)).join('')+'</div><div class="duo"><button onclick="closeD()">Look at the map</button><button class="primary" onclick="setup()">Play again</button></div>')
+ modal('<div class="center">'+icon('Crown','crownbig')+'<small>'+(S.r>=60?'After 60 rounds':'Round '+S.r)+'</small><h2>'+(lost?'Defeat':tie?'Draw':names[order[0]]+' wins')+'</h2><p class="muted">'+(lost?names[order[0]]+' takes the crown this time.':tie?'Equal scores share the crown.':order.length===1?'Every rival city has fallen.':'Ahead on points when the tide turned.')+'</p></div><div class="rank">'+order.map((a,k)=>row(a,k+1)).join('')+out.map(a=>row(a,0)).join('')+'</div><div class="duo"><button onclick="closeD()">Look at the map</button><button class="primary" onclick="setup()">Play again</button></div><div id="after" class="card"></div>')
+ // One player against the computer: their score goes on the Riftn leaderboard. A shared screen or a practice run only shows it.
+ window.arcadeBoard?.over('tide-crown-game',S.h===1&&!cup.practice?[score(0)]:[],$('after'))
 }
 function draw(){
  const a=S.a,b=B(sel),c=b.c,u=b.u,own=b.o===a&&!S.over,[g,f]=gain(a)

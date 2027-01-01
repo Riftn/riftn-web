@@ -569,6 +569,13 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* A phone browser in its own dark mode (Samsung Internet) repaints a light
+   theme grey. `only` opts out. It has to beat the plain `light` the first
+   paint script sets inline. The stream overlay stays see-through. */
+html:is([data-theme="light"], [data-system-tone="light"]):not([data-obs-overlay]) {
+  color-scheme: only light !important;
+}
+
 /* vaul paints a ::after 200% tall below every bottom sheet (cover for an
    upward overshoot). In a sheet that scrolls itself that box is scrollable
    overflow: a wheel or swipe on the sheet's fixed parts (top bar, tool bar)
@@ -6082,11 +6089,6 @@ html[data-system-tone="light"] .art-rim {
 [data-media-full][data-feed-preview]:not(#_):not(#_) {
   width: 100% !important;
 }
-/* The cinematic feed lays its author row and buttons over the top of the
-   media, so unmute drops below them there. */
-html[data-theme="immersive"] [data-cinematic] [data-preview-mute] {
-  top: 3.5rem;
-}
 @media (max-width: 639px) {
   :root {
     --post-media-max-h: max(80dvh, calc(100vw * 16 / 9));
@@ -6197,128 +6199,18 @@ html[data-system-tone="light"] [data-creator-page] .text-white {
     padding-left: 0.5rem;
     padding-right: 0.5rem;
   }
-  html[data-theme="immersive"] [data-feed-root] [data-feed-item][data-cinematic-first]:has(> [data-video-card] > [data-card-head]:not([data-card-head="plain"])) {
-    padding-top: 0 !important;
-  }
   /* No band above the feed: the first post starts at the top of the screen
      under the floating capsule. A video runs its picture up behind it and
      drops its author row below it; anything else starts below it. */
-  html[data-theme="immersive"] [data-feed-root] [data-cinematic-first]:not(:has(> [data-video-card] > [data-card-head]:not([data-card-head="plain"]))) {
+  html[data-theme="immersive"] [data-feed-root] [data-feed-item][data-cinematic-first] {
     padding-top: calc(env(safe-area-inset-top, 0px) + 3.75rem + var(--landing-image-gap, 0px)) !important;
   }
   /* Give only the landing image an extra 3px below the floating capsule. */
   html[data-theme="immersive"] [data-feed-root] [data-cinematic-first][data-cinematic="image"] {
     --landing-image-gap: 3px;
   }
-  /* Only the landing photo on phones shares the video's flush media start.
-     Keep access warnings above the fold until they reveal actual media. */
-  html[data-theme="immersive"] [data-feed-root] [data-feed-item][data-cinematic-first][data-cinematic="image"]:has([data-image-card] > [data-image-media] [data-media-full]) {
-    padding-top: 0 !important;
-    --landing-image-gap: 0px;
-    display: flex;
-    flex-direction: column;
-  }
-  /* A queued boost label belongs below this leading photo card, so it
-     cannot create a strip above the picture. `order` only takes effect once
-     the rule above makes the item a flex column, so this needs no :has() of
-     its own (one here, ahead of `> button`, re-checks on every DOM change). */
-  html[data-theme="immersive"] [data-feed-root] [data-feed-item][data-cinematic-first][data-cinematic="image"] > button {
-    order: 2;
-  }
-  html[data-theme="immersive"] [data-feed-root] [data-cinematic-first][data-cinematic="image"] [data-image-card]:has(> [data-image-media] [data-media-full]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    --cinematic-badge-top: calc(env(safe-area-inset-top, 0px) + 3.75rem + 0.5rem);
-  }
-  html[data-theme="immersive"] [data-feed-root] [data-cinematic-first][data-cinematic="image"] [data-image-card]:has(> [data-image-media] [data-media-full]) > [data-image-media] {
-    grid-row: 1;
-    grid-column: 1;
-  }
-  html[data-theme="immersive"] [data-feed-root] [data-cinematic-first][data-cinematic="image"] [data-image-card]:has(> [data-image-media] [data-media-full]) > [data-card-head="plain"] {
-    grid-row: 2;
-    grid-column: 1;
-    padding-top: 0.625rem;
-  }
-  html[data-theme="immersive"] [data-feed-root] [data-cinematic-first][data-cinematic="image"] [data-image-card]:has(> [data-image-media] [data-media-full]) > [data-card-info] {
-    grid-row: 3;
-    grid-column: 1;
-  }
-
-  /* Keep existing photo gate/bounty badges clear of the floating capsule.
-     The card above publishes the offset; badges read it with their own
-     Tailwind value as the fallback. Matching the badges through the card's
-     :has() put the :has() ahead of a descendant selector, which makes every
-     DOM change on the page re-check it, whatever the theme. */
-  html[data-theme="immersive"] [data-feed-root] [data-cinematic-first][data-cinematic="image"] [data-image-card] [data-image-media] .absolute.top-2 {
-    top: var(--cinematic-badge-top, 0.5rem);
-  }
-  html[data-theme="immersive"] [data-feed-root] [data-cinematic-first][data-cinematic="image"] [data-image-card] [data-image-media] .absolute.top-3 {
-    top: var(--cinematic-badge-top, 0.75rem);
-  }
-
-  /* The first video uses explicit grid rows for picture then identity;
-     the caption auto-places after them. */
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card]:has(> [data-card-head]:not([data-card-head="plain"])) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] > :is([data-card-head], [data-media-full]) {
-    grid-row: 1;
-    grid-column: 1;
-  }
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] > [data-card-head]:not([data-card-head="plain"]) {
-    position: relative;
-    top: auto;
-    left: auto;
-    right: auto;
-    align-self: end;
-    margin: 0 0.75rem 2.75rem;
-  }
-  /* Its buttons are bare icons with a soft shadow, sitting level with the
-     bottom of the name in the bottom-right corner. */
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] > [data-card-head]:not([data-card-head="plain"]) {
-    align-items: flex-end;
-    /* Reserve player-bar clearance even while controls are hidden. */
-    margin: 0 0.375rem 2.75rem 0.75rem;
-  }
   /* Options (⋮) leave the media for the top right of the caption, inset like
      the left edge; the caption text stops just short of it. */
-  html[data-theme="immersive"] [data-cinematic] [data-card-head] :is([data-head-options], [data-head-shop]) {
-    display: none !important;
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-info]:has(> [data-caption-options]) {
-    position: relative;
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-info] > [data-caption-options] {
-    position: absolute;
-    top: 0.375rem;
-    right: 0;
-    z-index: 2;
-    display: flex;
-    width: 2rem;
-    height: 2rem;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-info] > [data-caption-options] + .relative {
-    padding-right: 1.75rem;
-  }
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] > [data-card-head]:not([data-card-head="plain"]) > :last-child {
-    gap: 0.125rem;
-  }
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] > [data-card-head]:not([data-card-head="plain"]) > :last-child > button {
-    width: 2rem;
-    height: 2rem;
-    background: none !important;
-    backdrop-filter: none !important;
-    box-shadow: none !important;
-  }
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] > [data-card-head]:not([data-card-head="plain"]) > :last-child > button svg {
-    width: 1.375rem;
-    height: 1.375rem;
-    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.7)) drop-shadow(0 0 6px rgb(0 0 0 / 0.4));
-  }
   html[data-theme="immersive"] [data-feed-root] [data-cinematic]:is([data-cinematic="post"], [data-cinematic="ad"]) {
     padding-left: 0.875rem !important;
     padding-right: 0.875rem !important;
@@ -6357,93 +6249,9 @@ html[data-system-tone="light"] [data-creator-page] .text-white {
     width: 100% !important;
   }
 
-  /* Photos keep a plain author row above the picture, Instagram style. */
+  /* Every post keeps a plain author row above its media. */
   html[data-theme="immersive"] [data-cinematic] [data-card-head="plain"] {
-    padding: 0 0.875rem 0.625rem;
-  }
-
-  /* Videos, audio and live: author chip and buttons over the media. */
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) {
-    position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-    right: 0.75rem;
-    z-index: 25;
-    align-items: center;
-    pointer-events: none;
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > * {
-    pointer-events: auto;
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :first-child {
-    flex: 0 1 auto;
-    gap: 0.5rem;
-    margin-right: 0.5rem;
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :first-child .w-9 {
-    width: 1.875rem;
-    height: 1.875rem;
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :first-child :is(.w-9, .w-9 img, .w-9 > span) {
-    border-radius: 0.5rem;
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :first-child .text-base {
-    font-size: 0.875rem;
-    line-height: 17px;
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :first-child .text-base > .leading-5 {
-    line-height: inherit;
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :first-child :is(.text-sm, .text-\[13px\]) {
-    font-size: 0.75rem;
-    line-height: 1rem;
-    color: rgb(228 228 231 / 0.85);
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :last-child {
-    gap: 0.5rem;
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :last-child > button {
-    width: 2.25rem;
-    height: 2.25rem;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.625rem;
-    color: #fff;
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :last-child > button svg {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-  /* Over the media the buttons are centred in a row, not in a card corner. */
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) [data-corner-dots] {
-    translate: none !important;
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :first-child {
-    padding: 0;
-    color: #fff;
-    text-shadow: 0 1px 2px rgb(0 0 0 / 0.75), 0 0 8px rgb(0 0 0 / 0.45);
-  }
-  /* The word New beside the name reads on a bright frame too. */
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) [data-new-member-chip] {
-    color: rgb(255 255 255 / 0.85);
-  }
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :first-child .text-base {
-    color: #fff !important;
-  }
-  /* Shadow only the avatar; transparent badges must not gain a square box. */
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :first-child :is(.w-9, .w-9 img) {
-    box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
-  }
-  /* The buttons on the media and the tools menu are the same lit glass as the
-     nav pills (glass-surfaces.css): the theme colour over a thin base with a
-     top sheen and a bright rim, so they read light rather than as dark slabs. */
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :last-child > button {
-    background: linear-gradient(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.02)), linear-gradient(var(--nav-glass), var(--nav-glass)), rgb(var(--glass-tint, 9 9 11) / 0.12) !important;
-    backdrop-filter: var(--nav-glass-blur) !important;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.32) !important;
-    border-color: transparent !important;
+    padding: 0 0.875rem;
   }
   /* Glass buttons and chips on the phone Music and Live pages. */
   html[data-theme="immersive"] [data-cinematic-glass] {
@@ -6451,22 +6259,10 @@ html[data-system-tone="light"] [data-creator-page] .text-white {
     backdrop-filter: var(--nav-glass-blur);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.32);
   }
-  /* Badges and player buttons that sat in the media's top corners move below the chip. */
-  html[data-theme="immersive"] [data-cinematic] [data-video-card] [data-media-full] > .absolute.top-2 {
-    top: 3.75rem;
-  }
   /* Keep mute pinned to the media's top-right corner. */
   html[data-theme="immersive"] [data-cinematic] [data-video-card] [data-media-full] > [data-video-topbar] {
     top: 0.375rem;
     right: 0.5rem;
-  }
-  /* On the first post, video overlays clear the floating capsule. */
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] [data-media-full] > .absolute.top-2 {
-    top: calc(env(safe-area-inset-top, 0px) + 4.25rem);
-  }
-  /* The author row already clears the capsule for square and wide videos. */
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card][data-video-header-above] [data-media-full] > .absolute.top-2 {
-    top: 0.5rem;
   }
 
   /* Caption, then the meta row, under the media. */
@@ -6768,52 +6564,12 @@ html[data-theme="horror"] [data-creator-page] { --cr-accent: linear-gradient(135
   }
 }
 
-/* Centre the smaller video avatar against its two-line identity. */
-html[data-theme="immersive"] [data-cinematic] [data-video-card] [data-card-head]:not([data-card-head="plain"]) > :first-child { align-items: center; }
-
 /* The capsule floats over tablet feeds too, while their cards keep the
    author above the content. Reserve its full height before the first card's
    contents, including text posts and their quoted media. */
 @media (min-width: 640px) and (max-width: 1023px) {
   html[data-theme="immersive"] [data-feed-root] [data-feed-item][data-cinematic-first] {
     padding-top: calc(env(safe-area-inset-top, 0px) + 3.75rem) !important;
-  }
-}
-
-/* Keep the landing video's identity below its picture; other videos retain
-   their overlay with a soft, non-interactive contrast scrim. */
-@media (max-width: 767px) {
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] > [data-card-head]:not([data-card-head="plain"]) {
-    grid-row: 2;
-    margin: 0.625rem 0.875rem 0;
-  }
-  html[data-theme="immersive"] [data-cinematic]:not([data-cinematic-first]) [data-video-card] > [data-media-full]::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 7rem;
-    background: linear-gradient(to bottom, rgb(0 0 0 / 0.38), transparent);
-    pointer-events: none;
-    z-index: 1;
-  }
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] [data-media-full] > [data-video-topbar="bare"] {
-    top: 0.75rem;
-  }
-}
-
-@media (max-width: 767px) {
-  /* The landing video's identity and post actions form one row below media. */
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] > [data-card-head]:not([data-card-head="plain"]) {
-    align-items: center;
-  }
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] [data-card-head] :is([data-head-options], [data-head-shop]) {
-    display: flex !important;
-  }
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] [data-card-info] > [data-caption-options] {
-    display: none;
-  }
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] [data-card-info] > [data-caption-options] + .relative {
-    padding-right: 0;
   }
 }
 
@@ -6835,56 +6591,12 @@ html body [data-video-card] [data-video-inline-tools] button {
   width: 2.75rem;
 }
 
-@media (max-width: 767px) {
-  html[data-theme="immersive"] [data-cinematic]:not([data-cinematic-first]) [data-video-card] [data-head-boost]:not([data-boost-lit]) { display: none; }
-  html[data-theme="immersive"] [data-cinematic] [data-video-card] [data-card-info] > [data-video-caption-actions] { width: auto; }
-  html[data-theme="immersive"] [data-cinematic]:not([data-cinematic-first]) [data-video-card] [data-video-caption-actions][data-has-boost] + .relative { padding-right: 4rem; }
-  html[data-theme="immersive"] [data-cinematic]:not([data-cinematic-first]) [data-video-card] [data-video-caption-actions]:has(> [data-post-shop]) + .relative { padding-right: 4rem; }
-}
-
 /* Keep only the narrow seek input interactive when playback chrome fades. */
 [data-video-controls][data-controls-hidden="true"] { opacity: 0; pointer-events: none; }
 [data-video-controls][data-controls-hidden="true"] input[type="range"] { pointer-events: auto; }
 
 /* Let video identities use the available width, reserving the mute target. */
 [data-video-card] [data-card-head] .truncate { max-width: 100%; }
-@media (max-width: 767px) {
-  html[data-theme="immersive"] [data-cinematic]:not([data-cinematic-first]) [data-video-card] [data-card-head]:not([data-card-head="plain"]) { right: 3.5rem; }
-}
-
-/* Phone videos keep identity and actions in flow, outside playback.
-   Leave warnings, ads, live and audio cards on their own layouts. */
-@media (max-width: 639px) {
-  html[data-theme="immersive"] [data-cinematic] [data-video-card][data-feed-video]:has(> [data-media-full]):has(> [data-card-head]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-
-    & > [data-media-full] {
-      grid-area: 1 / 1;
-    }
-    & > [data-media-full]::after {
-      content: none;
-    }
-    & > [data-card-head] {
-      grid-area: 2 / 1;
-      position: relative;
-      inset: auto;
-      align-items: center;
-      margin: 0.625rem 0.875rem 0;
-    }
-    & [data-head-options],
-    & [data-head-shop],
-    & [data-head-boost] {
-      display: flex !important;
-    }
-    & [data-card-info] > [data-caption-options] {
-      display: none;
-    }
-    & [data-card-info] > [data-caption-options] + [data-video-words] {
-      padding-right: 0;
-    }
-  }
-}
 
 /* Suppress theme glass frames while preserving keyboard focus outlines. */
 html body [data-video-card] [data-video-inline-tools] button::before,
@@ -7618,6 +7330,14 @@ html[data-text-dir="rtl"] [data-settings-row] {
 html[data-text-dir="rtl"] [data-settings-row] > [data-settings-action] {
   direction: ltr;
 }
+/* The headings over them: small grey Arabic letters read like the line below,
+   so there they are real titles, with their icon on the right too. */
+html[data-text-dir="rtl"] :is([data-setting-anchor] h3, h3:has(+ div [data-settings-row])) {
+  direction: rtl;
+  text-align: right;
+  font-size: 1rem;
+  font-weight: 700;
+}
 
 /* A column whose Arabic label lines up on the right takes its number and
    notes there too, so a number never sits under the next column's label
@@ -7654,10 +7374,6 @@ html[data-text-dir="rtl"] [data-explore-list-section] > header [data-explore-lis
   }
   html[data-theme="immersive"] #app-root [data-home-feed-body] [data-feed-root] [data-feed-item][data-cinematic-first] {
     padding-top: 0 !important;
-  }
-  html[data-theme="immersive"] [data-home-feed-body] [data-cinematic] [data-video-card] > [data-card-info] {
-    padding-top: 4px;
-    margin-top: 0;
   }
 }
 @media (max-width: 639px) {

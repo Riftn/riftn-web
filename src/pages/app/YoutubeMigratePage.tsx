@@ -1,4 +1,5 @@
 import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
+import { BringTabs } from '@/components/app/converter/BringTabs';
 import { PageIsland } from '@/components/app/page-kit/PageKit';
 import DownloadIcon from '@/components/ui/cut-icons/download';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
@@ -41,7 +42,8 @@ import { tokenLabel } from '@/lib/token-label';
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { DesoMigrationPanel } from '@/components/app/converter/DesoMigrationPanel';
 import { Loader2, ArrowDownToLine, CheckCircle2, XCircle, Clipboard } from "lucide-react";
 import ImageIcon from "@/components/ui/cut-icons/images";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
@@ -142,6 +144,12 @@ function formatViews(count?: number): string | null {
 
 
 export default function YoutubeMigratePage() {
+  const [params] = useSearchParams();
+  if (params.get('source') === 'deso') return <DesoMigrationPanel />;
+  return <VideoMigrationPage />;
+}
+
+function VideoMigrationPage() {
   const immersive = useImmersivePage();
   const { t } = useTranslation();
   const { user, isAuthenticated } = useAuth();
@@ -481,9 +489,14 @@ export default function YoutubeMigratePage() {
 
       <PageIsland
         backFallback="/app"
-        title={t('migrate.title')}
-        actions={<Link to="/converter" className="shrink-0 px-2 text-[13px] font-semibold">{t('migrate.justOne')}</Link>}
+        title={t('bringContent.title', 'Bring your content')}
+        tabs={<BringTabs value="all" />}
       />
+      <div className="px-3 sm:px-4 pt-2">
+        <Button variant="outline" className="w-full sm:w-auto" onClick={() => navigate('/app/migrate-youtube?source=deso')}>
+          {t('migrate.deso.title', 'Migrate from DeSo')}
+        </Button>
+      </div>
 
       <div data-feed-swallow-bounds>
 <div ref={contentRef} data-migrate-page className="px-2 sm:px-3 max-lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-4 pt-2 pb-3 flex flex-col gap-2 sm:gap-3">

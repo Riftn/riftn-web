@@ -1,3 +1,4 @@
+import { shownVisibility } from '@/lib/post-visibility';
 import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 import { articleRestrictions } from '@/lib/article-translation';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
@@ -359,7 +360,7 @@ function toVideoItem(nft: DeHubNFT): VideoItem {
     postFile: nft.postFile,
     spoilerText: nft.spoilerText,
     quotePolicy: nft.quotePolicy,
-    visibility: nft.visibility,
+    visibility: shownVisibility(nft),
     isQuotePost: nft.isQuotePost,
     quotedPost: nft.quoteRevoked ? null : nft.quotedPost,
     quoteRevoked: nft.quoteRevoked,
@@ -472,7 +473,7 @@ function toImagePost(nft: DeHubNFT): ImagePost {
     quotePolicy: nft.quotePolicy,
     license: nft.license,
     downloads: nft.downloads,
-    visibility: nft.visibility,
+    visibility: shownVisibility(nft),
     quoteRevoked: nft.quoteRevoked,
     replyPolicy: nft.replyPolicy,
     shopLinks: (nft as any).shopLinks,
@@ -566,7 +567,7 @@ function toTextPost(nft: DeHubNFT): TextPost {
     spoilerText: nft.spoilerText,
     allowLyricSongs: nft.streamInfo?.allowLyricSongs === true,
     quotePolicy: nft.quotePolicy,
-    visibility: nft.visibility,
+    visibility: shownVisibility(nft),
     quoteRevoked: nft.quoteRevoked,
     replyPolicy: nft.replyPolicy,
     shopLinks: (nft as any).shopLinks,
@@ -698,7 +699,7 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
     postFile: nft.postFile,
     spoilerText: nft.spoilerText,
     quotePolicy: nft.quotePolicy,
-    visibility: nft.visibility,
+    visibility: shownVisibility(nft),
     quoteRevoked: nft.quoteRevoked,
     isQuotePost: nft.isQuotePost,
     quotedPost: nft.quoteRevoked ? null : nft.quotedPost,

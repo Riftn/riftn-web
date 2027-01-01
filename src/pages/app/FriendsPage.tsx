@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PageIsland, PageBody, PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
 import { FollowersListDrawer } from '@/components/app/profile/FollowersListDrawer';
@@ -9,6 +9,7 @@ export default function FriendsPage() {
   const { t } = useTranslation();
   const { walletAddress, isAuthenticated, isLoading, openLoginModal } = useAuth();
   const locked = useKidsModeLock();
+  const [params] = useSearchParams();
   if (locked) return <Navigate to="/app" replace />;
 
   return (
@@ -23,7 +24,7 @@ export default function FriendsPage() {
             open
             onOpenChange={() => {}}
             profileAddress={walletAddress}
-            listType="friends"
+            listType={params.get('tab') === 'lists' ? 'lists' : 'friends'}
           />
         ) : !isLoading && (
           <PageEmpty

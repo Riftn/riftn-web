@@ -1,7 +1,6 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { scratchBy, stopScratch } from '@/lib/vinyl-scratch-sound';
-import { fitImage } from '@/lib/media-url';
 import { songEnded, songStarted } from '@/lib/one-song';
 import { useMediaVolume, useMediaMuted, setVolume, setMediaMuted as setSelfMuted } from '@/lib/video-preferences';
 import { useCardHold } from '@/hooks/use-card-hold';
@@ -36,6 +35,7 @@ import Pause from "@/components/ui/cut-icons/pause";
 import NextTrack from "@/components/ui/cut-icons/next-track";
 import PreviousTrack from "@/components/ui/cut-icons/previous";
 import './audio-deck.css';
+import { SongRecord } from './SongRecord';
 import './audio-row.css';
 
 import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
@@ -350,7 +350,7 @@ const coverOf = (url?: string | null) => (url && !url.split('?')[0].endsWith('/p
 function RowCover({ cover, artist }: { cover?: string; artist?: string }) {
   const [failed, setFailed] = useState<string>();
   if (cover && failed !== cover) return <img data-audio-row-cover src={cover} alt="" loading="lazy" onError={() => setFailed(cover)} />;
-  return <span data-audio-row-record aria-hidden="true"><span>{artist && failed !== artist && <img src={fitImage(artist, 32)} alt="" loading="lazy" onError={() => setFailed(artist)} />}</span></span>;
+  return <SongRecord artist={artist} />;
 }
 
 function useLabelArt(url?: string): HTMLImageElement | null {

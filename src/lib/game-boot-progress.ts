@@ -13,10 +13,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * could be counted, let alone posted out. The one signal either frame can send
  * is "still alive" and then "ready".
  *
- * A game that DOES have a real loading screen of its own (King's Gambit counts
- * its figures as they land) should not be hidden behind this — or doubled by
- * it. Those set `hasOwnBootScreen` in the registry and the Arcade player draws
- * no readout at all; the game's own screen is the boot readout.
+ * The Arcade has loading screens of its own (components/app/arcade/loaders);
+ * this is for the War and Jungle launchers.
  *
  * So this models the wait instead of measuring it: an exponential approach that
  * is fastest at the start and never reaches the end on its own. Two properties

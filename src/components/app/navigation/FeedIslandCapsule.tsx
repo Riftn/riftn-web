@@ -127,7 +127,7 @@ export function FeedIslandCapsule({
       {(home || flatHeader) && <div data-phone-home-bar className="relative z-10 bg-black text-white lg:hidden">
         <div className="flex h-[50px] items-center px-2">
           <button type="button" onClick={goHome} aria-label={_copy('nav.home')} className="mr-auto flex h-11 items-center pl-1">
-            <FeedRefreshLogo><ElectricLogo active={show}><img src={wordmark} alt="Riftn" className="w-24 object-contain" /></ElectricLogo></FeedRefreshLogo>
+            <FeedRefreshLogo><ElectricLogo active={show}><img data-riftn-logo="word" src={wordmark} alt="Riftn" className="w-24 object-contain" /></ElectricLogo></FeedRefreshLogo>
           </button>
           <button onClick={onAvatarClick} aria-label={_copy('copy.99af6606ff9d', { defaultValue: 'Menu' })} className="grid size-11 place-items-center">
             {avatar ?? <Menu className="size-5" />}
@@ -181,7 +181,7 @@ export function FeedIslandCapsule({
         >
           <span className="inline-flex">
             <FeedRefreshLogo>
-              <ElectricLogo active={show}><img src={logoSrc} alt="Riftn" className="block h-[36px] w-[42px] max-w-none object-contain" width={42} height={36} /></ElectricLogo>
+              <ElectricLogo active={show}><img data-riftn-logo="mark" src={logoSrc} alt="Riftn" className="block h-[36px] w-[42px] max-w-none object-contain" width={42} height={36} /></ElectricLogo>
             </FeedRefreshLogo>
           </span>
         </button>

@@ -76,12 +76,13 @@ export function NotificationFiltersSetting() {
       <p className="mb-4 text-sm text-zinc-500">{t('notificationFilters.description')}</p>
       <div className="space-y-3">
         {ROWS.map(({ key, icon: Icon }) => (
-          <label key={key} className="flex items-center justify-between gap-3">
+          <label key={key} data-settings-row="" className="flex items-center justify-between gap-3">
             <span className="flex min-w-0 items-center gap-3">
               <Icon className="size-4 shrink-0 text-zinc-400" aria-hidden="true" />
               <span className="text-sm text-white">{t(`notificationFilters.${key}`)}</span>
             </span>
             <select
+              data-settings-action=""
               value={(prefs as AccountNotificationPreferences | undefined)?.policy?.[key] ?? 'accept'}
               onChange={(e) => mutation.mutate({ key, value: e.target.value as NotificationPolicyValue })}
               disabled={isLoading || mutation.isPending}

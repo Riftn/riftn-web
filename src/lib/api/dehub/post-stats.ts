@@ -86,6 +86,8 @@ export interface PostStats {
    * Impressions and where views came from, per date range. Counted since
    * `since`. Missing on older API builds.
    */
+  /** It has, or had, a cover and title test. Missing on older API builds. */
+  tested?: boolean;
   sources?: {
     since: string;
     ranges: Record<'24h' | '7' | '30' | '90' | 'all', PostReachRange>;
@@ -259,7 +261,7 @@ export async function getMyAudience(timeZone: string, weeks = 12): Promise<Audie
  */
 export function sendPostStatsBeacon(path: 'watch-time' | 'event', body: Record<string, unknown>): void {
   try {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'x-viewer-id': getAnonViewerId() };
     const token = getAuthToken();
     if (token) headers.Authorization = `Bearer ${token}`;
     void fetch(`${DEHUB_API_REQUEST_BASE}/api/post-stats/${path}`, {

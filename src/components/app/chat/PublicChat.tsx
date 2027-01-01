@@ -1043,7 +1043,10 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           
           <div className="min-w-0">
             <h2 className="font-bold text-white truncate">{roomName}</h2>
-            {whalesOn ? (
+            {/* Here, not over the box: there it pushed the messages up and down. */}
+            {typingText ? (
+              <p role="status" aria-live="polite" data-public-typing className="truncate text-xs text-zinc-400">{typingText}</p>
+            ) : whalesOn ? (
               <p data-whale-chat-members className="text-xs text-zinc-400 tabular-nums truncate">
                 {memberCountLabel(t, whale.community?.member_count)}
               </p>
@@ -1397,11 +1400,6 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
         <>
         {picking.bar}
         <div className={picked ? 'hidden' : undefined}>
-        {typingText && (
-          <p role="status" aria-live="polite" data-public-typing className="truncate px-4 pb-1 text-xs text-zinc-400">
-            {typingText}
-          </p>
-        )}
         <ChatInput
         voiceMaxDuration={29}
           onTypingActivity={onTypingActivity}

@@ -228,7 +228,13 @@ function CelestialSphere({
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     // antialias off + a hard ~2 MP buffer cap (applied in resize()) keep this
     // heavy 6-octave fbm shader from melting weak GPUs on large displays.
-    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    } catch {
+      // 3D graphics are off in this browser. The page keeps its plain backdrop.
+      return;
+    }
     currentMount.appendChild(renderer.domElement);
 
     const material = new THREE.ShaderMaterial({

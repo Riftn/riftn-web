@@ -33,7 +33,7 @@ import { getMyOverlay, getMyRules, saveMyOverlay, type MyRules, sendOverlayTest,
 import { drawOrder, tipGoalSizes } from '@/lib/live-overlay/layout';
 import { MAX_WIDGETS, OVERLAY_KINDS, isKnownKind, newWidget, type OverlayKind } from '@/lib/live-overlay/registry';
 import type { CreatorOverlay, OverlayRect, OverlayRenderIn, OverlayWidget } from '@/lib/live-overlay/types';
-import { ObsPanel } from './ObsPanel';
+import { ObsPanel, WidgetLink } from './ObsPanel';
 import { createOverlayEventBus, OverlayEventContext } from '../overlay/overlay-events';
 import { createRuleBus, RuleAudio, RuleBusContext } from '../overlay/rule-bus';
 import { RulesPanel, myRulesKey } from './RulesPanel';
@@ -382,73 +382,11 @@ export function LiveStudio() {
           token={data.token}
           renderIn={renderIn}
           obsConnected={data.obsConnected}
-          selectedWidgetId={selectedId}
           onRenderIn={chooseRenderIn}
         />
       </StudioGroup>
 
       <StudioGroup id="overlay" title={t('liveStudio.groups.overlay')}>
-        <PageSection title={t('liveStudio.preview')} action={previewTabs}>
-          <OverlayEventContext.Provider value={bus}>
-            <RuleBusContext.Provider value={ruleBus}>
-              <RuleAudio playLive={false} />
-              <PollContext.Provider value={{ poll: previewPoll, myVote: null, interactive: false }}>
-              <SubathonContext.Provider value={previewSubathon}>
-              <HypeContext.Provider value={previewHype}>
-              <OverlayCreatorContext.Provider value={walletAddress ?? ''}>
-                <StudioStage
-                  widgets={widgets}
-                  fx={previewFx}
-                  portrait={portrait}
-                  selectedId={selectedId}
-                  stats={PREVIEW_STATS}
-                  poll={previewPoll}
-                  subathon={previewSubathon}
-                  hype={previewHype}
-                  samples={samples}
-                  creator={walletAddress ?? ''}
-                  safe={safe}
-                  onSelect={setSelectedId}
-                  onMove={move}
-                  onProtect={(rect) => change({ fx: { ...draft.current.fx, protect: { ...draft.current.fx.protect, [portrait ? 'portrait' : 'landscape']: rect } } }, 'protect')}
-                  onStage={(s) => (stage.current = s)}
-                />
-              </OverlayCreatorContext.Provider>
-              </HypeContext.Provider>
-              </SubathonContext.Provider>
-              </PollContext.Provider>
-            </RuleBusContext.Provider>
-          </OverlayEventContext.Provider>
-          <div data-studio-tools className="mt-3 flex items-center gap-1">
-            {(['undo', 'redo'] as const).map((way) => {
-              const Icon = way === 'undo' ? Undo : Redo;
-              return (
-                <button
-                  key={way}
-                  type="button"
-                  aria-label={t(`liveStudio.fx.${way}`)}
-                  title={t(`liveStudio.fx.${way}`)}
-                  disabled={way === 'undo' ? !history.canUndo : !history.canRedo}
-                  onClick={() => step(way)}
-                  className="flex h-11 w-11 items-center justify-center rounded-lg text-white disabled:opacity-45 [@media(hover:hover)]:hover:bg-white/10"
-                >
-                  <Icon className="h-4 w-4" />
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              aria-pressed={safe}
-              onClick={() => setSafe((v) => !v)}
-              className="min-h-11 rounded-lg px-3 text-sm font-medium text-white aria-pressed:bg-white/15 [@media(hover:hover)]:hover:bg-white/10"
-            >
-              {t('liveStudio.fx.safeAreas')}
-            </button>
-          </div>
-          {covered && <p role="status" className="mt-1 text-sm text-zinc-300">{t('liveStudio.fx.covered')}</p>}
-          {ahead && <p role="status" className="mt-1 text-sm text-zinc-300">{t('liveStudio.fx.newer')}</p>}
-        </PageSection>
-
         <PageSection
           title={t('liveStudio.widgets')}
           action={
@@ -514,6 +452,7 @@ export function LiveStudio() {
           {selected && (
             <div className="mt-4 border-t border-white/10 pt-4">
                 <h3 className="mb-3 text-sm font-semibold text-white">{t(`liveStudio.kinds.${selected.kind}`)}</h3>
+                <WidgetLink token={data.token} widgetId={selected.id} />
                 {sizes.length > 0 && (
                   <fieldset className="mb-4">
                     <legend className="mb-1.5 text-sm font-medium text-white">{t('editor.motion.size')}</legend>
@@ -545,6 +484,67 @@ export function LiveStudio() {
                 )}
             </div>
           )}
+        </PageSection>
+
+        <PageSection title={t('liveStudio.preview')} action={previewTabs}>
+          <OverlayEventContext.Provider value={bus}>
+            <RuleBusContext.Provider value={ruleBus}>
+              <RuleAudio playLive={false} />
+              <PollContext.Provider value={{ poll: previewPoll, myVote: null, interactive: false }}>
+              <SubathonContext.Provider value={previewSubathon}>
+              <HypeContext.Provider value={previewHype}>
+              <OverlayCreatorContext.Provider value={walletAddress ?? ''}>
+                <StudioStage
+                  widgets={widgets}
+                  fx={previewFx}
+                  portrait={portrait}
+                  selectedId={selectedId}
+                  stats={PREVIEW_STATS}
+                  poll={previewPoll}
+                  subathon={previewSubathon}
+                  hype={previewHype}
+                  samples={samples}
+                  creator={walletAddress ?? ''}
+                  safe={safe}
+                  onSelect={setSelectedId}
+                  onMove={move}
+                  onProtect={(rect) => change({ fx: { ...draft.current.fx, protect: { ...draft.current.fx.protect, [portrait ? 'portrait' : 'landscape']: rect } } }, 'protect')}
+                  onStage={(s) => (stage.current = s)}
+                />
+              </OverlayCreatorContext.Provider>
+              </HypeContext.Provider>
+              </SubathonContext.Provider>
+              </PollContext.Provider>
+            </RuleBusContext.Provider>
+          </OverlayEventContext.Provider>
+          <div data-studio-tools className="mt-3 flex items-center gap-1">
+            {(['undo', 'redo'] as const).map((way) => {
+              const Icon = way === 'undo' ? Undo : Redo;
+              return (
+                <button
+                  key={way}
+                  type="button"
+                  aria-label={t(`liveStudio.fx.${way}`)}
+                  title={t(`liveStudio.fx.${way}`)}
+                  disabled={way === 'undo' ? !history.canUndo : !history.canRedo}
+                  onClick={() => step(way)}
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-white disabled:opacity-45 [@media(hover:hover)]:hover:bg-white/10"
+                >
+                  <Icon className="h-4 w-4" />
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              aria-pressed={safe}
+              onClick={() => setSafe((v) => !v)}
+              className="min-h-11 rounded-lg px-3 text-sm font-medium text-white aria-pressed:bg-white/15 [@media(hover:hover)]:hover:bg-white/10"
+            >
+              {t('liveStudio.fx.safeAreas')}
+            </button>
+          </div>
+          {covered && <p role="status" className="mt-1 text-sm text-zinc-300">{t('liveStudio.fx.covered')}</p>}
+          {ahead && <p role="status" className="mt-1 text-sm text-zinc-300">{t('liveStudio.fx.newer')}</p>}
         </PageSection>
 
         {!ahead && (

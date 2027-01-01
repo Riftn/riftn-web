@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { createElement, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
 import Back from '@/components/ui/cut-icons/back';
+import Lie from '@/components/ui/cut-icons/lie';
 import Mute from '@/components/ui/cut-icons/mute';
 import Share from '@/components/ui/cut-icons/share';
+import Shirt from '@/components/ui/cut-icons/shirt';
+import Sit from '@/components/ui/cut-icons/sit';
+import Stand from '@/components/ui/cut-icons/stand';
 import Volume from '@/components/ui/cut-icons/volume';
 import { VoiceMic } from '@/components/app/arcade/VoiceMic';
 import { useAuth } from '@/contexts/AuthContext';
@@ -19,19 +23,25 @@ import { Entrance } from './Entrance';
 import { filmed, remember } from './film';
 import { Gate, type Bound, type Now } from './Gate';
 import { scene } from './season';
-import { loudness, REACH } from './ground';
+import { loudness, REACH, type Rest } from './ground';
 import { HostPanel } from './HostPanel';
 import { randomLook, wear } from './look';
+import type { Thing } from './reach';
 import { SquareChat } from './SquareChat';
+import { SquareRadio } from './SquareRadio';
+import { TipHat } from './TipHat';
 import { stillUrl, useSquare, type Refusal } from './useSquare';
+import { strollers } from './visitors';
 import { overheads } from './tags';
 import type { Walk } from './walk';
 import { reactions, type Corner } from './wire';
 import './square.css';
 
 type Bridge = { postMessage: (message: string) => void };
-/** Two lines of someone's words stay over their head this long. */
-const BUBBLE_MS = 7000;
+/** How long someone's words stay over their head: long enough to read them all. */
+const reading = (text: string) => Math.max(7000, 3000 + text.length * 70);
+/** What the button does next, standing, sitting and lying, and its icon. */
+const RESTS: Rest[] = [1, 2, 0], RESTING = [Sit, Lie, Stand];
 
 export default function SquarePage() {
   const { t } = useTranslation(), go = useNavigate();
@@ -41,30 +51,33 @@ export default function SquarePage() {
   const [inside, setInside] = useState(embedded), [passed, setPassed] = useState(embedded), [film, setFilm] = useState(filmed);
   /** Where they said they were going at the door, until they are there. */
   const bound = useRef<Bound>('in');
-  const [near, setNear] = useState({ corner: -1, close: false, reach: false });
+  const [near, setNear] = useState({ corner: -1, close: false, reach: false, act: '' as Thing | '', by: '' as Thing | '', rest: 0 as Rest });
   const [hosting, setHosting] = useState(-1);
   const [copied, setCopied] = useState(false);
   const [lost, setLost] = useState(false);
   const [quiet, setQuiet] = useState(() => { try { return localStorage.getItem('riftn.square.quiet') === '1'; } catch { return false; } });
+  const [music, setMusic] = useState(() => { try { return localStorage.getItem('riftn.square.music') !== '0'; } catch { return true; } });
   // How much of the square has been fetched, from nought to one. Two means it is up.
   const [arrived, setArrived] = useState(0);
   const place = useRef<HTMLDivElement>(null), over = useRef<HTMLDivElement>(null), said = useRef(new Map<number, { text: string; until: number }>()), ear = useRef<HTMLVideoElement>(null), hush = useRef(quiet), away = useRef(Infinity);
 
+  const mic = useRef<(corner: number) => void>(() => {}), opens = useRef<(thing: Thing) => boolean>(() => false);
   hush.current = quiet;
 
-  const words = { free: t('square.free', 'Free corner'), host: t('square.stepUp', 'Step up and host'), here: (count: number) => t('square.here', { defaultValue: '{{people}} here', people: formatCount(count) }) };
+  const words = { happy: t('square.happyNewYear', 'Happy New Year'), free: t('square.free', 'Free corner'), host: t('square.stepUp', 'Tap the mic to host'), here: (count: number) => t('square.here', { defaultValue: '{{people}} here', people: formatCount(count) }) };
   const build = useCallback(async (corners: Corner[]): Promise<Walk> => {
     const { walkIn, loadSquare } = await import('./walk');
-    const label = overheads(n => names.current.get(n) ?? '', n => { const line = said.current.get(n); return line && line.until > performance.now() ? line.text : ''; });
+    const label = overheads(n => names.current.get(n) ?? '');
     const made = await walkIn(place.current!, {
       corners, words, load: loadSquare(setArrived),
       report: {
-        near: (corner, distance) => {
+        near: (corner, distance, act, by, rest) => {
           away.current = distance;
-          const next = { corner, close: distance < 8, reach: distance < REACH };
-          setNear(old => old.corner === next.corner && old.close === next.close && old.reach === next.reach ? old : next);
+          const next = { corner, close: distance < 8, reach: distance < REACH, act, by, rest };
+          setNear(old => old.corner === next.corner && old.close === next.close && old.reach === next.reach && old.act === next.act && old.by === next.by && old.rest === next.rest ? old : next);
         },
-        tags: tags => label(over.current, tags), failed: () => setLost(true), speed: speed => trackEvent('square_speed', speed), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
+        mic: corner => mic.current(corner), opens: thing => opens.current(thing), tags: tags => label(over.current, tags), failed: () => setLost(true), speed: speed => trackEvent('square_speed', speed), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
+        says: n => { const line = said.current.get(n); return line && line.until > performance.now() ? line.text : ''; },
       },
     });
     setArrived(2);
@@ -75,6 +88,10 @@ export default function SquarePage() {
   const square = useSquare({ on: inside && !kids, embedded, account: isAuthenticated ? walletAddress ?? '' : '', code: params.get('in'), build });
   const { state, halls, corners, walk, lines, pass, watch, unwatch, names, me } = square;
   const now = useQuery({ queryKey: ['square-now'], enabled: !inside, refetchInterval: 20_000, queryFn: async (): Promise<Now> => (await fetch(`${API_ORIGIN}/api/square`)).json() });
+  // People who are on Riftn right now stroll about in here too.
+  const online = useQuery({ queryKey: ['square-online'], enabled: state === 'in', refetchInterval: 30_000, queryFn: async (): Promise<number> => { const { observedVisitors, count } = await (await fetch(`${API_ORIGIN}/api/livechat/online`)).json(); return Number(observedVisitors ?? count) || 0; } });
+  const strolling = strollers(online.data ?? 0, square.count);
+  useEffect(() => { walk.current?.visitors(strolling); }, [strolling, walk, state]);
   const hall = near.corner >= 0 ? halls[near.corner] : null, broken = lost || square.failed;
 
   // Someone reading the door for a moment is probably coming in, so the square starts loading behind it.
@@ -103,18 +120,26 @@ export default function SquarePage() {
   }, [tuned, since, state, corners, watch, unwatch, walk]);
   // The evening goes quiet for a host, whose microphone would pick it up, and steps back for a listener.
   useEffect(() => { walk.current?.quiet(quiet || hosting >= 0); walk.current?.voice(tuned >= 0); }, [quiet, hosting, tuned, walk, arrived]);
+  useEffect(() => { walk.current?.music(music); }, [music, walk, arrived]);
   // A host is already heard through their giant.
   useEffect(() => { if (hosting >= 0) void gameVoice.closeMic(); }, [hosting]);
   const hushed = () => { setQuiet(!quiet); try { localStorage.setItem('riftn.square.quiet', quiet ? '0' : '1'); } catch { /* a private window forgets it */ } };
+  const tune = () => { setMusic(!music); try { localStorage.setItem('riftn.square.music', music ? '0' : '1'); } catch { /* a private window forgets it */ } };
   // A host stands with their giant; anyone else walks.
   const seat = pass?.corner ?? -1;
   useEffect(() => { walk.current?.host(seat); if (seat >= 0) setHosting(seat); }, [seat, walk, me.n]);
-  const last = lines[lines.length - 1];
+  // Several people can write between two drawings of the page.
+  const heard = useRef<(typeof lines)[number]>(undefined);
   useEffect(() => {
-    if (!last) return;
-    walk.current?.talk(last.n, last.text.length);
-    said.current.set(last.n, { text: last.text, until: performance.now() + BUBBLE_MS });
-  }, [last, walk]);
+    for (const line of lines.slice(heard.current ? lines.indexOf(heard.current) + 1 : 0)) {
+      // Earlier lines are only for reading back.
+      if (line.at) continue;
+      walk.current?.talk(line.n, line.text.length);
+      said.current.set(line.n, { text: line.text, until: performance.now() + reading(line.text) });
+    }
+    heard.current = lines[lines.length - 1];
+    if (!lines.length) said.current.clear();
+  }, [lines, walk]);
 
   const refused = (why: Refusal) => ({
     slow: t('square.slow', 'Give it a second, then try again'), refused: t('square.refused', 'That can’t be used here'), banned: t('square.banned', 'You can’t do that right now'),
@@ -140,13 +165,20 @@ export default function SquarePage() {
   };
   const rest = (event: React.PointerEvent<HTMLButtonElement>) => { walk.current?.stick(0, 0); event.currentTarget.style.removeProperty('--dx'); event.currentTarget.style.removeProperty('--dy'); };
   const title = t('square.title', 'Town Hall Square'), up = inside && !kids && arrived === 2 && state === 'in';
-  // Straight to where they were going: a hall that is on, or the nearest corner that is free.
+  // A tap on a microphone takes you to it and opens its corner, from anywhere in the square.
+  mic.current = corner => {
+    if (state !== 'in' || pass || halls[corner]) return;
+    if (!me.signedIn) { signIn(); return; }
+    if (near.corner !== corner || !near.close) walk.current?.visit(corner);
+    setHosting(corner);
+  };
+  opens.current = thing => state === 'in' && hosting < 0 && (thing === 'radio' || !!square.tips?.to.includes(thing));
+  const hold = (thing: Thing | '') => walk.current?.hold(thing);
+  // Straight to the hall they were going to.
   useEffect(() => {
     const to = bound.current; if (!up || to === 'in') return; bound.current = 'in';
-    const corner = to === 'free' ? corners.map(({ x, z, s }, i) => ({ i, away: halls[i] || s > 1.1 ? Infinity : Math.hypot(x, z - 9) })).sort((a, b) => a.away - b.away)[0] : { i: halls.findIndex(one => one?.title === to.title && one.name === to.name), away: 0 };
-    if (!corner || corner.i < 0 || corner.away === Infinity) return;
-    walk.current?.visit(corner.i); if (to === 'free' && me.signedIn) setHosting(corner.i);
-  }, [up, corners, halls, walk, me.signedIn]);
+    const corner = halls.findIndex(one => one?.title === to.title && one.name === to.name); if (corner >= 0) walk.current?.visit(corner);
+  }, [up, halls, walk]);
 
   return <div className="square" data-keep-dark="" data-scene={scene || undefined}>
     <SEOHead title={t('square.seoTitle', 'Town Hall Square: Walk In and Host in Live 3D | Riftn')}
@@ -176,12 +208,17 @@ export default function SquarePage() {
       </nav>}
       {state === 'in' && !broken && <>
         {hosting >= 0 ? <HostPanel key={hosting} corner={hosting} square={square} refused={refused} close={() => setHosting(-1)} />
-          : near.close && !hall && corners[near.corner] ? <button className="square-main square-offer" onClick={() => me.signedIn ? setHosting(near.corner) : signIn()}>{t('square.hostHere', 'Host a town hall here')}</button>
-            : null}
+          : near.act && near.act !== 'radio' ? <TipHat key={near.act} to={near.act} square={square} embedded={embedded} signIn={signIn} onOpen={() => hold(near.act)} />
+            : near.close && !near.act && !hall && corners[near.corner] ? <button className="square-main square-offer" onClick={() => me.signedIn ? setHosting(near.corner) : signIn()}>{t('square.hostHere', 'Host a town hall here')}</button>
+              : null}
+        <SquareRadio walk={walk} ready={arrived === 2} on={music && !quiet} shown={near.act === 'radio' && hosting < 0} onSwitch={() => { if (quiet) hushed(); if (!quiet || !music) tune(); }} onClose={() => hold('')} />
+        {/* A tap opens these. This is the same for a keyboard and a screen reader. */}
+        {near.by && near.by !== near.act && hosting < 0 && <button className="square-main square-offer square-key" onClick={() => hold(near.by)}>{near.by === 'radio' ? t('square.changeMusic', 'Change the music') : near.by === 'fountain' ? t('square.wish', 'Make a wish') : t('square.tip', 'Leave a tip')}</button>}
         <SquareChat square={square} refused={refused} signIn={signIn} />
         <div className="square-feel" role="group" aria-label={t('square.react', 'React')}>
           {reactions.map(([name, face]) => <button key={name} aria-label={name} onClick={() => square.emote(name)}>{face}</button>)}
-          <button className="square-dress" onClick={() => square.dress(wear(randomLook()))}>{t('square.dress', 'New look')}</button>
+          {hosting < 0 && <button aria-label={[t('square.sit', 'Sit down'), t('square.lie', 'Lie down'), t('square.getUp', 'Get up')][near.rest]} onClick={() => walk.current?.rest(RESTS[near.rest])}>{createElement(RESTING[near.rest], { size: 22 })}</button>}
+          <button className="square-dress" aria-label={t('square.dress', 'New look')} onClick={() => square.dress(wear(randomLook()))}><Shirt size={22} /><span>{t('square.dress', 'New look')}</span></button>
         </div>
         {hosting < 0 && <button className="square-stick" aria-label={t('square.move', 'Drag to look. Move with this stick, arrows or WASD')}
           onPointerDown={push} onPointerMove={push} onLostPointerCapture={rest}><span aria-hidden="true" /></button>}

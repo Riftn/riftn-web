@@ -28,7 +28,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getAuthToken } from '@/lib/api/dehub';
 import { apiCall } from '@/lib/api/dehub/core';
 import { supabase } from '@/integrations/supabase/client';
-import { writeContractAA, getERC20Balance, getWalletAddress, switchChain, parseTxError } from '@/lib/contracts/aa-utils';
+import { writeContractAA, checkDHBPaused, getERC20Balance, getWalletAddress, switchChain, parseTxError } from '@/lib/contracts/aa-utils';
 import { toWei, getChainConfig, BASE_CHAIN_ID, BNB_CHAIN_ID } from '@/lib/contracts/dhb-token';
 import type { ChainId } from '@/components/app/ChainSelector';
 
@@ -199,8 +199,7 @@ async function withTimeout<T>(work: Promise<T>, ms: number, message: string): Pr
  * Deliberately not useAllChainsTokens(): that fans out over three chains and
  * every token to build a wallet view. This has to agree exactly with what
  * payForJob checks before signing, or the paywall offers a payment that then
- * fails — so it runs the same two getERC20Balance calls against the same
- * addresses.
+ * fails — so both read movableDhb for the same two chains.
  */
 /**
  * Sent as a job's `txHash` when it is paid from subscription tokens instead
@@ -258,17 +257,24 @@ async function payWithAppTokens(missingMicros: number): Promise<boolean> {
   }
 }
 
+/**
+ * DHB that can pay on one chain. Coins of a paused contract can't move, so they
+ * count as none: counting them offered a transfer that always failed.
+ */
+async function movableDhb(wallet: string, chainId: ChainId): Promise<bigint> {
+  const held = await getERC20Balance(getChainConfig(chainId).dhbToken, wallet, chainId).catch(() => BigInt(0));
+  return held > BigInt(0) && await checkDHBPaused(chainId) ? BigInt(0) : held;
+}
+
 export function useSpendableDhb() {
   const { walletAddress, isAuthenticated } = useAuth();
 
   const query = useQuery({
     queryKey: ['spendable-dhb', walletAddress?.toLowerCase()],
     queryFn: async () => {
-      const baseConfig = getChainConfig(BASE_CHAIN_ID);
-      const bnbConfig = getChainConfig(BNB_CHAIN_ID);
       const [base, bnb] = await Promise.all([
-        getERC20Balance(baseConfig.dhbToken, walletAddress!, BASE_CHAIN_ID).catch(() => BigInt(0)),
-        getERC20Balance(bnbConfig.dhbToken, walletAddress!, BNB_CHAIN_ID).catch(() => BigInt(0)),
+        movableDhb(walletAddress!, BASE_CHAIN_ID),
+        movableDhb(walletAddress!, BNB_CHAIN_ID),
       ]);
       // The treasury is paid from one chain, not both, so what is actually
       // spendable on a single job is the larger balance — never the sum.
@@ -367,11 +373,9 @@ export async function payForJob(
   const signerAddress = payer;
 
   // Treat a flaky RPC as a zero balance rather than aborting.
-  const baseConfig = getChainConfig(BASE_CHAIN_ID);
-  const bnbConfig = getChainConfig(BNB_CHAIN_ID);
   const [baseBalance, bnbBalance] = await Promise.all([
-    getERC20Balance(baseConfig.dhbToken, signerAddress, BASE_CHAIN_ID).catch(() => BigInt(0)),
-    getERC20Balance(bnbConfig.dhbToken, signerAddress, BNB_CHAIN_ID).catch(() => BigInt(0)),
+    movableDhb(signerAddress, BASE_CHAIN_ID),
+    movableDhb(signerAddress, BNB_CHAIN_ID),
   ]);
 
   let payChainId: ChainId;
@@ -383,7 +387,8 @@ export async function payForJob(
     payChainId = BNB_CHAIN_ID;
     chain = 'BNB';
   } else {
-    const held = Math.max(Number(baseBalance), Number(bnbBalance)) / 1e18;
+    const inApp = await creditMicros(payer) / USD_MICROS_PER_DHB + await appTokenBalance();
+    const held = Math.max(Number(baseBalance) / 1e18, Number(bnbBalance) / 1e18, inApp);
     throw new Error(
       i18n.t('tokenPayments.notEnoughInWallet', {
         amount: amount.toLocaleString(),

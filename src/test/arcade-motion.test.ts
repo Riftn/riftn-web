@@ -1,7 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { streetFrame, waitForStreetPrograms } from '@/components/app/arcade/street/frame';
 import { chooseMotion, wantsMotion } from '@/components/app/arcade/arcade-view';
-import { lightsDone, lightStreet, powerUp, rowsPainted, uncoverStreet } from '@/components/app/arcade/street-lights';
+import { lightsDone, lightStreet, powerUp } from '@/components/app/arcade/street-lights';
+import { streetPower } from '@/components/app/arcade/street/power';
 import { entranceLift, moonPosition, nightStart, skyWidth } from '@/components/app/arcade/street/moonlight';
 
 const device = (mouse: boolean) => vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ matches: mouse, media: query }) as MediaQueryList);
@@ -82,6 +83,7 @@ it('lights both rows and every strand before the whole hall glows', () => {
     expect(powerUp.strand(row, .5)).toBeGreaterThan(powerUp.strand(row, 0));
     expect(powerUp.strand(row, .5) + 65).toBeLessThan(hall);
   }
+  expect(powerUp.cabinet(4, true) + powerUp.warm).toBeLessThanOrEqual(hall);
   expect(end).toBe(2800);
   expect(end - hall).toBeGreaterThanOrEqual(500);
 });
@@ -95,91 +97,56 @@ it.each([false, true])('keeps the moon clear of the header and the first strand 
 
 it('keeps the boot sky on one clock while a slow renderer prepares the first frame', () => {
   const now = vi.spyOn(performance, 'now').mockReturnValue(200);
-  const media = device(false);
+  device(false);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   lightStreet(document.createElement('div'));
   now.mockReturnValue(5200);
   const early = document.createElement('div');
   lightStreet(early);
   expect(nightStart()).toBe(200);
-  expect(early.querySelectorAll('img')).toHaveLength(1);
-  expect(Number(early.querySelector('img')?.style.opacity)).toBe(.075);
-  expect(early.querySelector('img')?.style.maskImage).toContain('transparent');
-  expect(early.querySelectorAll('div[style*="clip-path"]')).toHaveLength(11);
-  expect(early.querySelector('[data-cabinet]')).toBeNull();
-  media.mockImplementation((query) => ({ matches: query.includes('reduced-motion'), media: query }) as MediaQueryList);
-  expect(uncoverStreet(early)).toBe(0);
+  expect(early.querySelectorAll('canvas')).toHaveLength(1);
+  expect(early.querySelectorAll('[data-street-lamps]')).toHaveLength(1);
+  // No outline of a street that is not there yet.
+  expect(early.querySelectorAll('img, [style*="clip-path"]')).toHaveLength(0);
   lightsDone();
   expect(nightStart()).toBeUndefined();
 });
 
-it.each([false, true])('uncovers the playable canvas once, with one continuous hall fade (portrait %s)', portrait => {
-  vi.spyOn(window, 'matchMedia').mockImplementation(query => ({
-    matches: portrait ? query.includes('aspect-ratio') : query.includes('pointer: fine') || query.includes('reduced-motion'),
-    media: query,
-  }) as MediaQueryList);
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-  const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'animate');
-  const glow = { pause: vi.fn(), play: vi.fn(), currentTime: 0, onfinish: null as (() => void) | null };
-  const animate = vi.fn();
-  animate.mockImplementation(function (this: HTMLElement) {
-    return this.hasAttribute('data-hall') ? glow : undefined;
-  });
-  Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: animate });
-  try {
-    const world = document.createElement('div');
-    Object.defineProperties(world, { clientWidth: { value: portrait ? 360 : 1440 }, clientHeight: { value: 800 } });
-    const canvas = world.appendChild(document.createElement('canvas'));
-    const now = vi.spyOn(performance, 'now').mockReturnValue(100);
-    lightStreet(document.createElement('div'));
-    now.mockReturnValue(6100);
-    const finished = vi.fn();
-    const duration = uncoverStreet(world, finished);
-    expect(duration).toBeGreaterThan(0);
-    expect(world.firstChild).toBe(canvas);
-    expect(world.querySelectorAll('img, [data-bulb], [data-strand]')).toHaveLength(0);
-    expect(world.querySelectorAll('[data-cabinet]')).toHaveLength(10);
-    const hall = world.querySelectorAll('[data-hall]');
-    expect(hall).toHaveLength(1);
-    expect(animate.mock.contexts.filter(part => part === hall[0])).toHaveLength(1);
-    const call = animate.mock.calls[animate.mock.contexts.indexOf(hall[0])];
-    expect(call[0]).toEqual([{ opacity: .94 }, { opacity: 0 }]);
-    expect(call[1]).toMatchObject({ duration: powerUp.end - powerUp.hall, easing: 'ease-in-out', fill: 'both' });
-    expect(call[1].delay + call[1].duration).toBe(duration);
-    const first = animate.mock.calls[animate.mock.contexts.indexOf(world.querySelector('[data-cabinet="0"]'))];
-    expect(first[1].delay).toBeGreaterThan(0);
-    expect(first[1].delay).toBeLessThan(call[1].delay);
-    expect(glow.pause).toHaveBeenCalledOnce();
-    const wait = portrait ? duration + 300 : 500;
-    now.mockReturnValue(6100 + wait);
-    expect(glow.play).not.toHaveBeenCalled();
-    rowsPainted(world);
-    rowsPainted(world);
-    expect(glow.play).toHaveBeenCalledOnce();
-    expect(glow.currentTime).toBe(Math.min(wait, Number(call[1].delay)));
-    expect(finished).not.toHaveBeenCalled();
-    glow.onfinish?.();
-    expect(finished).toHaveBeenCalledOnce();
-    chooseMotion(false);
-    if (!portrait) expect(uncoverStreet(document.createElement('div'))).toBe(0);
-  } finally {
-    if (original) Object.defineProperty(HTMLElement.prototype, 'animate', original);
-    else Reflect.deleteProperty(HTMLElement.prototype, 'animate');
-  }
+it('switches the machines on one after the other and the square last', () => {
+  const power = streetPower(false);
+  expect(power.tick(1000, false)).toBe(false);
+  expect([power.machine(0), power.machine(1), power.hall()]).toEqual([0, 0, 0]);
+  power.tick(1000 + powerUp.cabinet(0, false) + powerUp.warm, false);
+  expect(power.machine(0)).toBe(1);
+  expect(power.machine(1)).toBeLessThan(1);
+  expect(power.machine(2)).toBe(0);
+  power.tick(1000 + powerUp.hall, false);
+  // The rows further down share the last switch.
+  expect(power.machine(17)).toBe(power.machine(9));
+  expect(power.machine(9)).toBe(1);
+  expect(power.hall()).toBe(0);
+  expect(power.tick(1000 + powerUp.end, false)).toBe(true);
+  expect(power.hall()).toBe(1);
 });
 
-it('never shows the town hall still when the square is excluded', () => {
-  const route = location.href;
-  try {
-    history.replaceState(null, '', '/arcade/street?without=square');
-    device(false);
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-    const box = document.createElement('div');
-    lightStreet(box);
-    expect(box.querySelector('canvas')).not.toBeNull();
-    expect(box.innerHTML).not.toContain('street-wide.webp');
-    expect(uncoverStreet(box)).toBe(0);
-  } finally {
-    history.replaceState(null, '', route);
-  }
+it('brings every light up together, without a jump, for somebody who walks at once', () => {
+  const power = streetPower(false);
+  power.tick(1000, false);
+  power.tick(1600, false);
+  const before = power.machine(0);
+  expect(before).toBeGreaterThan(0);
+  power.tick(1616, true);
+  expect(power.machine(0)).toBe(before);
+  power.tick(1746, true);
+  expect(power.hall()).toBeCloseTo(.5);
+  expect(power.tick(1876, true)).toBe(true);
+});
+
+it('is lit from the start where nothing may move, and lends its light to a picture taken in the dark', () => {
+  expect(streetPower(true).tick(0, false)).toBe(true);
+  expect(streetPower(true).machine(3)).toBe(1);
+  const power = streetPower(false);
+  let seen = 0;
+  power.lit(() => { seen = power.hall(); });
+  expect([seen, power.hall()]).toEqual([1, 0]);
 });

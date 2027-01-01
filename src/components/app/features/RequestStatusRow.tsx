@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Brain } from 'lucide-react';
 import { TranslatableText } from '@/components/app/TranslatableText';
 import { STATUS_LABELS, type FeatureStatus } from '@/hooks/use-feature-requests';
@@ -24,6 +25,7 @@ export function RequestStatusRow({
   shippedModel,
   awaitingPick = false,
   onPick,
+  combinedInto,
 }: {
   status: FeatureStatus;
   note: string;
@@ -36,10 +38,12 @@ export function RequestStatusRow({
   /** One of the options in the replies still has to be chosen. */
   awaitingPick?: boolean;
   onPick?: () => void;
+  /** The request this one was combined into. */
+  combinedInto?: string | null;
 }) {
   const { t } = useTranslation();
   const earlyHours = status === 'shipped' || status === 'completed' ? earlyAccessHoursLeft(earlyAccessUntil) : null;
-  const tracked = TRACKED.includes(status);
+  const tracked = !combinedInto && TRACKED.includes(status);
   // Declined keeps its own "Why:" line below the row.
   const liveNote = status !== 'declined' ? note : '';
   const model = status === 'shipped' || status === 'completed' ? shippedModel?.trim() || '' : '';
@@ -59,6 +63,12 @@ export function RequestStatusRow({
             <i className="rq-pick-dot" aria-hidden />
             {isPoster ? t('features.waitingForPick') : t('features.pickAnOption')}
           </button>
+        )}
+        {combinedInto && (
+          <Link to={`/build?feature=${encodeURIComponent(combinedInto)}`} className="rq-pick" data-combined>
+            <i className="rq-pick-dot" aria-hidden />
+            {t('features.combined')}
+          </Link>
         )}
         {status === 'declined' && (
           <span className="rq-flat-status">

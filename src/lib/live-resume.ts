@@ -16,6 +16,8 @@ export interface LiveResume {
   camera: boolean;
   mic: boolean;
   startedAt: number;
+  /** A minted live: its replay is kept whole. */
+  whole?: boolean;
   leftAt: number;
 }
 

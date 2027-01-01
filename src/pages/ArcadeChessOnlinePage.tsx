@@ -48,6 +48,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { NameBadge } from '@/components/app/NameBadge';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
+import { EndBoard } from '@/components/app/arcade/EndBoard';
 import { ArcadeLeaderboard } from '@/components/app/arcade/ArcadeLeaderboard';
 import { GameVoiceBar } from '@/components/app/arcade/GameVoiceBar';
 import { useBoardVoice } from '@/lib/game-voice/use-board-voice';
@@ -640,7 +641,7 @@ export default function ArcadeChessOnlinePage() {
           src={FRAME_URL}
           title={"Crownfall: online match"}
           className="h-full w-full border-0"
-          allow="fullscreen; autoplay"
+          allow="fullscreen; autoplay; gamepad"
           sandbox={ARCADE_SANDBOX}
         />
         <GameVoiceBar className="right-3 top-[60px] lg:right-4 lg:top-4" />
@@ -662,7 +663,8 @@ export default function ArcadeChessOnlinePage() {
           </div>
         ) : null}
         {finished ? (
-          <div className="absolute inset-x-0 bottom-8 z-20 flex justify-center">
+          <div data-keep-dark className="absolute inset-x-3 bottom-8 z-20 mx-auto flex max-h-[calc(100%-4rem)] max-w-sm flex-col items-center gap-3 overflow-y-auto overscroll-contain rounded-xl bg-zinc-900/95 p-3 ring-1 ring-white/10">
+            <EndBoard game="kings-gambit" match={match.id} className="w-full" />
             <KitButton className="pointer-events-auto" onClick={() => setMatch(null)}>{_copy("copy.5a398d82529e", { defaultValue: "Back to the lobby" })}</KitButton>
           </div>
         ) : null}

@@ -20,6 +20,7 @@
     dialog.querySelector('h2').textContent=label;
     dialog.querySelector('p').textContent=note;
     const actions=dialog.querySelector('div');
+    dialog.querySelector('section')?.remove();
     actions.replaceChildren();
     for(const [text,act] of Object.entries(choices)){
       const button=document.createElement('button');
@@ -203,6 +204,10 @@
   }
   function finish(){
     choose(outcome,{'Play again':()=>start(mode,{color:side}),'Look at the board':null,'Main menu':home});
+    if(mode!=='solo')return;
+    const slot=document.createElement('section');
+    dialog.querySelector('div').before(slot);
+    window.arcadeBoard?.over('chess-game',[],slot);
   }
   function start(kind,data={}){
     halt();

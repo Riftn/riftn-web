@@ -1,29 +1,47 @@
-import { apiCall } from './api/dehub/core';
-import { createConversation } from './api/dehub/dm';
-import { emitSendMessage } from './api/dehub/dm-socket';
+import { apiCall, authedUpload } from './api/dehub/core';
 import { prepareOutgoing } from './dm-e2ee/keys';
 
 /**
- * Private broadcasts from a Friends list: one message sent as separate 1:1
- * chats, so nobody sees who else got it and replies stay private. The server
- * holds the limits (50 people a send, 3 sends and 150 people a day, the same
- * message once a day) and skips blocked people, closed DMs, paid DMs and
- * anyone who opted out. This file only asks it, then sends one at a time.
+ * One message, voice note or video to everyone on a Friends list, each in
+ * their own private chat, now or later. The server does the sending, holds
+ * the limits and leaves out people who blocked you, don't take these messages
+ * or have no tie to you. This file only asks it.
  */
-export type BroadcastKind = 'message' | 'share';
-export type BroadcastSkip = 'invalid' | 'self' | 'blocked' | 'closed' | 'paid' | 'opted_out';
+export type BroadcastKind = 'message' | 'share' | 'voice' | 'video';
+export type BroadcastSkip = 'invalid' | 'self' | 'blocked' | 'closed' | 'paid' | 'opted_out' | 'stranger' | 'encrypted';
 export const LIST_MESSAGE_MAX = 1000;
-export const LIST_PER_SEND = 50;
+export const LIST_PER_SEND = 250;
+/** Furthest ahead a list message can wait. */
+export const LIST_MAX_DAYS = 30;
 
 export interface BroadcastPlan {
   id: string | null;
   allowed: string[];
   skipped: { address: string; reason: BroadcastSkip }[];
-  perBroadcast: number;
-  perDay: number;
-  recipientsPerDay: number;
+  /** Chats you encrypted: these want the words sealed. */
+  encrypted: string[];
+  sendAt: string;
   broadcastsLeft: number;
   recipientsLeft: number;
+}
+
+/** A list message of yours, waiting or sent in the last week. */
+export interface SentBroadcast {
+  _id: string;
+  kind: BroadcastKind;
+  text: string;
+  people: number;
+  sendAt: string;
+  waiting: number;
+  sent: number;
+  failed: number;
+}
+
+export interface BroadcastDraft {
+  kind: BroadcastKind;
+  text: string;
+  recipients: string[];
+  sendAt?: Date | null;
 }
 
 export class BroadcastRefused extends Error {
@@ -37,61 +55,60 @@ export function broadcastText(kind: BroadcastKind, text: string, link?: string) 
   return note;
 }
 
-/** The same message to the same lists counts once a day; case and spacing don't make it new. */
-export async function broadcastHash(kind: BroadcastKind, message: string) {
-  const norm = `${kind}:${message.replace(/\s+/g, ' ').trim().toLowerCase()}`;
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(norm));
-  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
-}
-
 /** People counted once, lower case, the sender left out. */
 export function uniqueRecipients(addresses: string[], me?: string | null) {
   const self = (me || '').toLowerCase();
   return [...new Set(addresses.map((a) => a.toLowerCase()))].filter((a) => /^0x[0-9a-f]{40}$/.test(a) && a !== self);
 }
 
-async function reserve(kind: BroadcastKind, message: string, recipients: string[], dryRun: boolean): Promise<BroadcastPlan> {
+/** The server's "no" keeps its reason; anything else is a passing failure. */
+async function asked<T>(run: () => Promise<T>): Promise<T> {
   try {
-    const res = await apiCall<{ result: BroadcastPlan }>('/api/dm/broadcast/reserve', {
-      method: 'POST',
-      body: { kind, contentHash: await broadcastHash(kind, message), recipients, dryRun },
-      requiresAuth: true,
-    });
-    return res.result;
+    return await run();
   } catch (error) {
-    const e = error as Error & { httpStatus?: number; errorCode?: string };
-    if (e.httpStatus === 429 || e.httpStatus === 400) throw new BroadcastRefused(e.message, e.errorCode || 'refused');
+    // An upload and an ordinary call name these differently.
+    const e = error as Error & { httpStatus?: number; errorCode?: string; status?: number; code?: string };
+    const status = e.httpStatus ?? e.status ?? 0;
+    if (status >= 400 && status < 500 && status !== 401) throw new BroadcastRefused(e.message, e.errorCode ?? e.code ?? 'refused');
     throw error;
   }
 }
 
-/** Who would get it and what is left today. Records nothing. */
-export const previewBroadcast = (kind: BroadcastKind, message: string, recipients: string[]) => reserve(kind, message, recipients, true);
+const post = (body: Record<string, unknown>) => asked(async () =>
+  (await apiCall<{ result: BroadcastPlan }>('/api/dm/broadcast/send', { method: 'POST', body, requiresAuth: true })).result);
 
-export type SendOutcome = 'sent' | 'failed';
+const when = (sendAt?: Date | null) => (sendAt
+  ? { sendAt: sendAt.toISOString(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+  : {});
 
-/** Reserve, then send each private message in turn. Stops when `shouldContinue` says so. */
-export async function sendBroadcast(
-  kind: BroadcastKind,
-  message: string,
-  recipients: string[],
-  shouldContinue: () => boolean,
-  onProgress?: (address: string, outcome: SendOutcome) => void,
-) {
-  const plan = await reserve(kind, message, recipients, false);
-  const results: Record<string, SendOutcome> = {};
-  for (const address of plan.allowed) {
-    if (!shouldContinue()) break;
-    try {
-      const conversation = await createConversation(address);
-      if (!/^[a-f0-9]{24}$/i.test(conversation.id)) throw new Error('Conversation unavailable');
-      const wire = await prepareOutgoing(address, message);
-      await emitSendMessage({ dmId: conversation.id, content: wire.content, type: 'msg' });
-      results[address] = 'sent';
-    } catch {
-      results[address] = 'failed';
-    }
-    onProgress?.(address, results[address]);
+/** Who would get it and what is left that day. Sends nothing. */
+export const planBroadcast = (draft: Omit<BroadcastDraft, 'text'>) =>
+  post({ kind: draft.kind, recipients: draft.recipients, ...when(draft.sendAt), dryRun: true });
+
+/** Hand it to the server, which sends it even if this page is closed. */
+export async function sendBroadcast(draft: BroadcastDraft, plan: BroadcastPlan, media?: { file: File; seconds?: number }, onProgress?: (percent: number) => void) {
+  let mediaId: string | undefined;
+  if (media) {
+    const form = new FormData();
+    form.append('file', media.file, media.file.name);
+    if (media.seconds) form.append('voiceDuration', String(media.seconds));
+    if (draft.sendAt) form.append('later', 'true');
+    mediaId = (await asked(() => authedUpload<{ mediaId: string }>('/api/dm/broadcast/media', form, { unwrapResult: true, onProgress }))).mediaId;
   }
-  return { plan, results };
+  const sealed: Record<string, string> = {};
+  for (const address of plan.encrypted) {
+    const wire = await prepareOutgoing(address, draft.text);
+    if (wire.encrypted) sealed[address] = wire.content;
+  }
+  return post({ kind: draft.kind, text: draft.text, recipients: draft.recipients, sealed, ...(mediaId ? { mediaId } : {}), ...when(draft.sendAt) });
+}
+
+export async function listBroadcasts(): Promise<SentBroadcast[]> {
+  const res = await apiCall<{ result: SentBroadcast[] }>('/api/dm/broadcast/sent', { requiresAuth: true });
+  return res?.result ?? [];
+}
+
+/** Stop the ones that haven't gone out yet. */
+export async function stopBroadcast(id: string): Promise<void> {
+  await asked(() => apiCall(`/api/dm/broadcast/sent/${encodeURIComponent(id)}`, { method: 'DELETE', requiresAuth: true }));
 }

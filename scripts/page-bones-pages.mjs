@@ -20,7 +20,7 @@ export const ROUTES = {
   depin: '/depin', connect: '/connect', 'connect-chatgpt': '/connect/chatgpt',
   'connect-claude': '/connect/claude', advertise: '/advertise', download: '/download', stream: '/stream',
   'dehub-app': '/dehub-app', 'admin-manual': '/admin-manual', 'correspondence-chess': '/arcade/correspondence-chess',
-  okey: '/arcade/okey', sillycoin: '/arcade/sillycoin', streamwich: '/arcade/streamwich',
+  okey: '/arcade/okey', poker: '/arcade/poker', sillycoin: '/arcade/sillycoin', streamwich: '/arcade/streamwich',
   playcoin: '/arcade/playcoins/NOOM', gratitude: '/arcade/gratitude', spend: '/arcade/spend',
   chestard: '/arcade/chestard', splurge: '/arcade/splurge', 'chess-online': '/arcade/kings-gambit/online',
   guide: '/guide', compare: '/compare', community: '/communities/dehub-debates', converter: '/converter',

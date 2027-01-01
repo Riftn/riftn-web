@@ -16,6 +16,7 @@ import { useCallback, useMemo } from 'react';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getAccountSummaries, type AccountSummary } from '@/lib/api/dehub';
 import type { DeHubUser } from '@/lib/api/dehub/types';
+import { parseBadgeLock } from '@/lib/staking-badges';
 import { buildAvatarUrl } from '@/lib/media-url';
 import i18n from '@/i18n';
 import { hasPersonName, personName, someone } from '@/lib/person-name';
@@ -28,6 +29,7 @@ function toProfile(summary: AccountSummary): DeHubUser {
     displayName: summary.displayName ?? null,
     avatarImageUrl: summary.avatarImageUrl ?? null,
     badgeBalance: summary.badgeBalance ?? undefined,
+    badgeLock: parseBadgeLock(summary.badgeLock),
     isBanned: summary.isBanned,
   };
 }

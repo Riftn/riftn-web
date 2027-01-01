@@ -3,6 +3,7 @@ import type { PostVideoEdits } from './lib/video-edits';
 import type { ComicBorder } from '@/lib/comic-borders';
 import type { PostQuotaStatus } from '@/lib/api/dehub';
 import type { PostVisibility, QuotePolicy, ReplyPolicy } from '@/lib/api/dehub/types';
+import type { ListAudience } from '@/lib/post-lists';
 import type { FilterSettings, CropSettings } from './types/filters';
 import type { StudioEdits } from './lib/studioPaint';
 
@@ -21,6 +22,15 @@ export interface LinkPreviewData {
   description: string;
   image: string | null;
   siteName: string;
+}
+
+export interface CoverTest {
+  /** Covers B and C; a gap is one not added. */
+  covers: Array<Blob | undefined>;
+  title: string;
+  hours: number;
+  /** The first covers were filled in, or picked by hand. */
+  touched?: boolean;
 }
 
 export interface MediaFile {
@@ -43,6 +53,8 @@ export interface MediaFile {
   trimEnd?: number;
   /** Video: mirror, quarter turn, look and adjust dials, baked by the server. */
   videoEdits?: PostVideoEdits;
+  /** Video: the other covers and title to try on it (CoverTitleTest). */
+  coverTest?: CoverTest;
   /** Video post: deletes itself this many seconds after it goes up. */
   destructSeconds?: number | null;
   /** Video with its sound taken off: `file` is the silent copy, this is what brings it back. */
@@ -129,6 +141,8 @@ export interface PostFormState {
   stitchPolicy: import('@/lib/remix-links').RemixPolicy | null;
   /** Who may see the post. Fixed once it is posted. */
   visibility: import('@/lib/api/dehub/types').PostVisibility;
+  listAudience: ListAudience;
+  shareGroups: string[];
   isEnhancing: boolean;
   /** Set while the draft is a translation from the AI menu, so it can be undone. */
   translatedDraft: { original: string; translated: string; from: string | null } | null;
@@ -176,6 +190,8 @@ export interface PostFormActions {
   setStitchPolicy: (value: import('@/lib/remix-links').RemixPolicy | null) => void;
   setReplyPolicy: (value: import('@/lib/api/dehub/types').ReplyPolicy) => void;
   setVisibility: (value: import('@/lib/api/dehub/types').PostVisibility) => void;
+  setListAudience: (value: ListAudience) => void;
+  setShareGroups: (ids: string[]) => void;
   handleImageSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
   /** Add image files to the post (a painting from the Painting canvas, say). */
   addImageFiles: (files: File[]) => void;
@@ -264,6 +280,8 @@ export interface LiveStreamHandoff {
   devices?: LiveDevices;
   /** The screen picked when Go live was pressed: the browser only opens its picker from that press. */
   screen?: MediaStream | null;
+  /** A minted live: its replay is kept whole. */
+  whole?: boolean;
 }
 
 export type CameraSide = 'front' | 'back';
@@ -320,6 +338,8 @@ export interface DraftPayload {
   // Who may see, quote and reply, and the content warning. A draft without
   // them must not reopen as a public post.
   visibility?: PostVisibility;
+  listAudience?: ListAudience;
+  shareGroups?: string[];
   contentWarning?: string | null;
   quotePolicy?: QuotePolicy;
   replyPolicy?: ReplyPolicy;

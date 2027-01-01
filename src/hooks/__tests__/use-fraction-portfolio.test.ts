@@ -8,6 +8,7 @@ const mock = vi.hoisted(() => ({
   notifications: vi.fn(),
   trades: [] as { token_id: number; chain_id: number }[],
   balance: vi.fn(),
+  binder: vi.fn(),
 }));
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: (options: unknown) => options }));
@@ -18,6 +19,7 @@ vi.mock('@/lib/api/dehub/feed', () => ({
   searchNFTs: async () => ({ data: [] }),
 }));
 vi.mock('@/lib/api/dehub/notifications', () => ({ getNotifications: mock.notifications }));
+vi.mock('@/lib/cards/card-data', () => ({ fetchCardBinder: mock.binder }));
 vi.mock('@/lib/market/collected', () => ({ fetchCollected: mock.collected }));
 vi.mock('@/lib/api/dehub/collect', () => ({ fetchEditions: mock.editions, fetchDeletedPosts: async () => null }));
 vi.mock('@/lib/api/token-holders', () => ({
@@ -51,8 +53,9 @@ function query(address = VIEWER, refreshOnMount = false, includeWallet = false) 
 beforeEach(() => {
   vi.stubGlobal('fetch', async () => ({ status: 200 }));
   mock.collected.mockReset();
-  mock.editions.mockReset();
+  mock.editions.mockReset().mockResolvedValue({ items: {} });
   mock.trades = [];
+  mock.binder.mockReset().mockRejectedValue(new Error('offline'));
   mock.balance.mockReset().mockResolvedValue(0);
   mock.notifications.mockReset().mockResolvedValue({ items: [] });
 });
@@ -73,6 +76,17 @@ describe('fraction portfolio', () => {
     expect(mock.collected).toHaveBeenCalledTimes(2);
     expect(mock.collected).toHaveBeenLastCalledWith(VIEWER, 8453, 'next');
     expect(mock.balance).toHaveBeenCalledTimes(2);
+  });
+
+  it('names a held post from your cards in one read, without asking for the post itself', async () => {
+    const asked = vi.fn(async () => ({ status: 200 }));
+    vi.stubGlobal('fetch', asked);
+    mock.collected.mockResolvedValue({ items: [asset], more: {} });
+    mock.editions.mockResolvedValue({ items: { 42: edition } });
+    mock.balance.mockResolvedValue(1000);
+    mock.binder.mockResolvedValue({ cards: [{ tokenId: '42', chainId: 8453, title: 'World Cup', postType: 'video' }] });
+    expect(await query(VIEWER, true, true).queryFn()).toMatchObject([{ tokenId: '42', title: 'World Cup', postType: 'video' }]);
+    expect(asked).not.toHaveBeenCalled();
   });
 
   it('excludes unrelated collections, NFTs and unverified editions', async () => {
@@ -104,6 +118,13 @@ describe('fraction portfolio', () => {
     mock.trades = [{ chain_id: 8453, token_id: 7 }];
     mock.balance.mockResolvedValue(16);
     expect(await query(VIEWER, true, true).queryFn()).toMatchObject([{ tokenId: '7', balance: 16 }]);
+  });
+
+  it('leaves a gifted NFT copy to your NFTs', async () => {
+    mock.trades = [{ chain_id: 8453, token_id: 7 }, { chain_id: 8453, token_id: 8 }];
+    mock.editions.mockResolvedValue({ items: { 7: { ...edition, supply: 111, creationKind: 'nft' }, 8: edition } });
+    mock.balance.mockResolvedValue(1);
+    expect(await query().queryFn()).toMatchObject([{ tokenId: '8' }]);
   });
 
   it('isolates Mine from other accounts and ignores hidden inventory', async () => {

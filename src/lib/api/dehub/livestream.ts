@@ -1,3 +1,4 @@
+import type { BadgeLock } from '@/lib/staking-badges';
 import { tipSender } from '../../live/tip-sender';
 import { apiCall, authedUpload } from './core';
 import { loadStreamerCollection } from '../../streamer-collection';
@@ -43,6 +44,11 @@ export interface StreamActivity {
   displayName?: string;
   anonymous?: boolean;
   avatarUrl?: string;
+  /** Somebody walking in now, so a whale can be greeted. */
+  badgeBalance?: number;
+  badgeLock?: BadgeLock;
+  /** The gateway says this whale opened the live just now, whatever it recorded before. */
+  arrival?: boolean;
   message?: string;
   reactionEmoji?: string;
   taps?: number;

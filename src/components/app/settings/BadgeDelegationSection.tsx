@@ -34,6 +34,7 @@ import X from "@/components/ui/cut-icons/close";
 
 import { badgeImage } from '@/lib/staking-badges';
 import { Switch } from '@/components/ui/switch';
+import { UserMentionDropdown } from '@/components/app/mentions';
 import { SettingsButton, SettingsFold } from './SettingsRow';
 import {
   useBadgeDelegations,
@@ -103,6 +104,8 @@ export function BadgeDelegationSection() {
   // re-tier them mid-session), so the picker never holds a tier they no
   // longer have.
   const [tier, setTier] = useState<string | null>(null);
+  const [finding, setFinding] = useState(false);
+  const [personIndex, setPersonIndex] = useState(0);
   const grantableTiers = data?.grantableTiers?.length
     ? data.grantableTiers
     : data?.grantableTier
@@ -202,10 +205,18 @@ export function BadgeDelegationSection() {
       ) : null}
 
       {data.grantableTier ? (
-        <form onSubmit={submit} className="flex gap-2">
+        <form onSubmit={submit} className="relative flex gap-2">
           <input
             value={recipient}
-            onChange={event => setRecipient(event.target.value)}
+            onChange={event => {
+              const typed = event.target.value;
+              setRecipient(typed);
+              // A name opens the people list, like an @ anywhere else. A wallet address is typed or pasted as it is.
+              setFinding(!!typed.trim() && !/^0(x|$)/i.test(typed.trim()));
+              setPersonIndex(0);
+            }}
+            autoCapitalize="none"
+            autoCorrect="off"
             placeholder={t('settings.badgeDelegationPlaceholder')}
             aria-label={t('settings.badgeDelegationLendAria')}
             disabled={!canGrant || grant.isPending}
@@ -214,6 +225,19 @@ export function BadgeDelegationSection() {
           <SettingsButton field type="submit" disabled={!canSubmit}>
             {grant.isPending ? <Loader2 className="size-4 animate-spin" /> : t('settings.badgeDelegationLend')}
           </SettingsButton>
+          <UserMentionDropdown
+            query={to}
+            isOpen={finding}
+            position={{ top: 0, left: 0 }}
+            selectedIndex={personIndex}
+            onSelectedIndexChange={setPersonIndex}
+            onSelect={person => {
+              setRecipient(person.username);
+              setFinding(false);
+            }}
+            onClose={() => setFinding(false)}
+            includeLinks={false}
+          />
         </form>
       ) : null}
 

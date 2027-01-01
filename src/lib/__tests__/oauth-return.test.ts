@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { hasOAuthSessionCallback, keepPlaceForRedirect, restorePlaceAfterRedirect, SOCIAL_OAUTH_PENDING_KEY } from '../oauth-return';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { finishOAuthReturn, hasOAuthSessionCallback, keepPlaceForRedirect, restorePlaceAfterRedirect, SOCIAL_OAUTH_PENDING_KEY } from '../oauth-return';
 
 describe('social OAuth redirect', () => {
   it.each([
@@ -60,5 +60,31 @@ describe('the page they left', () => {
     at('/link');
     restorePlaceAfterRedirect();
     expect(here()).toBe('/link');
+  });
+});
+
+describe('a sign-in that came back in the address', () => {
+  const session = { access_token: 'a', refresh_token: 'r' };
+  const ok = { error: null };
+  const bad = { error: { message: 'Failed to fetch' } };
+
+  it('is left to the library when that works', async () => {
+    const auth = { initialize: vi.fn(async () => ok), setSession: vi.fn(async () => ok) };
+    expect(await finishOAuthReturn(auth, session, 0)).toBeNull();
+    expect(auth.setSession).not.toHaveBeenCalled();
+  });
+
+  it('is put in place again when the first question about it fails', async () => {
+    window.history.replaceState(null, '', '/app?room=1#access_token=a&refresh_token=r');
+    const auth = { initialize: vi.fn(async () => bad), setSession: vi.fn().mockResolvedValueOnce(bad).mockResolvedValueOnce(ok) };
+    expect(await finishOAuthReturn(auth, session, 0)).toBeNull();
+    expect(auth.setSession).toHaveBeenCalledTimes(2);
+    expect(auth.setSession).toHaveBeenLastCalledWith(session);
+    expect(window.location.search + window.location.hash).toBe('?room=1');
+  });
+
+  it('says why when it cannot be saved', async () => {
+    const auth = { initialize: vi.fn(async () => bad), setSession: vi.fn().mockRejectedValue(new Error('refused')) };
+    expect(await finishOAuthReturn(auth, session, 0)).toBe('refused');
   });
 });

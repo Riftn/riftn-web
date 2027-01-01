@@ -30,6 +30,7 @@ import { useTogether, type Cue, type Turn } from './useTogether';
 import { occasion } from './luck';
 import { useSound } from './sound';
 import { partySong } from './lightshow';
+import { LATE_MS, newYear, PARTY_SECONDS, recordings, welcome, welcomed } from './new-year';
 import { facts, useTeam } from './useTeam';
 import { askTeam, type Reply } from './reply';
 import { moodOf, reactions, wantsAnswer, wishes } from './reactions';
@@ -54,6 +55,8 @@ type Props = {
 };
 /** The song, and a breath after it. The server keeps the same gap for the whole room. */
 const PARTY_MS = 21000;
+/** At midnight the song comes round again as soon as it is over. */
+const ROUND_MS = 15500;
 /** What you were writing when the server went away. */
 const UNSENT = 'riftn.hqUnsent';
 const unsent = () => { try { return localStorage.getItem(UNSENT) ?? ''; } catch { return ''; } };
@@ -142,7 +145,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
     const timer=setInterval(()=>{const room=game.current;if(room){around(room.heard(),room.voices(),front.current(),room.screen(),room.radio());setFacing(room.close());}},120);
     return ()=>clearInterval(timer);
   },[around,arriving]);
-  const [partying,setPartying]=useState(false), partyEnds=useRef(0);
+  const [partying,setPartying]=useState(0), partyEnds=useRef(0);
   const [plan,setPlan]=useState(()=>dayPlan(minutesNow()));
   useEffect(()=>{
     const timer=setInterval(()=>setPlan(old=>{const next=dayPlan(minutesNow());return JSON.stringify(old)===JSON.stringify(next)?old:next;}),5000);
@@ -160,22 +163,29 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   // Whoever you are with is the one you hear best.
   front.current=()=>desk>=0?desk:team.company.current.until>Date.now()?team.company.current.who:-1;
   const cheering=(channels:string[],what:string)=>{
-    partyEnds.current=Date.now()+PARTY_MS;setPartying(true);
+    partyEnds.current=Date.now()+PARTY_MS;setPartying(partyEnds.current);
     void sound.play(partySong());
     // An answer you are listening to at a desk is not shouted over.
     if(desk<0)void team.cheer(channels,what);
   };
+  const [turning,setTurning]=useState(newYear);
+  const toasting=(what:string)=>{
+    partyEnds.current=Date.now()+PARTY_MS;setPartying(partyEnds.current);
+    void sound.play(partySong());
+    if(desk<0)void team.toast(what);
+  };
   // One celebration at a time, and it is everyone's: the same dances, song and shouts on every screen.
   const celebrate=(who=together.me)=>{
     if(alarm || Date.now()<partyEnds.current)return false;
-    const what=occasion(who);
-    game.current?.cheer(what);cheering([],what);
+    const what=occasion(who), eve=newYear();
+    game.current?.cheer(what,!!eve);
+    if(eve){game.current?.gold(t('hq.happyNewYear',{defaultValue:'Happy New Year {{year}}',year:eve.year}),8);toasting(what);}else cheering([],what);
     return true;
   };
   heard.current={onTalk:team.hear,onParty:celebrate,onCue:team.follow,onSaid:(text,key,own)=>said(text,key,own)};
   useEffect(()=>{
     if(!partying)return;
-    const timer=setTimeout(setPartying,PARTY_MS,false);
+    const timer=setTimeout(setPartying,PARTY_MS,0);
     return ()=>clearTimeout(timer);
   },[partying]);
   /** From the desk you are at to someone else's, or back to where you stood. */
@@ -191,12 +201,42 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
   const party=useRef(start);party.current=start;
   const launch=useRef(cheering);launch.current=cheering;
   const {keep,wail,quiet}=sound;
+  // Midnight where you are. Your own clock starts it, so it is only on your screen.
+  const midnight=useRef((_:number):void=>undefined);
+  midnight.current=round=>{
+    const eve=newYear();
+    if(!eve || alarm)return;
+    const what='new year '+eve.year+' '+round;
+    if(!round)game.current?.gold(t('hq.happyNewYear',{defaultValue:'Happy New Year {{year}}',year:eve.year}),8);
+    game.current?.midnight(what,PARTY_SECONDS-round*ROUND_MS/1000);toasting(what);
+  };
+  const counted=useRef(0), tally=useRef(team.count);tally.current=team.count;
+  useEffect(()=>{
+    if(arriving || alarm)return;
+    const rounds:ReturnType<typeof setTimeout>[]=[];let began=false;
+    const tick=()=>{
+      const eve=newYear();
+      setTurning(old=>old?.year===eve?.year?old:eve);
+      const since=eve?.since ?? NaN, left=Math.ceil(-since/1000);
+      game.current?.sky(!eve?'empty':since>=0 && since<PARTY_SECONDS*1000 || began && rounds.length>0?'full':'calm');
+      if(!eve)return;
+      if(left>0 && left<=10 && left!==counted.current){counted.current=left;game.current?.gold(String(left),1.3);tally.current(left);}
+      if(since>=0 && since<LATE_MS && !began && !welcomed(eve.year)){
+        began=true;welcome(eve.year);midnight.current(0);
+        for(let round=1;round*ROUND_MS<PARTY_SECONDS*1000-15000;round++)rounds.push(setTimeout(()=>midnight.current(round),round*ROUND_MS));
+        rounds.push(setTimeout(()=>{rounds.length=0;},PARTY_SECONDS*1000));
+      }
+    };
+    tick();
+    const timer=setInterval(tick,100);
+    return ()=>{clearInterval(timer);rounds.forEach(clearTimeout);};
+  },[arriving,alarm]);
   // Everything an emergency needs is fetched while all is well, a little after you walk in.
   useEffect(()=>{
     if(!sound.on || (navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData)return;
-    const timer=setTimeout(()=>void keep(emergency),12000);
+    const timer=setTimeout(()=>void keep(turning?[partySong(),...recordings,...emergency]:emergency),turning?3000:12000);
     return ()=>clearTimeout(timer);
-  },[keep,sound.on]);
+  },[keep,sound.on,turning]);
   useEffect(()=>{game.current?.alarm(alarm);},[alarm]);
   useEffect(()=>{
     if(!alarm || !sound.on)return;
@@ -543,7 +583,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
             <path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/>
           </svg>{t('hq.talk','Talk to')} {desks[near].name} <kbd data-keys-hint>E</kbd></button>}
-          <button className="hq-cheer" disabled={partying || alarm} onClick={start}>{t('hq.celebrate','Celebrate')} <kbd data-keys-hint>C</kbd></button></div>
+          <button className="hq-cheer" disabled={!!partying || alarm} onClick={start}>{turning?t('hq.celebrateNewYear','Celebrate New Year'):t('hq.celebrate','Celebrate')} <kbd data-keys-hint>C</kbd></button></div>
       </footer>}
     </>}
     {!alone && <HqChat together={together} hidden={desk>=0 || section>=0 || !!opened} signIn={()=>{

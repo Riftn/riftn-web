@@ -19,6 +19,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSyncedPreference } from '@/contexts/UserPreferencesContext';
 import { getCreatorPlaybackRates, setCreatorPlaybackRates } from '@/lib/video-preferences';
 import { sanitiseGroups, useFollowGroupList, writeGroups } from '@/lib/follow-groups';
+import { LIST_LOOKS_PREF_KEY, sanitiseListLooks, useListLooks, writeListLooks } from '@/lib/follow-group-looks';
 import { DEFAULT_AD_LOAD, normaliseAdLoad, useAdLoad, writeAdLoad } from '@/lib/ad-load';
 import { DEFAULT_FEED_VIDEO_SHAPE, normaliseFeedVideoShape, useFeedVideoShape, writeFeedVideoShape } from '@/lib/feed-video-shape';
 import { DEFAULT_FEED_VIEW_MODES, FEED_VIEW_PREF_KEY, normaliseFeedViewModes, useFeedViewModes, writeFeedViewModes } from '@/lib/feed-view-mode';
@@ -65,6 +66,15 @@ function useFollowGroupSync() {
     writeGroups(sanitiseGroups(value));
   }, []);
   useSyncedPreference(GROUPS_KEY, groups, apply, []);
+}
+
+/** Colours, icons and covers of those lists; same shape. */
+function useListLooksSync() {
+  const looks = useListLooks();
+  const apply = useCallback((value: unknown) => {
+    writeListLooks(sanitiseListLooks(value));
+  }, []);
+  useSyncedPreference(LIST_LOOKS_PREF_KEY, looks, apply, {});
 }
 
 /** Ad load is one string; same inbound-only shape as the groups above. */
@@ -216,6 +226,7 @@ export function ViewingPreferencesSync() {
   useNavOrderSync('railTop');
   useNavOrderSync('railFolded');
   useFollowGroupSync();
+  useListLooksSync();
   useAdLoadSync();
   useFeedVideoShapeSync();
   useFeedViewModeSync();

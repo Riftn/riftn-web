@@ -60,6 +60,7 @@ import "./styles/system-immersive.css";
 import "./styles/system-light.css";
 import "./styles/system-rim.css";
 import "./styles/menu-frost.css";
+import "./styles/minimal-menu.css";
 import "./styles/side-icon-tiles.css";
 import "./styles/light-desktop-panels.css";
 import "./styles/text-readability.css";
@@ -157,6 +158,8 @@ if (new URLSearchParams(landing.search).has('live_ref')) {
 // Signs wallet-scoped REST and storage requests; see src/lib/wallet-session.ts.
 installWalletSessionFetch();
 installRecentErrorBuffer();
+// A controller for the Arcade. Nothing is fetched until one is plugged in.
+window.addEventListener('gamepadconnected', () => { void import('./lib/controller').then(({ wakeController }) => wakeController(), () => undefined); }, { once: true });
 
 // Chrome/Edge/Safari's own "translate this page" rewrites the text nodes React
 // is holding, and React's next update then throws NotFoundError and unmounts

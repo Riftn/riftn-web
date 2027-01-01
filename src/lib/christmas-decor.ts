@@ -6,14 +6,15 @@ import { useSyncExternalStore } from 'react';
  * snowy Home and a gift on Create. The theme itself does not change. Off by default; Settings > Appearance turns it on (saved per device).
  * The app keeps the same choice under the same key (hooks/useAppPrefs).
  *
- * It switches itself off after 6 January, local time: the switch and every
+ * It switches itself off after 30 December, when the New Year fireworks
+ * start, local time: the switch and every
  * decoration go away with no setting change needed.
  */
 
 const STORAGE_KEY = 'riftn.christmasDecor';
 
-/** Last moment the decorations show: 6 January 2027, 23:59 local time. */
-export const CHRISTMAS_DECOR_END = new Date(2027, 0, 6, 23, 59, 59, 999);
+/** Last moment the decorations show: 30 December 2026, 23:59 local time. */
+export const CHRISTMAS_DECOR_END = new Date(2026, 11, 30, 23, 59, 59, 999);
 
 /** Before the end date, in the browser's own time zone. */
 export function isChristmasDecorSeason(now: Date = new Date()): boolean {

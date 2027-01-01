@@ -93,6 +93,8 @@ interface TipModalProps {
   commentId?: string;
   /** Tipping a Build request: pays its poster. */
   requestId?: string;
+  /** Tipping a comment under a Build request: pays whoever wrote it. */
+  requestCommentId?: string;
   /** Tipping a Public Chat line: pays whoever wrote it. */
   chatMessageId?: string;
   /** Tipping a stage's host from inside the stage: the gift plays for everyone there. */
@@ -125,6 +127,7 @@ function TipModalBody({
   context,
   commentId,
   requestId,
+  requestCommentId,
   chatMessageId,
   stageId,
   gemSpot,
@@ -135,7 +138,7 @@ function TipModalBody({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { walletAddress, user } = useAuth();
-  const [amount, setAmount] = useSurfaceDraft("components/app/modals/TipModal.tsx:amount", '', JSON.stringify([creatorAddress, tokenId ?? requestId ?? chatMessageId, commentId]));
+  const [amount, setAmount] = useSurfaceDraft("components/app/modals/TipModal.tsx:amount", '', JSON.stringify([creatorAddress, tokenId ?? requestId ?? requestCommentId ?? chatMessageId, commentId]));
   // The message that goes with a post tip. Kept as a draft like a reply, so
   // closing the sheet doesn't lose it.
   const [message, setMessage] = useSurfaceDraft("components/app/modals/TipModal.tsx:message", '', JSON.stringify([creatorAddress, tokenId]));
@@ -248,7 +251,7 @@ function TipModalBody({
     // Comment tips pay the comment's author, not the post — the post's
     // counter must not move for them.
     if (!commentId && resolvedTokenId && paid > 0) addPostTip(queryClient, resolvedTokenId, paid);
-    if (commentId) emitPostTipped(commentTipKey(commentId));
+    if (commentId || requestCommentId) emitPostTipped(commentTipKey((commentId || requestCommentId)!));
     else if (requestId || resolvedTokenId) emitPostTipped((requestId || resolvedTokenId)!);
     if (!directToken && paid > 0) onTipped?.(paid);
   };
@@ -321,6 +324,7 @@ function TipModalBody({
         tokenId: postId,
         commentId: commentId || undefined,
         requestId,
+        requestCommentId,
         chatMessageId,
         stageId,
         to: creatorAddress,

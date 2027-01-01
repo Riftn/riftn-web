@@ -5,6 +5,7 @@ import { Square, Trash2 } from "lucide-react";
 import Send from "@/components/ui/cut-icons/send";
 import Mic from "@/components/ui/cut-icons/mic";
 
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { LiveMicBars } from '@/components/app/audio/LiveMicBars';
 import { createVoiceRecorder, voiceRecordingBlob, VOICE_RECORDING_SECONDS } from '@/lib/voice-recording';
@@ -15,12 +16,14 @@ interface VoiceRecorderProps {
   maxDuration?: number;
   triggerLabel?: string;
   triggerClassName?: string;
+  /** Words beside the microphone, for a button that isn't only an icon. */
+  triggerText?: string;
   hideTrigger?: boolean;
   /** Told when a recording starts and when it ends. */
   onRecordingChange?: (recording: boolean) => void;
 }
 
-export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, triggerClassName, hideTrigger, maxDuration = VOICE_RECORDING_SECONDS, onRecordingChange }: VoiceRecorderProps) {
+export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, triggerClassName, triggerText, hideTrigger, maxDuration = VOICE_RECORDING_SECONDS, onRecordingChange }: VoiceRecorderProps) {
   const { t: _copy } = _useCopy();
   const [armed, setArmed] = useState(false);
   useEffect(() => {
@@ -223,7 +226,8 @@ export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, tri
       }}
       disabled={disabled}
     >
-      <Mic className={armed ? "w-5 h-5 text-red-400" : "w-5 h-5"} />
+      <Mic className={cn(triggerText ? 'size-4' : 'size-5', armed && 'text-red-400')} />
+      {triggerText}
     </Button>
   );
 }

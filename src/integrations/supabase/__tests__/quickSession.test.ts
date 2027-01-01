@@ -111,6 +111,15 @@ describe('questions to the database', () => {
     await expect(sharedLock('l', -1, async () => 1)).rejects.toThrow('denied');
   });
 
+  it('take the lock over from a tab the phone froze', async () => {
+    const timedOut = Object.assign(new Error('Lock timed out'), { name: 'AbortError' });
+    const request = vi.spyOn(locks, 'request')
+      .mockRejectedValueOnce(timedOut)
+      .mockImplementationOnce(async (_name, _options, run) => run({}));
+    await expect(sharedLock('l', -1, async () => 'mine')).resolves.toBe('mine');
+    expect(request.mock.calls[1][1]).toEqual({ steal: true });
+  });
+
   it('leave a saved sign-in they cannot read to the library', async () => {
     const db = await client();
     localStorage.setItem(KEY, '{broken');

@@ -99,4 +99,24 @@ describe('drawer pull dismissal', () => {
     expect(close).not.toHaveBeenCalled();
     expect(getByTestId('sheet').style.transform).toBe('');
   });
+
+  it('keeps a tap that slips a few pixels a tap, so the X still closes', () => {
+    const { getByTestId } = setup();
+    const row = getByTestId('row');
+    drag(row, [[2, 5], [2, 7]]);
+    expect(getByTestId('sheet').style.transform).toBe('');
+    expect(fireEvent.click(row)).toBe(true);
+  });
+
+  it('pulls from a sideways slider that opts in, and leaves its sideways drags alone', () => {
+    const { close, getByTestId } = setup();
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.setAttribute('data-drawer-pull', '');
+    getByTestId('row').appendChild(slider);
+    drag(slider, [[60, 6], [120, 100]]);
+    expect(close).not.toHaveBeenCalled();
+    drag(slider, [[0, 60], [0, 120]]);
+    expect(close).toHaveBeenCalledOnce();
+  });
 });

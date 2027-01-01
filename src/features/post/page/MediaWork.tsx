@@ -18,6 +18,7 @@ import { generateFilterCSS } from '@/lib/filters';
 import { formatCount } from '@/lib/format-count';
 import { clock } from '@/lib/sound-window';
 import { videoTileGeometry, type MediaPageApi } from '../components/PostMediaPreview';
+import { CoverTitleTest } from '../components/CoverTitleTest';
 import { DraftVideoProgress } from '../components/DraftVideoProgress';
 import { VideoTextLayer } from '../components/VideoTextLayer';
 import { STUDIO_LOOKS } from '../lib/studioColor';
@@ -323,6 +324,11 @@ function VideoWork({ api, index, item, short, extras }: { api: MediaPageApi; ind
   const { t } = useTranslation();
   const total = item.duration ?? 0;
   const kept = Math.max(0, (item.trimEnd ?? total) - (item.trimStart ?? 0));
+  const coverTest = api.setCoverTest && total > 0 && (
+    <div className="pt-2">
+      <CoverTitleTest item={item} onChange={(test) => api.setCoverTest!(index, test)} aspect={videoTileGeometry(api.ratios[item.preview] ?? (short ? 9 / 16 : 16 / 9), item.videoEdits).aspect} />
+    </div>
+  );
   if (short) {
     const words = item.videoEdits?.texts ?? [];
     return (
@@ -343,7 +349,7 @@ function VideoWork({ api, index, item, short, extras }: { api: MediaPageApi; ind
           <Section title={t('createPage.short.length', { defaultValue: 'Length' })} hint={t('createPage.short.of', { defaultValue: '{{now}} of {{max}}', now: clock(kept), max: clock(SHORT_MAX_SECONDS) })}>
             <TrimStrip api={api} index={index} item={item} limit={SHORT_MAX_SECONDS} />
           </Section>
-          <Section title={t('createPage.cover.title', { defaultValue: 'Cover' })}><CoverRow api={api} index={index} item={item} /></Section>
+          <Section title={t('createPage.cover.title', { defaultValue: 'Cover' })}><CoverRow api={api} index={index} item={item} />{coverTest}</Section>
         </div>
       </div>
     );
@@ -355,6 +361,7 @@ function VideoWork({ api, index, item, short, extras }: { api: MediaPageApi; ind
       <TrimStrip api={api} index={index} item={item} />
       <Section title={t('createPage.cover.title', { defaultValue: 'Cover' })} hint={t('createPage.cover.hint', { defaultValue: 'Pick a moment, or use your own picture' })}>
         <CoverRow api={api} index={index} item={item} />
+        {coverTest}
       </Section>
       <LooksRow api={api} index={index} item={item} total={6} />
       {extras}

@@ -296,7 +296,8 @@ function AssistantPageForAccount() {
     isSaving, 
     queueMessage, 
     startNewConversation, 
-    loadConversation 
+    loadConversation,
+    isStale,
   } = useAIConversation();
   
 
@@ -413,6 +414,18 @@ function AssistantPageForAccount() {
     setMessages([]);
     setAutoSendPrompt(prompt);
   });
+
+  // A tab left open for more than a day: back on the start page, unless it is busy.
+  useEffect(() => {
+    const onBack = () => {
+      if (document.visibilityState !== 'visible' || isLoading || isImageLoading || isVideoLoading || !isStale()) return;
+      startNewConversation();
+      setMessages([]);
+      setAttachedImage(null);
+    };
+    document.addEventListener('visibilitychange', onBack);
+    return () => document.removeEventListener('visibilitychange', onBack);
+  }, [isLoading, isImageLoading, isVideoLoading, isStale, startNewConversation]);
 
   // Handle preset hash (?/# from /creator tiles): e.g. #preset=image | poster | skills | video | song | edit | chat
   // Assistant stays mounted between visits. Router pushes skip hashchange,

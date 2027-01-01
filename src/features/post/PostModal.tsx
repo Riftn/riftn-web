@@ -1,6 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useAccountDraftKey, useDraftState } from '@/hooks/use-draft-state';
 import { lazy, Suspense, useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
+import { useFollowGroupList } from '@/lib/follow-groups';
 import { postTextLimit } from '@/lib/post-text-limit';
 import { HomePostsWarning } from '@/components/app/allowance/AllowanceWarnings';
 import X from '@/components/ui/cut-icons/close';
@@ -324,10 +325,21 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   }, [isOpen, initialLiveMode, setArticleMode]);
 
   // Set initial category when modal opens
+  const openedInRef = useRef<string | null>(null);
   useEffect(() => {
     if (isOpen && initialCategory) {
-      actions.setSelectedCategory.initialize(initialCategory);
+      // Topics left from an unfinished post must not cost the community its post.
+      actions.setSelectedCategory(chosen => [initialCategory, ...chosen.split('|||').filter(name => name && name !== initialCategory)].slice(0, 5).join('|||'));
+      openedInRef.current = initialCategory;
+    } else if (!isOpen && openedInRef.current) {
+      // Closed with nothing written: the next post from elsewhere starts without the community.
+      const openedIn = openedInRef.current;
+      openedInRef.current = null;
+      if (!state.text.trim() && !state.titleText.trim() && !state.media.length) {
+        actions.setSelectedCategory(chosen => chosen.split('|||').filter(name => name && name !== openedIn).join('|||'));
+      }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialCategory]);
 
   // Opened to make a fraction: the post is minted.
@@ -522,7 +534,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   clearTypeRef.current = clearType;
 
   const homeWarning = !state.liveMode && state.visibility === 'public'
-    ? <HomePostsWarning quota={computed.postQuota} className="px-4" /> : null;
+    ? <HomePostsWarning quota={computed.postQuota} text={!computed.hasImage && !computed.hasVideo && !computed.hasAudio} className="px-4" /> : null;
   const accessToggles = (
       <PostAccessToggles
         // While typing, the options shrink so the post itself (title and
@@ -588,6 +600,10 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         visibility={state.visibility}
         // A quote and a livestream are always public.
         setVisibility={state.liveMode ? undefined : actions.setVisibility}
+        listAudience={state.listAudience}
+        setListAudience={actions.setListAudience}
+        shareGroups={state.shareGroups}
+        setShareGroups={state.liveMode || state.scheduledDate || state.dripGap ? undefined : actions.setShareGroups}
         isForKids={state.isForKids}
         setIsForKids={actions.setIsForKids}
         shopLinks={state.shopLinks}
@@ -629,6 +645,15 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     followed.current = askedType;
     if (isCreateType(askedType)) selectTypeRef.current(askedType);
   }, [asPage, askedType]);
+  // "Post to list" on a list opens the composer with that list picked.
+  const askedList = isOpen && isUploadPath(pathname) ? new URLSearchParams(search).get('list') : null;
+  const { setVisibility: pickVisibility, setListAudience: pickLists } = actions;
+  const askedListKnown = useFollowGroupList().some(group => group.id === askedList);
+  useEffect(() => {
+    if (!askedList || !askedListKnown) return;
+    pickVisibility('lists');
+    pickLists({ lists: [askedList], except: [] });
+  }, [askedList, askedListKnown, pickVisibility, pickLists]);
   const pickType = (next: CreateType) => {
     selectType(next);
     if (!addressed) return;

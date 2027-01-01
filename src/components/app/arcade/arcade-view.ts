@@ -28,7 +28,7 @@ export const likelyStreet = () => {
 };
 declare const __ARCADE_PICTURES__: Record<string, string> | undefined;
 /**
- * The address of a sign or a picture of the entrance, with a mark of its contents behind it. A browser may keep the old
+ * The address of a sign, with a mark of its contents behind it. A browser may keep the old
  * one for a year without asking, so a changed picture under the same address never reaches anybody who has been here.
  */
 export const fresh = (path: string) => {
@@ -36,12 +36,6 @@ export const fresh = (path: string) => {
   return mark ? `${path}?v=${mark}` : path;
 };
 export const NIGHT = '#070912';
-export interface Still { src: string; view: 'wide' | 'tall'; /** Its width for a height of 1. */ wide: number }
-/** The entrance as a picture, for the view this screen gets. None where the street ends without its square. */
-export const streetStill = (): Still | undefined => {
-  if (new URLSearchParams(window.location.search).get('without')?.split(',').includes('square')) return undefined;
-  return window.matchMedia('(max-aspect-ratio: 17/20)').matches ? { src: fresh('/arcade/street-tall.webp'), view: 'tall', wide: 0.85 } : { src: fresh('/arcade/street-wide.webp'), view: 'wide', wide: 2.4 };
-};
 
 /** The copy 640 px wide that lies beside a game's picture. */
 export const smallArt = (art: string) => /^\/arcade\/[\w-]+\.(?:webp|jpg)$/.test(art) ? art.replace(/\.\w+$/, '.w640.webp') : undefined;
@@ -51,3 +45,7 @@ export const HOME = -2;
 
 /** Done, or given up on for now: whatever is late still comes in afterwards. */
 export const soon = (work: Promise<unknown>, ms: number) => Promise.race([work.catch(() => undefined), new Promise((done) => { setTimeout(done, ms); })]);
+
+/** Tells the phone app that something is open over the street, so its Back button closes that first. */
+export const tellApp = (event: 'open' | 'closed') => (window as Window & { ReactNativeWebView?: { postMessage: (message: string) => void } })
+  .ReactNativeWebView?.postMessage(`arcade:boards:${event}`);

@@ -37,6 +37,7 @@ export function useTopBuilderRows(enabled = true, since = 0) {
         readAllRows((from, to) => supabase
           .from('feature_request_comments')
           .select('wallet_address,feature_request_id,created_at')
+          .eq('earns', true)
           .order('id')
           .range(from, to), ROWS_PER_READ),
       ]);

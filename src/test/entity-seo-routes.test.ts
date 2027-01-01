@@ -147,6 +147,16 @@ describe('entity SEO routes', () => {
     expect(WORKER).toContain("supabaseRpc('community_preview_invite'");
   });
 
+  /** Someone's list: the inviter and the name they chose, never who is on it. */
+  it('cards an invite to a list, unindexed', () => {
+    const invite = workerRegex(gate(), String.raw`lists\/join`);
+    expect(invite.test('/app/lists/join/Ab3dEf6hJk9m')).toBe(true);
+    expect(invite.test('/lists/join/Ab3dEf6hJk9m/')).toBe(true);
+    expect(invite.test('/lists/join/short')).toBe(false);
+    const card = WORKER.slice(WORKER.indexOf('function buildListInviteHtml'));
+    expect(card.slice(0, card.indexOf('\n}'))).toContain('noindex: true');
+  });
+
   it('lets a Creator gallery picture past the gate and cards it', () => {
     const gateGallery = workerRegex(gate(), String.raw`\/creator\/gallery\/`);
     expect(gateGallery.test('/creator/gallery/0b9d7a3c-6c0e-4f7a-9d55-2f1e1c0a9b11')).toBe(true);

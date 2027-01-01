@@ -1,3 +1,4 @@
+import { HIDDEN_BALANCE, useBalanceHidden } from '@/lib/balance-privacy';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownToLine, ReceiptText, ScanLine, Send } from 'lucide-react';
@@ -26,6 +27,7 @@ export function BitcoinRow({ owner, price }: { owner: string; price?: number }) 
   const [network] = useState(bitcoinNetwork);
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<BitcoinView | null>(null);
+  const amountsHidden = useBalanceHidden();
   const [balance, setBalance] = useState<number | null>(null);
 
   useEffect(() => {
@@ -63,8 +65,8 @@ export function BitcoinRow({ owner, price }: { owner: string; price?: number }) 
         </span>
         {balance !== null && (
           <span className="text-right">
-            <span className={`block text-sm font-medium tabular-nums ${balance ? 'text-white' : 'text-zinc-500'}`}>{balance.toLocaleString()} sats</span>
-            {balance > 0 && <span className="block text-xs text-zinc-500">{satsInUsd(balance, price)}</span>}
+            <span className={`block text-sm font-medium tabular-nums ${balance ? 'text-white' : 'text-zinc-500'}`}>{amountsHidden ? HIDDEN_BALANCE : `${balance.toLocaleString()} sats`}</span>
+            {balance > 0 && <span className="block text-xs text-zinc-500">{amountsHidden ? HIDDEN_BALANCE : satsInUsd(balance, price)}</span>}
           </span>
         )}
       </button>

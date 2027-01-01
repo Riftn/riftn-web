@@ -3,6 +3,7 @@ import { ACCOUNT_BANNED_EVENT } from '@/lib/account-banned';
 import { isKidsModeLocked } from "@/lib/kids-mode-lock";
 import { MAX_ATTACHMENT_SIZE } from '@/lib/attachments';
 import { noteImageSizes } from '@/lib/image-size-hints';
+import { showTestVersions } from '@/lib/post-test';
 import { noteCoAuthors } from '@/lib/co-author-store';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { API_ORIGIN, backupRelayBase } from '@/lib/api/api-origin';
@@ -122,6 +123,31 @@ export class UploadHttpError extends Error {
     super(message);
     this.name = 'UploadHttpError';
   }
+}
+
+/**
+ * The picked file cannot be read any more: moved, deleted, or handed over by a
+ * phone app (a gallery or cloud folder) that has since taken it back. The
+ * browser reports that exactly like a dropped connection.
+ */
+export class FileGoneError extends Error {
+  constructor() {
+    super(_translateCopy("nftCreate.fileGone", { defaultValue: "This file can't be opened any more. Save it to your device and pick it again." }));
+    this.name = 'FileGoneError';
+  }
+}
+
+/** Whether every file in the form can still be read. */
+async function filesReadable(formData: FormData): Promise<boolean> {
+  const files: File[] = [];
+  formData.forEach((value) => { if (typeof value !== 'string' && value.size > 0) files.push(value); });
+  for (const file of files) {
+    if (typeof file.slice !== 'function' || typeof Blob.prototype.arrayBuffer !== 'function') continue;
+    // A deleted file answers a small read with nothing instead of an error.
+    const head = await file.slice(0, 1).arrayBuffer().catch(() => null);
+    if (!head?.byteLength) return false;
+  }
+  return true;
 }
 
 // ── Token Storage ──
@@ -681,6 +707,7 @@ export async function apiCall<T>(
   const data = await response.json();
   noteImageSizes(data);
   noteCoAuthors(data);
+  showTestVersions(data);
   return data;
 }
 
@@ -821,12 +848,16 @@ export async function authedUpload<T>(
 
   const url = new URL(endpoint, DEHUB_API_BASE).toString();
   const xhrOpts = { method, timeoutMs, unwrapResult, onProgress, signal };
+  const send = (bearer: string) => sendAuthedXhr<T>(url, formData, bearer, xhrOpts).catch(async (error) => {
+    if (error instanceof ConnectionLostError && !(await filesReadable(formData))) throw new FileGoneError();
+    throw error;
+  });
 
   // Refresh up front when the token is already dead, so a large upload is not
   // pushed over the wire with a doomed token and then repeated in full.
   const token = await ensureFreshToken();
 
-  let result = await sendAuthedXhr<T>(url, formData, token, xhrOpts);
+  let result = await send(token);
 
   // A 401 here means the token died mid-flight, or the server disagreed with
   // us about its expiry. Refresh once and replay before giving up.
@@ -838,7 +869,7 @@ export async function authedUpload<T>(
       }
       throw new AuthenticationError("Session expired. Please sign in again.");
     }
-    result = await sendAuthedXhr<T>(url, formData, outcome.tokens.accessToken, xhrOpts);
+    result = await send(outcome.tokens.accessToken);
   }
 
   if (result.ok) return result.data as T;

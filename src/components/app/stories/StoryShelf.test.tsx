@@ -356,12 +356,12 @@ it('shows your own live as your tile, with your Moments behind it', () => {
     view.rerender(<StoryShelf key="live" />);
     expect(view.container.querySelector('[data-kind="me"]')).toBeNull();
     const tags = [...view.container.querySelectorAll('[data-story-tile] [data-st-tag]')].map(tag => tag.textContent);
-    expect(tags).toEqual(['Stage', 'Live', 'Story']);
+    expect(tags).toEqual(['Live', 'Stage', 'Story']);
     const openViewer = vi.fn();
     const before = useStoriesStore.getState().openViewer;
     useStoriesStore.setState({ openViewer });
     view.rerender(<StoryShelf key="open" />);
-    fireEvent.click(view.container.querySelectorAll('[data-story-tile][data-kind="live"]')[1]);
+    fireEvent.click(view.container.querySelectorAll('[data-story-tile][data-kind="live"]')[0]);
     useStoriesStore.setState({ openViewer: before });
     const [playlist, index] = openViewer.mock.calls[0];
     expect(playlist[index].author.address).toBe('owner');

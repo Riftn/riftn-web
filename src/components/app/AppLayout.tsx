@@ -174,6 +174,7 @@ import { usePublicChatAlerts } from '@/hooks/use-public-chat-alerts';
 import { usePublicChatReadSync } from '@/hooks/use-public-chat-unread';
 import { cn } from '@/lib/utils';
 import { KidsModeGate } from '@/components/app/KidsModeGate';
+import { NewYearGate } from '@/components/app/new-year/NewYearGate';
 import { XmasSnowGate } from '@/components/app/christmas/xmas-decor-lazy';
 // "Show when I'm online" presence — mounted for the whole session so the
 // green dot on Messages is right wherever this person is. Lazy: nothing on
@@ -688,6 +689,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
 
   return (
     <div id="app-root" className="min-h-screen bg-black text-white overflow-x-clip">
+      <NewYearGate />
       <ImmersiveDesktopContext.Provider value={immersive}>
       <ImmersiveTabletContext.Provider value={tablet}>
       <ImmersiveSearchProvider path={desktop && destination && !onHomeFeed ? imPath : undefined}>

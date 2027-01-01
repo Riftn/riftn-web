@@ -28,7 +28,8 @@ import { lockBodyScroll } from '@/lib/body-scroll-lock';
  * and how the vendored builds pay for it.
  */
 
-import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTrenchstarHost } from '@/lib/trenchstar-host';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Loader2 } from "lucide-react";
@@ -37,8 +38,9 @@ import { SEOHead } from '@/components/SEOHead';
 import { AppState } from '@/components/app/AppState';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
-import './RiftoffBoot.css';
-import { useBootProgress } from '@/lib/game-boot-progress';
+import { cn } from '@/lib/utils';
+import { dropCurtain, lowerCurtain, raiseCurtain } from '@/components/app/arcade/loaders/curtain';
+import { GameOpen } from '@/components/app/arcade/loaders/GameOpen';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useGameExitRequest } from '@/lib/game-exit-request';
 import { useGameSaves } from '@/lib/game-save-bridge';
@@ -52,20 +54,14 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { getAuthToken } from '@/lib/api/dehub';
 import { parsePresenceRequest } from '@/lib/map-presence';
 import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
+import { useArcadeTime } from '@/hooks/use-arcade-time';
+import { useAfterRun } from '@/lib/after-run';
 import { ArcadeGameGoLive } from '@/components/app/arcade/ArcadeGoLive';
 import { cleanRoomCode, onlineLink, useArenaSession, type ArenaChoice } from '@/lib/arena/arena-session';
 
 const MAP_PRESENCE_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL || 'https://aigxuutjaqsywioxjefr.supabase.co'}/functions/v1/map-presence`;
 
-/**
- * Hard ceiling on the boot readout, in ms.
- *
- * The readiness signal is a `postMessage` from a vendored `index.html`, and two
- * of the three games have no such bridge at all — they have their own loading
- * screens instead. If the panel could only be retired by a signal, a game whose
- * bridge went stale on a re-vendor would sit behind a progress bar forever. So
- * the cap retires it regardless, well past the slowest boot measured.
- */
+/** A game that never says it is ready is shown anyway, well past the slowest start measured. */
 const BOOT_CAP_MS = 180000;
 
 /**
@@ -100,45 +96,30 @@ function NotInTheArcade() {
   );
 }
 
-// Only this readout should render every 120 ms while the frame is loading.
-function GameBootReadout({ game, ready, fault }: { game: ArcadeGame; ready: boolean; fault: string }) {
+/** How long somebody waits before they are offered to look for themselves. */
+const OFFER_MS = 20_000;
+
+/** What this page adds to the loading screen: how to play, what went wrong, and a way past it. */
+function CurtainWords({ game, fault, onDismiss }: { game: ArcadeGame; fault: string; onDismiss: () => void }) {
   const { t: _copy } = _useCopy();
-  const { pct, showBoot, dismiss } = useBootProgress(ready, game.bootTauMs ?? 10000);
-  if (!showBoot) return null;
+  const [offered, setOffered] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setOffered(true), OFFER_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
   return (
-    <div
-      data-riftoff-boot={game.slug === 'claude-of-duty' || undefined}
-      data-keep-dark=""
-      className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black/85"
-    >
-      <p className="text-sm font-semibold text-white">{game.title}</p>
-      <div
-        role="progressbar"
-        aria-label={_copy("copy.988dcc0d7e92", { defaultValue: "Loading {{value1}}", value1: game.title })}
-        aria-valuenow={pct}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        className="h-1 w-56 overflow-hidden rounded-full bg-white/10"
-      >
-        <div
-          className="h-full rounded-full bg-white origin-left transition-transform duration-200 ease-out"
-          style={{ transform: `scaleX(${pct / 100})` }}
-        />
-      </div>
-      {fault ? <p className="max-w-sm px-8 text-center text-xs text-amber-400">{fault}</p> : null}
+    <div className="absolute inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2 px-8 text-center">
+      {fault ? <p className="max-w-sm text-xs text-amber-400">{fault}</p> : null}
       {game.controls?.length ? (
-        <div data-game-controls className="max-w-sm px-8 text-center">
-          <p className="text-xs font-semibold text-zinc-300">{_copy("copy.799c26913574", { defaultValue: "Controls" })}</p>
-          <ul className="mt-2 space-y-1 text-[13px] leading-relaxed text-zinc-300">
-            {game.controls.map((line) => <li key={line}>{line}</li>)}
-          </ul>
-        </div>
+        <ul data-game-controls aria-label={_copy("copy.799c26913574", { defaultValue: "Controls" })} className="max-w-[30rem] space-y-0.5 text-[13px] leading-snug text-zinc-200 [@media(max-height:700px),(pointer:coarse)]:hidden">
+          {game.controls.map((line) => <li key={line}>{line}</li>)}
+        </ul>
       ) : null}
-      <button
-        type="button"
-        onClick={dismiss}
-        className="pointer-events-auto min-h-11 px-3 text-[13px] text-zinc-300 underline-offset-2 hover:text-white hover:underline"
-      >{_copy("copy.33832e6712de", { defaultValue: "Hide this" })}</button>
+      {offered ? (
+        <button type="button" onClick={onDismiss} className="min-h-11 px-3 text-[13px] text-white underline-offset-2 hover:underline">
+          {_copy("copy.33832e6712de", { defaultValue: "Hide this" })}
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -327,6 +308,21 @@ export default function ArcadeGamePage() {
     return () => window.clearTimeout(timer);
   }, [ready]);
 
+  // The loading screen went up with the tap. It goes when the game says it is
+  // there, or at once when there is something else to show first.
+  const playing = Boolean(game) && cap.ok && !inLobby;
+  const ownScreen = Boolean(game?.hasOwnBootScreen);
+  const title = game?.title;
+  const [curtain, setCurtain] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (!slug || !title || !cap.ok) dropCurtain(true);
+    else if (playing) {
+      setCurtain(raiseCurtain(slug, title));
+      if (ownScreen) lowerCurtain();
+    }
+  }, [slug, title, playing, ownScreen, cap.ok]);
+  useEffect(() => { if (playing && ready) dropCurtain(); }, [playing, ready]);
+
   // The close button inside the game's own settings/pause menu. With no host
   // chrome on screen, this and the browser's Back are the way out; it is also
   // the one that works while a pointer lock is held — see lib/game-exit-request.
@@ -337,6 +333,8 @@ export default function ArcadeGamePage() {
   );
 
   useGameSaves(game?.saves ? game.exitSource : undefined, game?.slug ?? '', frameRef);
+  useArcadeTime(game?.slug ?? '', cap.ok && !inLobby && Boolean(wallet));
+  useAfterRun(game?.exitSource, game?.slug ?? '', frameRef, wallet);
   useTideCup(game?.cup ? game.exitSource : undefined, frameRef);
 
   // "Take me to this post", "give me the feed", "here is what I typed" —
@@ -399,7 +397,7 @@ export default function ArcadeGamePage() {
   if (!game) return <NotInTheArcade />;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black">
+    <div className={cn("fixed inset-0 z-[100]", ownScreen && playing && !ready ? null : "bg-black")}>
       <SEOHead
         title={`${game.title} | Riftn Arcade`}
         description={game.description}
@@ -464,6 +462,7 @@ export default function ArcadeGamePage() {
             onEnter={() => setEntered(true)}
             onSignIn={() => openLoginModal({ path: `/arcade/${game.slug}${invitedTo ? `?room=${invitedTo}` : ''}` })}
           />
+          <GameOpen lobby />
         </Suspense>
       ) : (
         <iframe
@@ -471,16 +470,15 @@ export default function ArcadeGamePage() {
           src={gameUrl}
           title={game.title}
           className="h-full w-full border-0"
+          // The scheme most games have. A frame with another one than its page is white until it paints.
+          style={{ colorScheme: 'normal' }}
           allow={kids ? game.allow.replace(/;\s*microphone/, '') : game.allow}
           // allow-same-origin is deliberately withheld for everything vendored
           // from outside — see ARCADE_SANDBOX. A game written in this repo may
           // name its own, and so may ours on a site of its own; the test names them.
           sandbox={game.sandbox ?? ARCADE_SANDBOX}
-          // For a game with no readiness bridge, the document's own load event
-          // is the hand-off: those games have real loading screens of their
-          // own, driven by real download counts, and that beats anything this
-          // side can model. The host panel only has to cover the gap before
-          // the frame's first paint, so it retires the moment there is one.
+          // A game that says nothing itself has its menu up by the time its
+          // page has loaded.
           onLoad={() => {
             configurePresenceFrame();
             if (!game.readySource) setReady(true);
@@ -514,9 +512,9 @@ export default function ArcadeGamePage() {
         </details>
       ) : null}
 
-      {cap.ok && !game.hasOwnBootScreen && !inLobby ? (
-        <GameBootReadout game={game} ready={ready} fault={fault} />
-      ) : null}
+      {curtain && playing && !ready && !ownScreen
+        ? createPortal(<CurtainWords game={game} fault={fault} onDismiss={() => setReady(true)} />, curtain)
+        : null}
 
       {/* The run is over. Drawn only once the server has answered, and only
           over a game that keeps a board — it is a result, not a game-over

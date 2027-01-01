@@ -65,7 +65,7 @@ import { clearAuthTrace } from '@/lib/auth-trace';
 import { markAvatarPromptSignupSession } from '@/lib/avatar-prompt';
 
 const signupLog = createLogger('LoginProfileStep');
-import i18n, { SUPPORTED_LANGUAGES, loadLanguage, applyDocumentDirection } from '@/i18n';
+import i18n, { SUPPORTED_LANGUAGES, languageChoices, loadLanguage, applyDocumentDirection } from '@/i18n';
 import {
   LANGUAGE_STORAGE_KEY,
   applyResolvedLanguage,
@@ -818,14 +818,15 @@ function LanguageField({
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return SUPPORTED_LANGUAGES;
-    return SUPPORTED_LANGUAGES.filter(
+    const choices = languageChoices(value);
+    if (!q) return choices;
+    return choices.filter(
       (l) =>
         l.name.toLowerCase().includes(q) ||
         l.nativeName.toLowerCase().includes(q) ||
         l.code.toLowerCase().includes(q),
     );
-  }, [search]);
+  }, [search, value]);
 
   return (
     <div className="space-y-2">

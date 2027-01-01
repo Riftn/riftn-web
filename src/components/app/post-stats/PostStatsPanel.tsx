@@ -6,7 +6,8 @@ import { tokenLabel } from '@/lib/token-label';
  */
 
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronDown, ChevronRight, FlaskConical } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { formatPostDate } from '@/i18n/post-timestamp';
@@ -314,6 +315,15 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
 
   return (
     <div className="space-y-6" data-post-stats-panel>
+      {part === 'overview' && data.tested ? (
+        <PageSection flush>
+          <Link to={`/app/post/${tokenId}/test`} className="flex min-h-12 items-center gap-3 px-3 text-sm font-medium text-white [@media(hover:hover)]:hover:bg-white/5">
+            <FlaskConical className="h-4 w-4 shrink-0" />
+            <span className="flex-1">{t('postTest.results')}</span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-white/60 rtl:-scale-x-100" />
+          </Link>
+        </PageSection>
+      ) : null}
       {part === 'overview' ? <AtAGlance data={data} views={views} post={post} /> : null}
 
       {part === 'earnings' && data.earnings ? (

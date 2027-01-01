@@ -46,6 +46,15 @@ it('leaves out the games the app has no screen for', () => {
   expect(screen.getByTestId('street').textContent).toBe('faultline');
 });
 
+it('shows poker only to an app that says it has the tables', () => {
+  answer.now = { places: [game('faultline'), game('poker')], pending: false };
+  const { unmount } = render(page('&opens=smashed'));
+  expect(screen.getByTestId('street').textContent).toBe('faultline');
+  unmount();
+  render(page('&opens=smashed,poker'));
+  expect(screen.getByTestId('street').textContent).toBe('faultline,poker');
+});
+
 it('shows a newer game to an app that says it can open it', () => {
   answer.now = { places: [game('faultline'), game('smashed'), game('barca')], pending: false };
   render(page('&opens=smashed'));

@@ -27,6 +27,8 @@ interface DmStatusResponse {
   perMessageFee?: number;
   freeAccessUsers?: string[];
   callsFrom?: WhoCanCall;
+  /** Your own switch for messages sent to a whole list. Missing means on. */
+  listMessages?: boolean;
 }
 
 /** Who may ring you for a one-to-one call (backend src/dm/dm-call-privacy.ts). */
@@ -143,7 +145,18 @@ export function useDmSettings() {
     },
   });
 
+  const listMessagesMutation = useMutation({
+    mutationFn: (listMessages: boolean) => apiCall<any>(`/api/dm/user-status/${walletAddress?.toLowerCase()}`, {
+      method: 'POST', body: { listMessages }, requiresAuth: true,
+    }),
+    onMutate: (listMessages) => queryClient.setQueryData<DmStatusResponse>(['dm-user-status', walletAddress], (now) => (now ? { ...now, listMessages } : now)),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['dm-user-status', walletAddress] }),
+    onError: () => toast.error(_copy('copy.6191770d00b1', { defaultValue: "Couldn't update DM settings" })),
+  });
+
   return {
+    listMessages: dmStatus?.listMessages !== false,
+    updateListMessages: (on: boolean) => listMessagesMutation.mutate(on),
     whoCanMessage,
     whoCanCall,
     updateWhoCanCall: (value: WhoCanCall) => updateCallsMutation.mutate(value),

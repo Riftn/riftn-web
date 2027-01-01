@@ -2,6 +2,7 @@
   "dailyAllowance": {
     "title": "Mafê rojane",
     "posts": "Şandiyên li Malê",
+    "textPosts": "Şandiyên nivîskî li Malê",
     "uploads": "Barkirin û dubarekirin",
     "left": "{{left}} ji {{total}} maye",
     "homeUsed": "Îro ji bo Rûpela sereke şandiyên te neman. Ev diçe profîl û şopînerên te.",
@@ -417,7 +418,8 @@
     "live": "Niha zindî",
     "isLive": "Zindî",
     "website": "Malper",
-    "working": "Dixebite"
+    "working": "Dixebite",
+    "chat": "Gotûbêj"
   },
   "createPage": {
     "do": {
@@ -507,7 +509,7 @@
     "openPage": "Rûpela moderatoriyê veke",
     "tabAppeals": "Îtiraz",
     "tabPosts": "Dengên neyînî lê hatine dayîn",
-    "tabChat": "Çet",
+    "tabChat": "Gotûbêj",
     "tabBanned": "Qedexekirî",
     "countAppeals": "Îtirazên vekirî veke",
     "countPosts": "Nivîsên ku dengê neyînî lê hatiye dayîn",
@@ -886,19 +888,21 @@
       "private": "Nepenî · tenê ji bo te",
       "public": "Girêdana giştî",
       "store": "Di dikana sepanan de",
-      "arcade": "Di Arcade de"
+      "arcade": "Di Salona Lîstikan de"
     },
-    "removed": "Ji Arcade hat derxistin",
-    "published": "Niha di Arcade de",
+    "removed": "Ji Salona Lîstikan hat derxistin",
+    "published": "Niha di Salona Lîstikan de",
     "remove": "Rake",
-    "publish": "Di Arcade de biweşîne",
-    "viewArcade": "Arcade bibîne",
+    "publish": "Di Salona Lîstikan de biweşîne",
+    "viewArcade": "Salona Lîstikan bibîne",
     "arcadeTitle": "Salona Lîstikan",
-    "arcadeOn": "Her kes dikare wê di Arcade de bibîne û bilîze.",
-    "arcadeHint": "Jê kêfxweş î? Wê bixe Arcade da ku herkes bikaribe bilîze. Ev wê dike giştî.",
+    "arcadeOn": "Her kes dikare wê di Salona Lîstikan de bibîne û bilîze.",
+    "arcadeHint": "Jê kêfxweş î? Wê bixe Salona Lîstikan da ku herkes bikaribe bilîze. Ev wê dike giştî.",
     "shelfTitle": "Bi Builder hat çêkirin"
   },
   "chatBackground": {
+    "lines": "Xêzên zirav",
+    "landscapes": "Dîmenên xwezayê",
     "menu": "Paşxane",
     "title": "Paşxaneya sohbetê",
     "onlyYou": "Tenê tu dikarî wê bibînî. Her sohbet paşxaneya xwe heye.",
@@ -1328,7 +1332,7 @@
   "postBg": {
     "saveFailed": "Paşxaneya te nehat tomarkirin. Dîsa biceribîne.",
     "names": {
-      "aurora": "Aurora",
+      "aurora": "Awrora",
       "blue": "Nexşeya Şîn",
       "bokeh": "Bokeh",
       "breathe": "Bêhn Bide",
@@ -1754,7 +1758,15 @@
     "direct": "Tenê kesên behskirî",
     "noRepost": "Tenê şandiyên giştî dikarin ji nû ve werin weşandin",
     "directHint": "Tenê kesên ku tu bi @ behsa wan dikî dê vê şandiyê bibînin",
-    "needsMention": "Ji bo weşandina tenê ji kesên behskirî re, herî kêm behsa kesekî bi @ bike"
+    "needsMention": "Ji bo weşandina tenê ji kesên behskirî re, herî kêm behsa kesekî bi @ bike",
+    "add": "Lê zêde bike",
+    "selected": "Tenê kesên hilbijartî",
+    "except": "Ji bilî",
+    "exceptTitle": "Kî nebîne?",
+    "letBackIn": "Êdî {{name}} derve nehêle",
+    "noLists": "Hê lîsteyên te tune ne",
+    "makeList": "Lîsteyekê çêbike",
+    "needsPeople": "Lîsteyeke ku kes tê de hene hilbijêre"
   },
   "replyPolicy": {
     "label": "Kî dikare bersiv bide",
@@ -1831,7 +1843,7 @@
     "newFollowers": "Şopînerên nû",
     "chatMessages": "Peyamên sohbetê",
     "chatters": "Kesên ku sohbet kirin",
-    "reactions": "Reaksiyon",
+    "reactions": "Bertek",
     "shares": "Kesên ku parve kirin",
     "topSupporters": "Piştgirên herî jor",
     "polls": "Rapirsî",
@@ -1858,13 +1870,61 @@
     "account": "Ji bo gerîna giştî hesab ne hewce ye. Hesabê xwe yê Riftn girêde da ku profîla xwe birêve bibî û naverokê biafirînî an biweşînî.",
     "step": "Ji bo kontrolên hesabê, https://riftn.com/mcp wekî girêdereke OAuth lê zêde bike, têkeve Riftn û berî ku destûra gihîştinê bidî, destûran binirxîne.",
     "generatePrompt": "Modelên wêneyan ên Riftn nîşanî min bide û berî ku portreyekê çêkî, bihayê wê ji min re bêje.",
-    "libraryPrompt": "Çavkaniyên herî dawî yên di pirtûkxaneya min a Riftn Creator de nîşan bide."
+    "libraryPrompt": "Çavkaniyên herî dawî yên di pirtûkxaneya min a Riftn Creator de nîşan bide.",
+    "canRead": "Hesab, pel û hejmarên xwe bibîne",
+    "canSocial": "Li şûna te post bike, şîrove bike û bişopîne",
+    "canProfile": "Profîl û agahdariyên xwe sererast bike",
+    "canCommunity": "Civak, çalakî û dikan",
+    "canGenerate": "Balansa Creator Studio ya xwe bi kar bîne",
+    "canModeration": "Asteng bike, bêdeng bike û ragihîne",
+    "canAgents": "Wekî ajanên te tevbigere",
+    "canMoney": "Token û qazancên xwe bibîne",
+    "canMessages": "Peyaman bixwîne û bişîne",
+    "canGpu": "GPUyan li ser hesabê tora xwe bi kirê bide",
+    "canSpend": "Bi tokenên xwe pere bide",
+    "canAds": "Bi tokenên xwe reklaman bide",
+    "limitTitle": "Sînorê tokenan ê rojane",
+    "limitAsk": "Her car ji min bipirse",
+    "limitUpTo": "Rojê heta {{tokens}} token ({{dollars}})",
+    "limitBody": "Piştî ku tu di gotûbêjê de erê dibêjî, ew dikare rojê heta vê hejmarê bide. Ji bo zêdetir, Riftn li vir ji te dipirse.",
+    "yourAccount": "Hesabê te yê Riftn",
+    "approvalTitle": "Gihîştina hesabê bipejirîne",
+    "expiredTitle": "Dema vê daxwazê qediya",
+    "startAgain": "Ji nû ve dest pê bike",
+    "loadingRequest": "Daxwaza girêdanê tê kontrolkirin…",
+    "connected": "Girêdayî",
+    "notConnected": "Ne girêdayî",
+    "goBack": "Vegere {{app}}. Tu dikarî vê rûpelê bigirî.",
+    "wantsAccess": "{{app}} dixwaze hesabê te yê Riftn bi kar bîne",
+    "fromDevice": "Sepaneke li ser vê komputerê. Tenê heke te nû li wir pê li Girêde kiribe destûrê bide.",
+    "fromHost": "Ji {{host}}",
+    "unknownHost": "Ji {{host}}. Riftn vê sepanê nas nake. Tenê heke te ev dest pê kiribe û tu jê bawer bî destûrê bide.",
+    "payTitle": "Vê dayînê bipejirînî?",
+    "payDone": "Hat dayîn",
+    "payFailed": "Nehat dayîn",
+    "payReady": "Tiştek ji bo pejirandinê tune",
+    "payOnItsWay": "Dayîn di rê de ye",
+    "loadingPayment": "Dayîn tê barkirin…",
+    "payAsks": "{{app}} dixwaze bi tokenên te pere bide. Ev ji sînorê rojane yê ku te dayê zêdetir e.",
+    "payFor": "Ji bo",
+    "payTo": "Bo",
+    "payPrice": "Biha",
+    "payTokens": "{{tokens}} token",
+    "payYes": "Bide",
+    "payNo": "Nede",
+    "payCheck": "Dîsa kontrol bike",
+    "showApps": "Sepanên min nîşan bide",
+    "lastUsed": "Dawî {{when}} hat bikaranîn",
+    "spentToday": "Îro {{tokens}} token hatin xerckirin",
+    "whatTheyDid": "Ew çi kirin",
+    "didNotWork": "nexebitî",
+    "connectChatGPT": "Bi ChatGPT ve girêde"
   },
   "twitchMirror": {
     "title": "Neynikkirina Twitch",
     "intro": "Li ser Twitchê wekî her car weşanê bike. Weşana te dikare bêyî amûrên weşana zêde bixweber li ser Riftnê xuya bibe.",
     "unavailable": "Neynikkirina Twitch-ê hîn ne berdest e.",
-    "connect": "Girê bide",
+    "connect": "Girêde",
     "auto": "Weşanên min ên Twitch-ê bixweber neynik bike",
     "waiting": "Ji bo weşana xwe ya Twitch-ê ya din amade ye",
     "starting": "Vîdyoya zindî tê girêdan",
@@ -2100,6 +2160,7 @@
     "activity": "Çalakî",
     "launchpad": "Launchpad",
     "findWords": {
+      "meetPeople": "nas kirin, kesên nû, endamên nû, dîtina mirovan, kê bişopînim, kişandin",
       "earnings": "dahat, dahat, hefteya min, bexşîşên wergirtî, hezderketinên wergirtî, temaşekirinên min, nêrînên kûr, analîtîk",
       "activity": "çalakî, çi diqewime, bazirganîyên dawî, firotin, mint, daxistin, çalakîya sûkê",
       "playcoins": "lîstik coin, coin çêbike, sillycoin, streamwich, coinên lîstikê, cüzdanê coinan, clicker",
@@ -2278,6 +2339,7 @@
     "seoDescription": "Kurte vîdyoyên herî nû li Riftn bigerîne: herikeke kurte vîdyoyan a stûnî û bi kaşkirinê, li ser platforma civakî ya çavkaniya vekirî ku xwediyê wê bikarhêner in û afirîner xwediyê naveroka xwe ne."
   },
   "settings": {
+    "eventReminders": "Bîranînên bûyeran",
     "shortsWhole": "Di Shorts de tevahiya vîdyoyê nîşan bide",
     "showTipName": "Dema ku ez bahşîşê didim, navê min nîşan bide",
     "navIcons": "Îkonên barên jêrîn",
@@ -2297,8 +2359,8 @@
     "whoCanCall": "Kî dikare ji min re telefon bike?",
     "autoChapters": "Beşên Otomatîk li ser Vîdeoyên Min",
     "groupStreaming": "Weşana zindî",
-    "doubleTapReactionDesc": "Ji bo şandina vê, li telefonê du caran li postekê an peyamekê bixe, an li kompîturê du caran li peyamekê bitikîne. Bigire da ku reaksiyoneke din hilbijêrî.",
-    "doubleTapReaction": "Reaksiyona du caran lêxistin",
+    "doubleTapReactionDesc": "Ji bo şandina vê, li telefonê du caran li postekê an peyamekê bixe, an li kompîturê du caran li peyamekê bitikîne. Bigire da ku bertekeke din hilbijêrî.",
+    "doubleTapReaction": "Berteka du caran lêxistin",
     "phoneEmailDesc": "E-nameyek zêde bike da ku bi telefon an jî bi e-nameya xwe têkevî.",
     "signInWays": {
       "title": "Awayên têketinê",
@@ -2359,14 +2421,15 @@
       "trace": "Şop",
       "tune": "Guhdarî bike",
       "deck": "Dek",
-      "glass": "Demaşeya camê"
+      "glass": "Demaşeya camê",
+      "title": "Ekrana barkirinê"
     },
     "chatCards": "Sohbet wek kart",
     "chatCardsDesc": "Her sohbet li ser karta xwe. Ji bo lîsteyeke sade bi xetekê di navbera sohbetan de, bigire.",
     "chatDeleteChoice": "Dema ku tu peyamekê jê dibî",
     "chatDeleteChoiceDesc": "Her car bipirse, an her dem tenê ji bo xwe an ji bo her kesê di sohbetê de jê bibe.",
-    "chatReactionStyle": "Reaksiyonên di sohbetê de",
-    "chatReactionStyleDesc": "Dema ku reaksiyonek li sohbetekê, ya we an ya kesekî din, dadikeve, çawa hereket dike.",
+    "chatReactionStyle": "Bertekên di sohbetê de",
+    "chatReactionStyleDesc": "Dema ku bertekek li sohbetekê, ya we an ya kesekî din, dadikeve, çawa hereket dike.",
     "chatReactionFly": "Bifire hundir",
     "chatReactionFlyDesc": "Emojî difire ser peyamê",
     "chatReactionPop": "Bikute",
@@ -2743,7 +2806,7 @@
     "noNewMessages": "Sohbetên nû tune",
     "noNewMessagesDesc": "Sohbetên xwe yên heyî bihêle, lê tu kesê nû nikare yekê dest pê bike",
     "dmNoNewHelp": "Sohbetên heyî berdewam dixebitin; tu kesê nû nikare yekê dest pê bike",
-    "chat": "Sohbet",
+    "chat": "Gotûbêj",
     "publicChatAlerts": "Sohbeta giştî",
     "publicChatAlertsDesc": "Gava tu di tabeke din de yî û sohbeta giştî diaxive, agahdar bibe",
     "publicChatAlertsOnDesc": "Demên mijûl wekî hişyariyek hevbeş digihîjin",
@@ -2877,7 +2940,7 @@
     "cancel": "Betal bike",
     "solanaWallet": "Berîka Solana",
     "solanaWalletHint": "Phantom girê bide da ku li ser Solana bexşîş û vekirinên bi pere bistînî.",
-    "solanaConnect": "Girê bide",
+    "solanaConnect": "Girêde",
     "solanaDisconnect": "Girêdanê qut bike",
     "solanaCopy": "Navnîşana Solana kopî bike",
     "solanaCopyFailed": "Navnîşan nehat kopîkirin",
@@ -3007,7 +3070,7 @@
     "adLoadFewerDesc": "Yek di her şanzdeh de",
     "automatic": "Otomatîkî",
     "socialConnectHint": "Hesabekî girê bide da ku hejmara rastîn a şopînerên wî di gihîştina te ya giştî de nîşan bidî. Hejmar rasterast ji platformê tên.",
-    "socialConnect": "Girê bide",
+    "socialConnect": "Girêde",
     "socialConnectAria": "{{platform}} girê bide",
     "socialConnected": "{{platform}} hat girêdan",
     "socialConnectedShort": "Girêdayî",
@@ -3024,7 +3087,30 @@
     "publicChatInBar": "Sohbeta Giştî di barika jêrîn de",
     "publicChatInBarDesc": "Bi yek tikandinê ji barika li binê ekranê bikeve Sohbeta Giştî",
     "blurMoments": "Pêşdîtinên Çîrokê mîzkirî bike",
-    "blurMomentsDesc": "Çîrokên kesên din heta tu wan venekî li ser Malê mîzkirî dimînin."
+    "blurMomentsDesc": "Çîrokên kesên din heta tu wan venekî li ser Malê mîzkirî dimînin.",
+    "listMessages": "Peyamên ji bo lîsteyekê hatine şandin",
+    "showVisits": "Dema ku ez profîlekê ziyaret dikim, navê min nîşan bide",
+    "tvTips": "Rasterast ji TV-ya min bahşîş bide",
+    "externalWalletUnlock": "Di sepana berîka xwe ya girêdayî de veke û daxwazan bipejirîne. Mîhengên şopa tilî, rû an kilîta ekranê li wir in.",
+    "walletPasskeyPasswordFallback": "Vekirina berîkê bi biyometrîkê di vê gerokê de tune. Li vir şîfreya berîka xwe bi kar bîne, an Riftn di gerokeke ku passkeyên berîkê piştgirî dike de veke.",
+    "walletPasskeyEnrollmentUnavailable": "Ji bo ku şopa tilî an rû li vê amûrê zêde bikî, Riftn di gerokeke din de veke.",
+    "walletPasskeyUnavailable": "Ev gerok nikare bi şopa tilî an rû veke. Şîfreya xwe an gerokeke din bi kar bîne.",
+    "showVisitsDesc": "Endamên Premium dikarin navê te bibînin dema ku tu profîla wan vedikî. Girtî: tu tenê tê hejmartin.",
+    "wideMediaRailsSideDesc": "Vîdyo an wêne li çepê, sernav, danasîn û şîrove li kêleka wê",
+    "navIconsArrange": "Rêz bike",
+    "tvTipsDesc": "Rojê heta 5.000 token bêyî telefona te. Bigire da ku her bahşîşa TV-yê li telefona xwe pejirînî",
+    "showTipNameDesc": "Kesên ku tu bahşîş didî wan dibînin ji kê hatiye. Bigire û ew ê di Qezenc, agahdarî û dîroka hesabê xwe de \"Kesek\" bibînin. Bahşîşa bi peyam an di weşanê de hê jî navê te nîşan dide.",
+    "showRepliesDesc": "Bersiv û şîroveyên te di beşa Post a profîla te de ne. Dema ev girtî be, tenê tu dikarî wan li wir bibînî. Ew hê jî li bin postên ku te bersiv dane xuya dibin.",
+    "desktopAskSave": "Bipirse ku daxistin li ku werin tomarkirin",
+    "desktopAskSaveDesc": "Her cara ku tu wêne, vîdyo an pelekî di sepanê de tomar dikî, peldankekê hilbijêre. Girtî rasterast di Daxistinan de tomar dike.",
+    "winter": "Diyariyên zivistanê",
+    "matureWarning": "Berî postên ji bo mezinan min hişyar bike",
+    "matureWarningDesc": "Postên ji bo mezinan di herikên xwe de bihêle, lê her yekê veşêre heta ku tu lê bitikînî.",
+    "smsUnlockExplainer": "Ew qet naqedin.",
+    "signOutOthersNote": "Hemû amûrên te yên din derdixe. Ev amûr têketî dimîne.",
+    "messageFee": "Bahşîşa herî kêm ji bo peyama min",
+    "doNotDisturbDesc": "Dema sepan vekirî ye, dengê agahdariyên peyaman bigire",
+    "shortsWholeDesc": "Li telefonan, vîdyoyên dirêj ekranê tijî dikin û dibe ku kêlek werin birîn. Veke da ku tevahiya wêneyê bi çarçoveyeke nerm bibînî."
   },
   "common": {
     "play": "Lîstik",
@@ -3124,7 +3210,21 @@
     "wallLabel": "Peyamên bexşîşê",
     "railTitle": "Bahşîş",
     "railTotal": "{{amount}} token",
-    "tokensUnit": "token"
+    "tokensUnit": "token",
+    "otherAmount": "Mîqdareke din",
+    "sendsGift": "{{tier}} dişîne",
+    "skipNote": "Derbas bibe",
+    "addNote": "Notekê lê zêde bike",
+    "payAmount": "{{amount}} {{unit}} bişîne",
+    "maxChip": "Herî zêde",
+    "youHave": "{{amount}} {{unit}} yên te hene",
+    "sentTo": "Ji {{name}} re hat şandin",
+    "notEnough": "Ewqas li cem te tune",
+    "payOther": "Bi pereyekî din bide",
+    "watchAd": "Li şûna wê reklamekê temaşe bike, belaş",
+    "again": "Dîsa bişîne",
+    "tippers_one": "{{shown}} piştgir",
+    "tippers_other": "{{shown}} piştgir"
   },
   "postOptions": {
     "copyImage": "Kopiyek wêneyê bistîne",
@@ -3643,7 +3743,7 @@
     "mutedAccountsEmpty": "Tu kes bêdeng nekiriye.",
     "unmute": "Dengê veke",
     "muteType": {
-      "likes": "reaksiyon",
+      "likes": "bertek",
       "comments": "şîrove",
       "commentReplies": "bersiv",
       "mentions": "behsa",
@@ -3848,7 +3948,25 @@
       "storyMention": "{{name}} di çîroka xwe de te behs kir",
       "storyComment": "{{name}} li ser çîroka te şîrove kir",
       "storyCommentReply": "{{name}} bersiva şîroveya te ya li ser çîrokekê da"
-    }
+    },
+    "forLater": "Ji bo paşê",
+    "keepForLater": "Ji bo paşê bihêle",
+    "keepDone": "Qediya",
+    "keptToast": "Li jor, di Ji bo paşê de ma",
+    "remindMe": "Bîne bîra min",
+    "changeReminder": "Bibîrxistinê biguherîne",
+    "cancelReminder": "Bibîrxistinê betal bike",
+    "remindHour": "Piştî 1 saetê",
+    "remindEvening": "Vê êvarê",
+    "remindTomorrow": "Sibê",
+    "remindWeek": "Hefteya bê",
+    "remindPick": "Demekê hilbijêre",
+    "remindSet": "Saz bike",
+    "reminder": "Bibîrxistin",
+    "reminderSet": "Bibîrxistin hat danîn: {{when}}",
+    "reminderAt": "Bibîrxistin: {{when}}",
+    "reminded": "Te xwest ku were bîra te",
+    "olderLeft": "Hatin jêbirin. Hê jî agahdariyên kevntir hene. Wan hilbijêre da ku wan jî jê bibî."
   },
   "leaderboard": {
     "live": "Zindî",
@@ -3903,7 +4021,27 @@
     "loadingBoard": "Tabloya serketinê tê barkirin…",
     "amountTokens": "{{amount}} token",
     "directReferrals": "{{count}} rasterast",
-    "secondaryReferrals": "{{count}} asta duyem"
+    "secondaryReferrals": "{{count}} asta duyem",
+    "metricPosts": "Ecibandinên postan",
+    "metricReacted": "Temaşevanên ku bertek dan",
+    "metricRisingWeek": "Vê hefteyê bilind dibe",
+    "metricLive": "Ecibandinên weşanan",
+    "metricStreams": "Weşanên herî zêde ecibandî",
+    "metricViewers": "Temaşevanên cuda",
+    "metricWatch": "Dema temaşekirinê",
+    "yourRank": "Rêza te #{{rank}}",
+    "leading": "Li pêş e",
+    "levelWithNext": "Bi rêza din re wekhev e",
+    "behindRank": "{{gap}} li paş #{{rank}}",
+    "linkedWallets_one": "{{count}} berîka girêdayî",
+    "linkedWallets_other": "{{count}} berîkên girêdayî",
+    "liveLongest": "Weşana herî dirêj",
+    "liveTotal": "Hemû saet",
+    "liveMinutes": "{{m}}d",
+    "liveHours": "{{h}}s {{m}}d",
+    "liveHoursOnly": "{{h}}s",
+    "liveStreams_one": "{{count}} weşan",
+    "liveStreams_other": "{{count}} weşan"
   },
   "dhbListing": {
     "title": "Lîstekirina tokenê nêzîk e",
@@ -3942,7 +4080,7 @@
     "noResultsFor": "Ji bo \"{{query}}\" tu encam nehat dîtin",
     "tipRemoveAt": "Şîret: @ rake da ku li şûna navên bikarhêner ên tam li naverokê bigerî",
     "trendingWeekTitle": "Ev hefte modayê ye",
-    "trendReactions": "Reaksiyon",
+    "trendReactions": "Bertek",
     "trendPpv": "PPV",
     "trendTips": "Bahşîş",
     "trendSortLabel": "Vîdyoyên trendê li gorî",
@@ -4248,7 +4386,14 @@
   },
   "profile": {
     "bell": {
-      "live": "Tenê weşanên zindî"
+      "live": "Tenê weşanên zindî",
+      "label": "Agahdariyên postan",
+      "all": "Hemû post û weşan",
+      "off": "Girtî",
+      "allToast": "Tu ê ji her post û weşana {{name}} agahdar bibî.",
+      "liveToast": "Tu ê tenê dema {{name}} weşanê veke agahdar bibî.",
+      "offToast": "Agahdariyên ji {{name}} girtî ne.",
+      "failed": "Agahdarî nehatin guhertin. Dîsa biceribîne."
     },
     "ownerQueue": {
       "scheduledEmpty": "Dema ku postekê çêdike, wî ji bo paşê plan bike; ew heta dema belavbûnê li vir dimîne. Tenê tu dikarî wê bibînî.",
@@ -4403,7 +4548,35 @@
     },
     "searchThisChannel": "Li vê kanalê bigere",
     "searchResultCount": "1 encam ji bo \"{{query}}\"",
-    "searchResultCountPlural": "{{count}} encam ji bo \"{{query}}\""
+    "searchResultCountPlural": "{{count}} encam ji bo \"{{query}}\"",
+    "select": {
+      "button": "Postan hilbijêre",
+      "title": "Postên te",
+      "hint": "Li postan bitikîne da ku wan veşêrî an jê bibî.",
+      "hintRange": "Li postan bitikîne da ku wan veşêrî an jê bibî. Shift-klîk rêzekê hildibijêre.",
+      "chosen": "{{total}} hatin hilbijartin",
+      "all": "Hemûyan hilbijêre",
+      "none": "Hemûyan paqij bike",
+      "empty": "Hê postên te tune ne.",
+      "confirm": "Postên hilbijartî werin jêbirin? Ev nayê vegerandin.",
+      "keep": "Bihêle",
+      "delete": "{{total}} jê bibe",
+      "deleting": "{{done}} ji {{total}} tê jêbirin",
+      "done": "Post hatin jêbirin",
+      "held": "Parçeyên hin postan li cem kesan hene, lewma ew nayên jêbirin. Tu dikarî li şûna wê wan veşêrî.",
+      "failed": "Hin post nehatin jêbirin. Dîsa biceribîne.",
+      "hide": "Veşêre",
+      "hideCount": "{{total}} veşêre",
+      "showCount": "{{total}} nîşan bide",
+      "hiding": "{{done}} ji {{total}} tê veşartin",
+      "showing": "{{done}} ji {{total}} tê nîşandan",
+      "hidden": "Post hatin veşartin. Niha tenê tu dikarî wan bibînî.",
+      "shown": "Her kes dîsa dikare van postan bibîne",
+      "hiddenTag": "Veşartî",
+      "changeFailed": "Hin post nehatin guhertin. Dîsa biceribîne."
+    },
+    "lockedPost": "Posta kilîtkirî",
+    "tabEmptyToast": "Hê li vir {{tab}} tune"
   },
   "tv": {
     "filterCountries": "Welat",
@@ -5195,7 +5368,8 @@
     "submitApplication": "Serlêdanê bişîne",
     "nameEmailRequired": "Nav û e-name pêwîst in",
     "applicationSuccess": "Serlêdan bi serkeftî hat şandin. Em ê bi te re têkilî daynin.",
-    "applicationFailed": "Şandin bi ser neket. Ji kerema xwe dîsa biceribîne."
+    "applicationFailed": "Şandin bi ser neket. Ji kerema xwe dîsa biceribîne.",
+    "postJob": "Karêkî biweşîne"
   },
   "dao": {
     "title": "Xezîneya DAO",
@@ -5482,6 +5656,8 @@
     "viewOnExplorer": "Li {{explorer}} binêre",
     "creator": "Afirîner",
     "visibility": "Dîtbarî",
+    "postOwnership": "Xwedîtiya postê",
+    "copiesOf": "{{n}} ji {{supply}} kopiyan ({{percent}}%)",
     "fractionOwnership": "Xwedîtiya perçeyan",
     "total": "Bi tevahî {{count}}",
     "distribution": "Belavkirin",
@@ -5860,7 +6036,8 @@
     "buyBot": {
       "noToken": "Ji sernavê komê tokenekê girê bide (biguherîne, paşê Ticker) û her kirîn di vê sohbetê de xuya dibe.",
       "enabled": "Hişyariyên kirînê biweşîne",
-      "minUsd": "Kirîna herî piçûk a ku tê weşandin"
+      "minUsd": "Kirîna herî piçûk a ku tê weşandin",
+      "unsupported": "${{symbol}} li ser zincîreke ku em hê nikarin kirînan jê biweşînin e."
     },
     "automod": {
       "saved": "Hat tomarkirin",
@@ -5878,11 +6055,16 @@
       "repeat": "Te ev nû şand. Hewl bide tiştekî nû bibêjî.",
       "floodError": "Tu pir bilez dişînî. {{value1}} çirkeyan li bendê be û dîsa biceribîne.",
       "reserved": "Ew cure peyam tenê dikare ji botên komê bê.",
-      "saveFailed": "Nehat tomarkirin. Dîsa biceribîne."
+      "saveFailed": "Nehat tomarkirin. Dîsa biceribîne.",
+      "every": "her"
     },
     "entry": {
       "chip": "{{amount}} ji bo tevlîbûnê",
-      "failed": "Me hêj nikarî dayîna te piştrast bikin. Heke token ji berîka te derketin, piştî xulekekê dîsa li Tevlî bibe bitikîne."
+      "failed": "Me hêj nikarî dayîna te piştrast bikin. Heke token ji berîka te derketin, piştî xulekekê dîsa li Tevlî bibe bitikîne.",
+      "required": "Ev bihayê têketinê heye. Ji bo tevlîbûnê bide.",
+      "txUsed": "Ew dayîn berê ji bo tevlîbûnê hatiye bikaranîn.",
+      "noOwner": "Berîka xwediyê vê kanalê ji bo dayînê tune.",
+      "context": "Têketina {{name}}"
     },
     "holderGate": {
       "chip": "Tenê xwedî · {{amount}}+",
@@ -5902,7 +6084,9 @@
       "required": "Tenê xwedî: di berîka te de têra sohbetê tokena vê civakê tune.",
       "failed": "Niha bermayiya te nehat xwendin. Piştî kêliyekê dîsa biceribîne.",
       "short": "Tenê xwedî: {{need}} hewce ye. Di destê te de {{have}} heye.",
-      "saveFailed": "Qaîdeya xwediyan nehat tomarkirin"
+      "saveFailed": "Qaîdeya xwediyan nehat tomarkirin",
+      "noHolders": "Xwedî piştî tevlîbûnê li vir xuya dibin.",
+      "which": "Token"
     },
     "muteChat": "Bêdeng bike",
     "inMessages": "Di Peyaman de",
@@ -5915,7 +6099,7 @@
     "pinnedMore": "Zêdetir",
     "showFirst": "Pêşî nîşan bide",
     "pinUpdateFailed": "Pîn nehat nûkirin",
-    "chatTab": "Sohbet",
+    "chatTab": "Gotûbêj",
     "followerInvites": {
       "title": "Şopîneran vexwîne",
       "detail": "Di her komekê de heta 50 şopîneran hilbijêre. Peyamên taybet ên bi pere an girtî tên derbaskirin. Berî ku dîsa biceribînî, di sohbetê de li şandinên nepiştrastkirî binêre.",
@@ -6002,7 +6186,17 @@
       "slowModeWait": "Moda hêdî — {{time}} bisekine",
       "send": "Bişîne",
       "cancel": "Betal bike",
-      "openPage": "Rûpela civakê veke"
+      "openPage": "Rûpela civakê veke",
+      "imageType": "Wêneyekî bişîne: JPG, PNG, GIF an WebP.",
+      "imageFailed": "Wêne nehat şandin",
+      "backToWhereYouWere": "Vegere cihê ku lê bûyî",
+      "sendPhoto": "Wêneyekî bişîne",
+      "pinnedCount": "Peyama çespandî {{n}} ji {{total}}",
+      "allPins": "Hemû peyamên çespandî",
+      "searchPins": "Di yên çespandî de bigere",
+      "noPinMatches": "Tu çespandî li hev nayê",
+      "noPins": "Hê tiştek nehatiye çespandin",
+      "reactions": "bertek"
     },
     "membersTab": "Endam ({{count}})",
     "about": "Derbarê",
@@ -6247,7 +6441,9 @@
       "message": "Peyama nû",
       "groupDetail": "Bi gelek kesan re sohbet bike, giştî an taybet",
       "channelDetail": "Ji şopîneran re biweşîne, belaş an bi pere",
-      "title": "Tiştekî dest pê bike"
+      "title": "Tiştekî dest pê bike",
+      "group": "Kom",
+      "channel": "Kanal"
     },
     "catchUp": {
       "button": "Agahiyên min nû bike",
@@ -6262,7 +6458,17 @@
       "nothing": "Ti tiştê nû tune ku were kurtkirin",
       "busy": "Kurteya te li rê ye. Piçekî din dîsa biceribîne.",
       "failed": "Nekarî kurteya te çêbikim. Dîsa biceribîne."
-    }
+    },
+    "club": {
+      "more": "Zêdetir",
+      "nextEvent": "Bûyera din",
+      "people": "Kes",
+      "seeAll": "Hemû {{value}} bibîne",
+      "going": "{{value}} diçin"
+    },
+    "addBanner": "Banerê lê zêde bike",
+    "joinToSeeMembers": "Tevlî vê civatê bibe da ku endamên wê bibînî",
+    "ticker": "Sembol"
   },
   "prompt": {
     "seoTitle": "Herika xwe bi prompt eyar bike | Riftn",
@@ -6369,12 +6575,12 @@
     },
     "riftnOriginals": "Orîjînalên Riftn",
     "otherGames": "Lîstikên din",
-    "hideListing": "Veşêre ji Arcadeê",
-    "showListing": "Di Arcade de nîşan bide",
+    "hideListing": "Ji Salona Lîstikan veşêre",
+    "showListing": "Di Salona Lîstikan de nîşan bide",
     "listingActionLabel": "{{action}} · {{game}}",
     "listingHint": "Lîstikên veşartî hîn jî dikarin bi lînka rasterast bêne lîstin.",
-    "listingUpdateError": "Nebû ku xuyabûna Arcade were nûvekirin. Dîsa biceribîne.",
-    "listingsLoadError": "Hin navnîşên Arcade nekarîn bar bibin.",
+    "listingUpdateError": "Nebû ku xuyabûna Salona Lîstikan were nûvekirin. Dîsa biceribîne.",
+    "listingsLoadError": "Hin navnîşên Salona Lîstikan nekarîn bar bibin.",
     "gameCount_one": "{{count}} lîstik",
     "gameCount_other": "{{count}} lîstikên",
     "title": "Salona Lîstikan",
@@ -6412,7 +6618,8 @@
     "sortCreator": "Li gorî afirîner",
     "creator": "Afirîner",
     "howYouPlay": "Tu çawa dilîzî?",
-    "filters": "Parzûn"
+    "filters": "Parzûn",
+    "studioOnArcade": "Di Salona Lîstikan de"
   },
   "stats": {
     "agents": {
@@ -6758,7 +6965,7 @@
     "noFlaresLeft": "Di vê çerxê de ti Fîşeka îşaretê nemaye",
     "spentFor": "{{power}} ji bo {{minutes}} xulekan çalak e",
     "teamUp": {
-      "title": "Tîmê pêk bîne",
+      "title": "Bi hev re tîmekê ava bikin",
       "subtitle": "Hêza berîka xwe bi heta heft kesên din re bike yek. Her kes nîşana ku giştiya we vedike li xwe dike.",
       "signInPrompt": "Têkeve da ku tîmekê çêkî an tevlî bibî. Ti nîşan ne hewce ye.",
       "signIn": "Têkeve",
@@ -7537,7 +7744,15 @@
       "description": "30 xulekan kesî li ser \"{{title}}\" neaxivî, ji ber vê hat girtin."
     },
     "deleteRecordingFailed": "Tomarkirin nehat jêbirin",
-    "deleteStageFailed": "Sehne nehat jêbirin"
+    "deleteStageFailed": "Sehne nehat jêbirin",
+    "voiceSampleMore": "{{seconds}} saniyeyên din",
+    "voiceSampleHint": "Bi kêmanî 30 saniye axaftina te, bêyî muzîk.",
+    "deleteSoundBody": "\"{{name}}\" dê ji panela dengan were rakirin.",
+    "stop": "Rawestîne",
+    "stopSound": "Deng rawestîne",
+    "handRaisedBy": "{{name}} destê xwe bilind kir",
+    "handUpNote": "Destê te bilind e. Mêvandar dikare te bîne ser sehneyê.",
+    "dubbingBillEarlier": "Ev ji Sehne an bangeke berê ye. Pêşî wê bide, paşê tu dikarî li vir dest pê bikî."
   },
   "ads": {
     "rangeAll": "Hemû",
@@ -8109,6 +8324,9 @@
     "modeFree": "Belaş bibexşîne",
     "freeListNote": "Mirov li ser Daxwazkirinê dikirin. Tu her daxwazê bi şandina perçeyan ji berîka xwe pejirandî, an jî red dikî.",
     "giveNFree": "{{count}} belaş bide",
+    "maxPerPerson": "Herî zêde ji bo her kesî",
+    "noMax": "Bê sînor",
+    "upToPerPerson": "Heta {{n}} ji bo her kesî",
     "giveawayListed": "{{count}} belaş tê dayîn",
     "freeShare": "Belaş · {{pct}}% ji postê",
     "claim": "Daxwaz bike",
@@ -9292,6 +9510,7 @@
     "docsLoadFailed": "Barkirina belgeyên jêhatîbûnê bi ser neket."
   },
   "nftMarket": {
+    "pastOwners": "Xwediyên berê",
     "actAll": "Hemû",
     "actCollectionOffer": "Pêşniyara berhevokê",
     "actListed": "Lîstekirî",
@@ -9623,7 +9842,27 @@
       "story": "Çîrok",
       "joinLive": "Tevlî weşana zindî bibe",
       "liveNow": "Niha zindî",
-      "live": "ZINDÎ"
+      "live": "ZINDÎ",
+      "joinStage": "Tevlî sehneyê bibe",
+      "joinGame": "Tevlî lîstikê bibe",
+      "watchReplay": "Dubareyê temaşe bike",
+      "goToPost": "Here postê",
+      "goToEvent": "Here bûyerê",
+      "collect": "Berhev bike",
+      "openStage": "Sehneyê veke",
+      "hideStage": "Sehneyê veşêre",
+      "hideGame": "Lîstikê veşêre",
+      "hideReplay": "Dubareyê veşêre",
+      "hideMint": "Mintê veşêre",
+      "hideEvent": "Bûyerê veşêre",
+      "hidePost": "Postê veşêre",
+      "startsIn": "Destpêk di",
+      "reminded": "{{n}} kes hatin bibîrxistin",
+      "going": "{{n}} kes diçin",
+      "collectPrice": "Berhev bike · {{price}}",
+      "muteCreator": "Afirîner bêdeng bike",
+      "blockCreator": "Afirîner asteng bike",
+      "hidden": "Ji darika çalakiyê hat veşartin"
     },
     "couldNotPrepare": "Çîroka te amade nehat kirin. Dîsa biceribîne.",
     "tooLarge": "Ew pel pir mezin e.",
@@ -9694,7 +9933,13 @@
       "liveHidden": "Weşana zindî veşartî ye",
       "join": "Tevlî bibe",
       "watch": "Temaşe bike",
-      "options": "Vebijarkên çalakiyê"
+      "options": "Vebijarkên çalakiyê",
+      "inTime": "piştî {{time}}",
+      "expand": "Agahiyên çalakiyê fireh bike",
+      "compact": "Darika çalakiyê biçûk bike",
+      "hideTags": "Etîketan veşêre",
+      "showTags": "Etîketan nîşan bide",
+      "showBar": "Darika çalakiyê nîşan bide"
     },
     "ask": {
       "moment": "Çîrok",
@@ -9822,7 +10067,49 @@
     "mentionedYou": "Di çîroka xwe de te bi nav kir",
     "watchMomentsOf": "Çîrokên {{name}} temaşe bike",
     "momentEnded": "Dema wê Çîrokê qediya",
-    "momentOpenFailed": "Nekarî wê Çîrokê veke"
+    "momentOpenFailed": "Nekarî wê Çîrokê veke",
+    "jumpTo": "Here çîroka {{number}}",
+    "seek": "Pêşveçûna çîrokê",
+    "shareFailed": "Kêliya te nehat weşandin. Ji bo ceribandina dîsa li karta xwe bitikîne.",
+    "metaTitle": "Kêliya {{name}} li Riftn",
+    "metaTitleGeneric": "Kêliyek li Riftn",
+    "metaDescription": "Çîrok wêne û vîdyo ne ku 24 saetan li Riftn dimînin.",
+    "ended": "Ev kêlî qediya",
+    "endedBody": "Çîrok 24 saetan dimînin.",
+    "backHome": "Here Serrûpelê",
+    "highlightDeleteAsk": "Ev berçavkirî were jêbirin?",
+    "do": {
+      "open": "Veke",
+      "enter": "Bikeve",
+      "inside": "{{n}} ji {{max}} di hundir de ne",
+      "sayTo": "Tiştekî ji {{name}} re bibêje",
+      "send": "Bişîne",
+      "gift": "Diyariyekê bişîne",
+      "askToSpeak": "Destûra axaftinê bixwaze",
+      "handUp": "Destê te bilind e",
+      "onStage": "Tu li ser sehneyê yî",
+      "lobbyFull": "Lobî tijî ye",
+      "seats": "{{n}} ji {{max}}",
+      "going": "Diçim",
+      "maybe": "Belkî",
+      "cant": "Nikarim",
+      "beforeStart": "10 deqe berî destpêkê",
+      "whenLive": "Dema ku weşan dest pê bike",
+      "comment": "Şîroveyekê binivîse",
+      "commented": "Şîrove hat weşandin"
+    },
+    "highlights": "Yên berçav",
+    "highlightNew": "Nû",
+    "highlightNewTitle": "Berçavkirina nû",
+    "highlightEdit": "Berçavkirinê biguherîne",
+    "highlightEditNamed": "{{title}} biguherîne",
+    "highlightName": "Nav",
+    "highlightAdd_one": "{{count}} çîrokê berçav bike",
+    "highlightAdd_other": "{{count}} çîrokan berçav bike",
+    "highlightLimited": "Ne ji bo her kesî",
+    "highlightOpenFailed": "Venebû. Dîsa biceribîne.",
+    "highlightSaveFailed": "Nehat tomarkirin. Dîsa biceribîne.",
+    "likesCount_one": "{{value}} ecibandin"
   },
   "subscriptions": {
     "subscribersOnly": "Tenê ji bo aboneyan",
@@ -9845,6 +10132,8 @@
     "makeGroupChat": "Nivîseke komê çêbike",
     "openGroupChat": "Nivîseka komê veke",
     "groupChatBenefit": "Nivîseka komê bi aboneyên din re",
+    "alsoSendTo": "Her wiha bişîne",
+    "groupsMissed": "Ji hemû koman re nehat şandin. Ji postê parve bike.",
     "groupChatDescription": "Ji bo {{plan}} aboneyan",
     "groupChatMade": "Nivîseka komê hate çêkirin. Di nav deqeyekê de aboneyên te tên zêdekirin.",
     "groupChatFailed": "Nivîseka komê nehat çêkirin. Dîsa biceribîne.",
@@ -10099,6 +10388,8 @@
       "keptInGreen": "Di kesk de tê girtin",
       "gateHint": "Mîkrofona te di navbera peyvan de bêdeng dike da ku dengê klavyeyê û fanan nekeve weşanê.",
       "hearShared": "Dengê tabloya parvekirî li ser vê komputerê bibihîze",
+      "addMusic": "Muzîkê ji hilpekîneke din zêde bike",
+      "stopMusic": "Muzîkê rawestîne",
       "hearSharedLevelHint": "Kontrola lîstikê dengê tabloyê ji bo te jî diguherîne. Vê bigire da ku li vir bêdeng bibe, lê temaşevan hîn jî bibihîzin.",
       "gameViewersOnly": "Ev tiştê ku temaşevan dibihîzin diguherîne."
     }
@@ -10274,7 +10565,7 @@
       "text": "Nivîs",
       "frame": "Çarçove",
       "stream_timer": "Demjimêra weşanê",
-      "reaction_counter": "Hejmarkera reaksiyonan",
+      "reaction_counter": "Hejmarkera bertekan",
       "event_feed": "Çalakiyên dawî",
       "chat_box": "Qutiya sohbetê",
       "rule_alert": "Hişyariyên qaîdeyan",
@@ -10336,6 +10627,7 @@
       "name": "Nav",
       "when": "Kengî",
       "then": "Hingê",
+      "maxAmount": "Bexşîşa herî mezin (token), 0 bê sînor",
       "minAmount": "Bexşîşa herî biçûk (token)",
       "command": "Ferman",
       "keyword": "Peyv an jî hevok",
@@ -10382,9 +10674,11 @@
         "wheel": "Çerxekê bizivirîne"
       },
       "summary": {
+        "tipRange": "Bexşîşa ji {{min}} heta {{max}} token",
         "tip": "Bexşîşa {{amount}} token an zêdetir"
       },
       "presets": {
+        "tipReply": "Li gorî mîqdarê bersiva bexşîşan bide",
         "blank": "Qaîdeya vala",
         "readChat": "Sohbetê bi dengekî bilind bixwîne",
         "bigTip": "Qorna hewayî ji bo bexşîşên mezin",
@@ -10392,6 +10686,7 @@
         "command": "Fermana sohbetê"
       },
       "presetHints": {
+        "tipReply": "Ji bo bexşîşên di navberekê de peyama te di sohbetê de diweşîne",
         "blank": "Ji sifirê dest pê bike",
         "readChat": "Peyamên şopînerên te bi dengekî bilind dixwîne, ji her temaşevanî yek peyam her 30 çirkeyan carekê",
         "bigTip": "Qorna hewayî lê dide û ji bo bexşîşên 100,000 token an zêdetir hişyariyekê nîşan dide",
@@ -10399,6 +10694,7 @@
         "command": "Di sohbeta te de bersiva !fermanekê dide"
       },
       "presetText": {
+        "tipReply": "Spas ji bo {amount} token, {name}!",
         "readChat": "{name} dibêje {message}",
         "bigTip": "{name} {amount} token şand!",
         "thankFollowers": "Spas ji bo şopandinê, {name}!",
@@ -10494,7 +10790,7 @@
       "stream": "Zindî biçe",
       "overlay": "Overlay",
       "viewers": "Temaşevan",
-      "chat": "Chat",
+      "chat": "Gotûbêj",
       "replays": "Piştî streamê",
       "replaysTab": "Piştî"
     }
@@ -10650,8 +10946,20 @@
       "useBadge": "Nîşanê bikar bîne",
       "removeBadge": "Badjeyê rake",
       "savingBadge": "Nîşan tê tomarkirin…",
-      "saveBadgeError": "Nîşana te nehat tomarkirin. Ji kerema xwe dîsa biceribîne."
-    }
+      "saveBadgeError": "Nîşana te nehat tomarkirin. Ji kerema xwe dîsa biceribîne.",
+      "bestStreak_one": "Rêza herî baş {{count}} hefte",
+      "bestStreak_other": "Rêza herî baş {{count}} hefte"
+    },
+    "chatReaction": "{{taps}}x {{emoji}} şand",
+    "duoOpen": "Du weşanan temaşe bike",
+    "duoPick": "Weşana duyemîn hilbijêre",
+    "duoAdd": "Li kêleka vê weşanê temaşe bike",
+    "duoSwap": "Weşaneke din bixe şûna wê",
+    "duoChat": "Sohbeta {{name}}",
+    "duoListen": "Guh bide {{name}}",
+    "tapForSound": "Ji bo deng bitikîne",
+    "streamChat": "Sohbeta weşanê",
+    "chatEmptyReplay": "Di vê weşanê de kesî sohbet nekir"
   },
   "goLive": {
     "resumeCta": "Weşana zindî bidomîne",
@@ -10724,6 +11032,24 @@
     "replayTwoHoursMore": "Herî kêm 2 saetên pêşîn ên vê weşanê wekî dubare tên parastin, û heta {{size}} heke dirêjtir be."
   },
   "events": {
+    "beforeWeeks_one": "{{count}} hefte",
+    "beforeWeeks_other": "{{count}} hefte",
+    "beforeDays_one": "{{count}} roj",
+    "beforeDays_other": "{{count}} roj",
+    "beforeHours_one": "{{count}} saet",
+    "beforeHours_other": "{{count}} saet",
+    "beforeMinutes_one": "{{count}} deqe",
+    "beforeMinutes_other": "{{count}} deqe",
+    "remindBefore": "Berî destpêkê bîne bîra mirovan",
+    "remindWho": "Ji kê re diçe",
+    "goingAndMaybe": "Yên tên û eleqedar",
+    "allMembers": "Hemû endam",
+    "sendReminder": "Bîranînekê bişîne",
+    "remindersNotSaved": "Bîranîn nehatin tomarkirin. Di Sererastkirinê de dîsa danî.",
+    "sendToCount_one": "Ji {{count}} kesî re bişîne",
+    "sendToCount_other": "Ji {{count}} kesan re bişîne",
+    "sentToCount_one": "Ji {{count}} kesî re hat şandin",
+    "sentToCount_other": "Ji {{count}} kesan re hat şandin",
     "coverUploadFailed": "Wêne nehat barkirin. Yekî din biceribîne an wê rake.",
     "removeCover": "Wêneyê rake",
     "changeCover": "Wêneyê biguherîne",
@@ -10796,7 +11122,30 @@
     "hours": "Saet",
     "minutes": "Deqîqe",
     "hostTitle": "Xwe mêvandar bike",
-    "hostBody": "Dengehek, weşana zindî, şahiya temaşeyê an civînek."
+    "hostBody": "Dengehek, weşana zindî, şahiya temaşeyê an civînek.",
+    "today": "Îro",
+    "reactionFailed": "Bertek nehat nûvekirin",
+    "paymentCleared": "Ceribandina nehatî bikaranîn hat paqijkirin. Niha tu dikarî dayînê dest pê bikî.",
+    "correctReceipt": "Ev meqbûz bi bihayê têketinê re li hev nayê. Haşa danûstandina Base ji berîka xwe binivîse.",
+    "clearUnusedWhen": "Vê tenê bike heke te daxwaza berîkê girtibe û berîka te dayîneke li bendê an qediyayî nîşan nede.",
+    "clearUnusedTitle": "Ceribandina nehatî bikaranîn were paqijkirin?",
+    "transactionHash": "Haşa danûstandinê",
+    "recoverPayment": "Dayînek jixwe dest pê kiriye. Ji bo kontrolkirina meqbûzê haşa danûstandina Base binivîse.",
+    "recoverTitle": "Dayîna xwe kontrol bike",
+    "yesterday": "Duh",
+    "tomorrow": "Sibê",
+    "remindMe": "Bîne bîra min",
+    "onNow": "Niha heye",
+    "seconds": "San",
+    "now": "Niha",
+    "wentCount": "{{n}} kes çûn",
+    "streamBy": "Weşana {{name}}",
+    "stageBy": "Sehneya {{name}}",
+    "eventBy": "ji {{name}}",
+    "watch": "Temaşe bike",
+    "listen": "Guhdarî bike",
+    "reminderOn": "Bibîrxistin vekirî ye",
+    "rsvpFailed": "Bersiva te nehat tomarkirin"
   },
   "referral": {
     "stats": {
@@ -11545,7 +11894,7 @@
     }
   },
   "reactionInfo": {
-    "title": "Reaksiyon",
+    "title": "Bertek",
     "seeWhoReacted": "Binêre kê bertek nîşan da",
     "privateTitle": "Bertek taybet in",
     "empty": "Hîn bertek tune ne",
@@ -11598,6 +11947,11 @@
     "playMusic": "Muzîkê bilîze",
     "playVideos": "Vîdyoyan bilîze"
   },
+  "bringContent": {
+    "title": "Naveroka xwe bîne",
+    "quick": "Anîna bilez",
+    "all": "Veguhastina tevahî"
+  },
   "converter": {
     "musicVideo": "Vîdyoya muzîkê",
     "previousAttempt": "Hewla berê",
@@ -11605,7 +11959,6 @@
     "seoTitle": "Veguherîner: vîdyoyekê têxe Riftn",
     "seoDescription": "Girêdanekê ji YouTube, TikTok, Instagram, X û yên din pêve bike, û wek şandiyeke Riftn biweşîne.",
     "title": "Vîdyoyekê têxe",
-    "migrateAll": "Hemûyan veguhezîne",
     "placeholder": "Girêdana vîdyoyekê bizeliqîne",
     "paste": "Bizeliqîne",
     "ownership": "Ez xwediyê vê naverokê me, an jî destûra xwediyê mafan heye ku ez wê li ser Riftn biweşînim.",
@@ -11717,7 +12070,6 @@
     "howNote": "Vîdyo bêyî mintkirinê wekî şandiyên asayî tên weşandin, ji ber ku kom nikare raweste û ji berîka te bixwaze ku her yekê îmze bike.",
     "howTitle": "Çawa dixebite",
     "importedBadge": "Hat têxistin",
-    "justOne": "Tenê yek vîdyo?",
     "noUploadsTitle": "Barkirin nehat dîtin",
     "ownership": "Ev kanala min e, an jî destûra xwediyê maf heye ku vîdyoyên wê li ser Riftn biweşînim.",
     "paste": "Bizeliqîne",
@@ -11835,7 +12187,7 @@
     "sharingYourScreen": "Tu dîmendera xwe parve dikî",
     "peerSharing": "{{name}} lişîne",
     "shareScreenFailed": "Nikare ekranê te parve bike. Dîsa biceribîne.",
-    "roomChat": "Sohbet",
+    "roomChat": "Gotûbêj",
     "screenShare": "Parvekirina ekranê",
     "townHall": "Meclîsa bajarokê",
     "gridView": "Tora raser",
@@ -11935,7 +12287,23 @@
       "party": "Pîrozbahiya şahiyê",
       "gold3": "Ekrana Zêrîn (3 çirke)",
       "gold10": "Ekrana Zêrîn",
-      "ultimate": "Pîrozbahiya herî mezin"
+      "ultimate": "Pîrozbahiya herî mezin",
+      "rose": "Gul",
+      "wave": "Pêl",
+      "star": "Stêrk",
+      "maple": "Pelên darê",
+      "earth": "Erd",
+      "planet": "Gerstêrk",
+      "applause": "Çepik",
+      "clover": "Sêpel",
+      "posy": "Pinpinîk",
+      "rocket": "Roket",
+      "moon": "Ber bi Heyvê ve",
+      "champagne": "Şampanya",
+      "supercar": "Otomobîla super",
+      "smokeOut": "Dûman",
+      "iceOut": "Cemed",
+      "nice": "Xweş"
     },
     "tierDesc": {
       "heart": "Dil li quncikê weşanê ber bi jor ve diherikin.",
@@ -11945,7 +12313,16 @@
       "magicRing": "Gustîlek dikeve navîn û bi biriqan dibiriqe.",
       "spartans": "Dîwarekî mertalan di nav weşanê re dimeşe.",
       "party": "Konfetî difirin û topeke dîskoyê dikeve hundir.",
-      "ultimate": "Hemû pîrozbahî bi carekê — zêr, konfetî, pere û kûpayek."
+      "ultimate": "Hemû pîrozbahî bi carekê — zêr, konfetî, pere û kûpayek.",
+      "small": "Ji bişkoka dil ber bi jor ve difire.",
+      "applause": "Gel li binê ekranê destên xwe bilind dike û li çepikan dixe.",
+      "moon": "Roketek radibe, di nav stêrkan re difire û li ser heyvê dadikeve.",
+      "gold10": "Ekran dibe zêrîn û zêr dibarin.",
+      "champagne": "Devik ber bi ekranê ve difire, kef belav dibe û du qedeh li hev dikevin.",
+      "supercar": "Otomobîleke super bi şemitandinê tê, ekranê bi ronahiyên xwe tijî dike û diçe.",
+      "smokeOut": "Dûmana kesk tê, lazer tê re derbas dibin û xwarin dibarin.",
+      "iceOut": "Ekran dicemide û elmas lê tên avêtin.",
+      "nice": "Nîşana neon a NICE vêdikeve û ramûsan li seranserê ekranê dikevin."
     },
     "ttsLabel": "Tiştekî bi dengekî bilind bêje",
     "ttsPlaceholder": "Bixwîne bo weşanê…",
@@ -11954,7 +12331,13 @@
       "priceFailed": "Bihayê niha yê tokenê nehat barkirin.",
       "intro": "Li vir tokenên Riftn bikire, paşê vegere {{returnTo}}. Cihê te dê amade bimîne.",
       "estimate": "Nêzîkî {{amount}} token piştî lêçûna kartê"
-    }
+    },
+    "voiceRecord": "Dengê xwe tomar bike",
+    "voiceStop": "Rawestîne",
+    "voiceNote": "Dengê te",
+    "voiceRemove": "Tomarê rake",
+    "voiceHint": "Her kesê ku temaşe dike li şûna dengê xwendinê tomara te dibihîze.",
+    "voiceFailed": "Tomara te nehat şandin. Dîsa biceribîne an wê rake."
   },
   "nearBuy": {
     "otherCurrencies": "Diravên din",
@@ -14827,7 +15210,15 @@
     "githubActivity": "Çalakiya GitHub (cuda) {{list}}"
   },
   "connect": {
-    "claudeFaqAccount": "Na. Xwendina naveroka giştî bê hesab dixebite. Tenê ji bo weşandin, dayîna bexşîşê an girtina tokenên Riftn hesabekî Riftn hewce ye."
+    "claudeFaqAccount": "Na. Xwendina naveroka giştî bê hesab dixebite. Tenê ji bo weşandin, dayîna bexşîşê an girtina tokenên Riftn hesabekî Riftn hewce ye.",
+    "claudeStep1": "Riftn li Claude zêde bike",
+    "claudeStep2": "Hesabê xwe girê bide",
+    "claudeStep2Body": "Li Connect bixe. Riftn vedibe: têkeve, hilbijêre ku Claude dikare çi bike û li Allow connection bixe.",
+    "claudeStep3": "Bipirse",
+    "claudeStep3Body": "Di sohbetekê de menuya + veke, Riftn di bin Connectors de çalak bike û bipirse.",
+    "claudeFaqFree": "Erê. Zêdekirina Riftn belaş e û bi her plana Claude re dixebite. Di plana belaş de Claude destûrê dide yek girêdaneke taybet.",
+    "claudeFaqCan": "Bêyî hesab ew post û profîlên giştî dixwîne. Bi hesabê te ew dikare biweşîne, bersiv bide, peyaman bişîne, civat û bûyeran bi rê ve bibe, hejmarên te nîşan bide û di nav sînorê rojane yê ku tu hildibijêrî de bi tokenên te bide. Tu her destûrê hildibijêrî û dikarî her dem biqedînî.",
+    "claudeDescription": "Riftn bi klîkekê li Claude zêde bike. Post û profîlan bixwîne, an têkeve da ku ji sohbeta xwe biweşînî, peyaman bişînî, hejmarên xwe bibînî û bi tokenan bidî."
   },
   "badgeLadder": {},
   "postingAllowance": {
@@ -15557,7 +15948,7 @@
       "generic": "Tiştek çewt çû. Dîsa biceribîne."
     },
     "names": {
-      "riftn-reactions": "Reaksiyonên Riftn",
+      "riftn-reactions": "Bertekên Riftn",
       "riftn-moves": "Tevgerên Riftn",
       "love-and-magic": "Evîn û Sêhr",
       "snack-bar": "Bufeya Xwarinê",
@@ -15576,7 +15967,7 @@
       "game-day": "Roja Lîstikê",
       "space-trip": "Gera Fezayê",
       "pet-parade": "Defîleya Heywanên Malê",
-      "big-reactions": "Reaksiyonên Mezin"
+      "big-reactions": "Bertekên Mezin"
     }
   },
   "multiPost": {
@@ -15593,7 +15984,7 @@
     "connectedHeading": "Hesabên girêdayî",
     "noAccounts": "Hîn tu hesab nehatine girêdan.",
     "connectMore": "Platformekê zêde bike",
-    "connect": "Girê bide",
+    "connect": "Girêde",
     "connectedLabel": "Girêdayî",
     "disconnect": "Girêdanê qut bike",
     "disconnected": "Girêdana hesabê hat qutkirin",
@@ -15808,14 +16199,14 @@
       "cardPreview": "Girêdana te di herikê de çawa xuya dike",
       "open": "Vekirî",
       "ownershipTitle": "Îspat bike ku domain ya te ye",
-      "ownershipBody": "Carekê bi berîka xwe ya Riftn îmze bike û encamê têxe dehub.json a xwe. Ew sepanê bi hesabê te ve girê dide, da ku dravdan û nirxandin bigihîjin te.",
+      "ownershipBody": "Carekê bi berîka xwe ya Riftn îmze bike û encamê têxe riftn.json a xwe. Ew sepanê bi hesabê te ve girê dide, da ku dravdan û nirxandin bigihîjin te.",
       "signFor": "Ji bo {{domain}} îmze bike",
       "signNeedsUrl": "Navnîşana sepana xwe li jor binivîse",
       "signFailed": "Îmzekirin temam nebû.",
       "quickstartTitle": "Destpêka bilez",
       "quickstartBody": "SDK-ê li rûpela xwe zêde bike û gava ekrana te ya yekem xuya bû ready() bang bike.",
       "manifestTitle": "Manîfest",
-      "manifestBody": "Vê li /.well-known/dehub.json li ser domaina sepana xwe pêşkêş bike. Jixwe farcaster.json a te heye? Em wê jî dixwînin.",
+      "manifestBody": "Vê li /.well-known/riftn.json li ser domaina sepana xwe pêşkêş bike. Jixwe farcaster.json a te heye? Em wê jî dixwînin.",
       "embedTitle": "Karta herikê",
       "embedBody": "Vê etîketê li her rûpelekê zêde bike, û girêdana wê rûpelê wek kartekê bi bişkokekê xuya dibe ku sepana te li wir vedike.",
       "verifyTitle": "Bi Riftn têkeve, li ser serverê xwe",
@@ -15835,7 +16226,7 @@
       "notifyKey": "Mifteya agahdariyê",
       "notifyKeyOnce": "Mifteya nû ya agahdariyê ji bo {{name}}. Niha kopî bike: tenê carekê tê nîşandan, û çêkirina yeke din wê diguherîne.",
       "payTitle": "Dravdanan bistîne",
-      "payBody": "pay() ji bikarhêner dixwaze ku token ji te re bişîne, rasterast bo berîka ku dehub.json a te îmze kiriye. Berî ku tu tiştekî radest bikî, wergirtinameyê li ser serverê xwe kontrol bike.",
+      "payBody": "pay() ji bikarhêner dixwaze ku token ji te re bişîne, rasterast bo berîka ku riftn.json a te îmze kiriye. Berî ku tu tiştekî radest bikî, wergirtinameyê li ser serverê xwe kontrol bike.",
       "notifyTitle": "Agahdariyan bişîne",
       "notifyBody": "Bikarhênerên ku sepana te zêde dikin, dikarin ji serverê te bi mifteya te ya agahdariyê agahdar bibin. Ne pêwîst e tu ji bo her bikarhênerekî token tomar bikî.",
       "rankTitle": "Firoşgeh çawa sepanan rêz dike",
@@ -17402,7 +17793,7 @@
     "beb497b64cad": "Civakî û herik",
     "beba774c16f6": "Materyalên PBR bi rêkûpêk bersivê didin ronahiya dîmenê",
     "becca700f302": "\"{{value1}}\" betal bikî? Girêdan êdî naxebite.",
-    "bf206a215a1f": "Rakirina reaksiyonê bi ser neket",
+    "bf206a215a1f": "Rakirina bertekê bi ser neket",
     "bf38732f4aad": "Ew girêdana vexwendinê tune ye",
     "bf4009809984": "Temaşevan bi piranî civaka Hive ya heyî ne",
     "bf754664571e": "Claude bi Riftn re dikare çi bike?",
@@ -18647,7 +19038,7 @@
     "bc1b88907d3b": "Deng",
     "ad17a742ccdb": "/xulek",
     "2a7dfeb2f2b0": "Radyo",
-    "8a7ede6b5f07": "Reaksiyon",
+    "8a7ede6b5f07": "Bertek",
     "1cfb0bd9a2d1": "Şîretên kurt",
     "93534e3e8a8d": "Menû",
     "7b97685eb19d": "Avatarên zindî",
@@ -19865,7 +20256,7 @@
     "f59dcbd274a8": "Şandina GIF bi ser neket",
     "d05e07b7c14e": "Bermayî",
     "52c8c11f7fa2": "Mezin dibe",
-    "460b3a7da007": "Sohbet",
+    "460b3a7da007": "Gotûbêj",
     "fa51fd49abf6": "e",
     "ba78973ddcf9": "in",
     "5430eeed859c": "nenas",
@@ -20428,7 +20819,7 @@
     "02693d5af964": "Radyal",
     "fc457d42d767": "Spektrum",
     "90fade6fb78e": "Neynik",
-    "f7a403c6cdf3": "Nebz",
+    "f7a403c6cdf3": "Nabz",
     "5dd6e0396c9d": "Rûerd",
     "8483460e43ab": "Gog",
     "35045eff549e": "Kaxez",
@@ -20455,7 +20846,7 @@
     "e89a5aa77401": "Şerîta mirekebê",
     "875af21cd687": "Gulberroj",
     "582d4e5cca35": "Vînîl",
-    "e9de098c7733": "Aurora",
+    "e9de098c7733": "Awrora",
     "3a6174a5da6d": "Xetên çiyayan",
     "588f38117a46": "Ava Rawestiyayî",
     "a30f6a02eaa2": "Perperok",
@@ -22075,7 +22466,7 @@
     },
     "pageTitle": "Bertekên li ser {{title}} | Riftn",
     "pageDescription": "Li Riftn temaşe bike ka afirîner çawa bertekê didin “{{title}}” ya {{creator}}, tomarkirî û zindî.",
-    "heading": "Reaksiyon",
+    "heading": "Bertek",
     "empty": "Hêj bertek tune.",
     "more": "Zêdetir nîşan bide",
     "wasLive": "Zindî bû",
@@ -22363,7 +22754,7 @@
     "disconnected": "GitHub dereng bûye.",
     "taken": "Evîfa GitHubê li ser profilek din ê Riftnê ye.",
     "failed": "Nekare GitHubê ve. Lêgerîn bikin.",
-    "connect": "Girê bide",
+    "connect": "Girêde",
     "disconnect": "Hevqetandin"
   },
   "mcpKeys": {
@@ -22688,7 +23079,7 @@
       "feeds": "Hilbijartina lîsteyê",
       "search": "Dîtina naverok û mirovan",
       "hashtags": "Hashtag",
-      "reactions": "Reaksiyon û nerazîbûn",
+      "reactions": "Bertek û nerazîbûn",
       "drafts": "Pêşnivîsên postê",
       "scheduled": "Weşandina plankirî",
       "translate": "Wergera postê",
@@ -22739,7 +23130,7 @@
       "voice-notes": "Peyamên dengî",
       "chat-polls": "Pirsên dengdanê di gotûbêjan de",
       "calls": "Bangên dengî û vîdyoyî",
-      "chat-reactions": "Bersiv û reaksiyonên peyaman",
+      "chat-reactions": "Bersiv û bertekên peyaman",
       "packs": "Pakêtên emojî û stîkerên afirîneran",
       "generate-image": "Afirandina wêneyan",
       "generate-video": "Afirandina vîdyoyan",
@@ -22842,7 +23233,7 @@
       "new-members": "Dîtina endamên nû",
       "comment-pins": "Sabîtkirina şîroveya postê xwe",
       "author-threads": "Têlên nivîskarên girêdayî",
-      "comment-reactions": "Reaksiyonên şîroveyan û hejmarên wan",
+      "comment-reactions": "Bertekên şîroveyan û hejmarên wan",
       "common-ground": "Nîqaşên Zemîna Hevpar",
       "comment-coach": "Alîkariya nivîsandina şîroveyan",
       "comment-reports": "Ragihandina şîroveyên takekesî",
@@ -24551,7 +24942,9 @@
       "feeding": "Temaşevanan dikarin wê bi xalanên kanalê têr bikin.",
       "cost": "Xalên her xwarinekê",
       "rules": "Her temaşevan dikare rojê heta 20 xwarinan bide wî. Xal xwedî nirxê pereyî nînin.",
-      "feeders": "Yê herî zêde têr kiriye"
+      "feeders": "Yê herî zêde têr kiriye",
+      "showInObs": "Di OBS de nîşan bide",
+      "showInObsHint": "Ji bo weşanên malperên din. Li Riftn dê temaşevan wê du caran bibînin."
     },
     "chat": {
       "open": "{{pet}}, heywanê {{stage}}",
@@ -24568,7 +24961,42 @@
     "chatToday": "Xwarinên chatê yên îro: {{done}} ji {{cap}}",
     "postFedOwn": "Ji hêla posta te ya îro ve hat têrkirin",
     "postFed": "Ji hêla posta îro ve hat têrkirin",
-    "postHint": "Posta te ya yekem a îro xwarineke mezin e"
+    "postHint": "Posta te ya yekem a îro xwarineke mezin e",
+    "egg": {
+      "choose": "Hêkekê hilbijêre",
+      "path": "Ew çawa mezin dibe",
+      "dragon": "Hêka pizotê",
+      "dragonGrows": "Dibe ejdeha",
+      "serpent": "Hêka pêlê",
+      "serpentGrows": "Dibe marê deryayê",
+      "wolf": "Hêka stêrkê",
+      "wolfGrows": "Dibe gurê bahozê"
+    },
+    "look": {
+      "dragon": "Ejdeha",
+      "serpent": "Marê deryayê",
+      "wolf": "Gurê bahozê"
+    },
+    "change": {
+      "title": "Wê bike tiştekî nû",
+      "hint": "Tu dikarî vê carekê bikî. Nav, xwarin û qonaxa wê dimînin.",
+      "button": "Biguherîne",
+      "done": "Xuyabûna {{pet}} nû bû"
+    },
+    "free": "Belaş",
+    "invite": {
+      "title": "Heywanekî bînî?",
+      "bring": "Bîne",
+      "showTitle": "{{pet}} di vê weşanê de were nîşandan?",
+      "show": "Nîşan bide",
+      "notNow": "Ne niha",
+      "done": "{{pet}} dê di weşana te de be"
+    },
+    "treatBy": "{{name}} xwarinek da {{pet}}",
+    "mealBy": "Diyariya {{name}} ji bo {{pet}} xwarineke mezin e",
+    "grew": "{{pet}} mezin bû: {{stage}}",
+    "hatchedLive": "{{pet}} ji hêkê derket!",
+    "topToday": "Yên ku îro herî zêde xwarin dan"
   },
   "dmTranslateTo": {
     "short": "Ziman",
@@ -24693,6 +25121,7 @@
     }
   },
   "collect": {
+    "fullNft": "NFT-ya tevahî",
     "editionSummary": "{{copies}} nusxe · {{royalty}} ji firotina ji nû ve",
     "editionTitle": "Nusxe û mafên telîfê",
     "copiesLabel": "Çend nusxe",
@@ -24714,6 +25143,7 @@
     "auctionChip": "Mezad",
     "floor": "Ji {{price}}",
     "oneOfOne": "1 ji 1",
+    "noBuyersYet": "Hê kesî ev nekiriye",
     "copiesPill": "{{copies}} nusxe",
     "endsInShort": "{{time}} maye",
     "auctionEnded": "Qediya",
@@ -25019,7 +25449,7 @@
       "approve": "Nivîsên pêşnûmeyê pejirîne",
       "edit": "Nivîsan biguherîne",
       "delete": "Nivîsan jê bibe",
-      "engage": "Bersiv bide û reaksiyon nîşan bide",
+      "engage": "Bersiv bide û bertek nîşan bide",
       "dms": "Peyam",
       "live": "Biçin zindî",
       "profile": "Profîlê biguherîne",
@@ -25137,7 +25567,18 @@
     "setsTitle": "Kom",
     "trade": "Bazirganî",
     "missingCard": "Di komê de kêm e",
-    "sortNewest": "Herî nû"
+    "sortNewest": "Herî nû",
+    "sortRarest": "Yên herî kêmpeyda",
+    "hiddenListFull": "Lîsteya te ya veşartî tijî ye. Pêşî hin postan vegerîne.",
+    "removeFromList": "Ji lîsteyê derxe",
+    "removeFromListHint": "Wê ji profîla te vedişêre. Ew hê jî ya te ye.",
+    "showOnList": "Di lîsteya min de nîşan bide",
+    "removedFromList": "Ji lîsteya te hat derxistin",
+    "backOnList": "Dîsa di lîsteya te de ye",
+    "listSaveFailed": "Ew nehat tomarkirin. Dîsa biceribîne.",
+    "hideRemoved": "Kartên derxistî veşêre",
+    "showRemoved_one": "{{value}} yên derxistî nîşan bide",
+    "showRemoved_other": "{{value}} yên derxistî nîşan bide"
   },
   "chatMedia": {
     "title": "Medya ya chatê",
@@ -25244,6 +25685,7 @@
     "seoDescription": "Bi ETH, USDC, BTC, SOL û pereyên din ên piştgirîkirî Tokenên Riftn bikirin. Token rasterast di balansa we ya Riftn de tên tomar kirin."
   },
   "statsGrowth": {
+    "peopleToday": "Kesên ku îro beşdar bûne: {{value}}",
     "boardTitle": "Mîsyonên civakê",
     "stage": "Armanc {{n}} ji {{total}}",
     "timeLeft": {
@@ -25289,12 +25731,14 @@
     "json": "JSONa Civakê",
     "footer": "Dîmena civakê · {{time}} · Her hûrdemê nû dibe. Îro qismî ye. Hejmara armancên çalak tenê bikarhênerên tomarkirî dihesibîne. Dibe ku dîmenên dîrokî ji nîvê şevê pêşdetir bin. Stûnên çalakiya CSV texmînên derveyî jî dihewînin.",
     "goals": {
+      "interactions": "Têkiliyên watedar",
       "agents": "Ajantên AI yên çalak",
       "activeDaily": "Bikarhênerên çalak ên rojane",
       "registered": "Endamên qeydkirî",
       "activeMonthly": "Bikarhênerên mehane yên çalak"
     },
     "periods": {
+      "interactions": "Ev meh",
       "agents": "30 rojên dawî",
       "activeDaily": "Heta niha îro",
       "registered": "Hesabên heyî, ji bilî bingeha kevnar",
@@ -25515,6 +25959,7 @@
     "tips": "Bahşîş"
   },
   "fractionHistory": {
+    "untrackedCopies": "Li derveyî Riftn hatine veguhestin: {{formatted}}",
     "creator": "Afirîner"
   },
   "market": {
@@ -25524,7 +25969,8 @@
   },
   "gpuPage": {
     "hours": "Saet",
-    "jobRunning": "Dixebite"
+    "jobRunning": "Dixebite",
+    "connect": "Girêde"
   },
   "supporters": {
     "tab": "Piştgir",
@@ -25612,5 +26058,217 @@
     "busy": "Jêrnivîs niha mijûl in. Paşê dîsa biceribîne.",
     "over": "Dema te ya jêrnivîsan qediya.",
     "payFailed": "Dravdan pêk nehat. Dîsa biceribîne."
+  },
+  "meetPeople": {
+    "title": "Mirovan nas bike",
+    "seoTitle": "Li Riftn mirovan nas bike",
+    "seoDescription": "Silavê li endamên nû bike û kesên ku ji heman tiştan hez dikin bibîne. Ji bo şopandinê ber bi rastê, ji bo derbaskirinê ber bi çepê bikişîne.",
+    "joined": "Tevlî bû: {{when}}",
+    "sameTaste": "Ji heman postan hez dike",
+    "follow": "Bişopîne",
+    "skip": "Derbas bike",
+    "done": "Te niha her kes nas kir",
+    "again": "Kesên derbaskirî nîşan bide"
+  },
+  "square": {
+    "chat": "Gotûbêj"
+  },
+  "plugIn": {
+    "title": "Riftn bi AI ya xwe ve girêde",
+    "may": "{{app}} dikare çi bike",
+    "connect": "Girêde",
+    "connectApp": "{{app}} Girêde",
+    "disconnectApp": "Girêdana {{app}} rake",
+    "disconnectAsk": "Girêdana {{app}} were rakirin?",
+    "account": "Hesabê xwe û hejmaran bibîne",
+    "post": "Post bike, asteng bike û profîla xwe sererast bike",
+    "spentOf": "Îro {{spent}} ji {{limit}}",
+    "notInChatgpt": "Ne di ChatGPT de",
+    "onComputer": "Li ser komputerê",
+    "copyLink": "Girêdanê ji bo komputera xwe kopî bike",
+    "already": "Jixwe girêdayî ye?",
+    "ask": "Tiştên ku divê bipirsî",
+    "keys": "Mifteyên kesane yên botan",
+    "other": "Sepaneke din bi kar bîne",
+    "help": "Tiştekî naxebite?",
+    "address": "Navnîşana ku divê di sepanê de bê danîn",
+    "nothingYet": "Hêj tiştek tune."
+  },
+  "shortStory": {
+    "title": "Çîroka kurt",
+    "about": "Çîroka te li ser çi ye?",
+    "kind": "Cure",
+    "length": "Dirêjahî",
+    "toldBy": "Kî vedibêje",
+    "character": "Kesek ji çîrokê",
+    "narrator": "Vebêjerek",
+    "bedtime": "Berî xewê",
+    "write": "Çîroka min binivîse",
+    "writing": "Tê nivîsandin",
+    "writingPart": "{{part}} ji {{total}} tê nivîsandin",
+    "cover": "Bergekê çêke",
+    "failed": "Ev çîrok nehat nivîsandin. Peyvên din biceribîne.",
+    "unfinished": "Çîrok zû rawestiya. Xwe temam bike an ji nû ve binivîse."
+  },
+  "ringtone": {
+    "title": "Zengila bangê",
+    "desc": "Dengê banga ku tê, li ser vê amûrê",
+    "phone": "Zengila telefona min",
+    "phoneHint": "Dengê ku jixwe di telefona te de heye bi kar tîne",
+    "openOnly": "Dema Riftn vekirî ye, zengil dike",
+    "upload": "Dengê xwe bar bike",
+    "make": "Zengilekê çêbike",
+    "mySound": "Dengê min",
+    "riftnMusic": "Muzîka Riftn",
+    "choose": "Pelekî deng hilbijêre",
+    "private": "Dengê te li ser vê amûrê dimîne. Kesek din nikare wê bibihîze.",
+    "searchMusic": "Li muzîka Riftn bigere",
+    "noMusic": "Stran nehatin dîtin",
+    "change": "Biguherîne",
+    "where": "Zengil ji ku dest pê dike",
+    "seconds": "{{total}} saniye",
+    "fadeIn": "Hêdî hêdî bilind bibe",
+    "vibrate": "Her weha bilerizîne",
+    "use": "Wekî zengila min bi kar bîne",
+    "failed": "Ev deng nehat bikaranîn. Yekî din biceribîne.",
+    "tooBig": "Dengekî ji {{max}} MB û {{minutes}} deqeyan kêmtir hilbijêre.",
+    "play": "{{name}} lê bide",
+    "stop": "{{name}} rawestîne",
+    "tones": {
+      "aurora": "Awrora",
+      "nightDrive": "Ajotina şevê",
+      "marimba": "Marîmba",
+      "softBells": "Zengilên nerm",
+      "retroPhone": "Telefona kevnare",
+      "pulse": "Nabz",
+      "harbour": "Bender",
+      "sunrise": "Hilatina rojê",
+      "arcade": "Salona lîstikan",
+      "raindrops": "Dilopên baranê",
+      "musicBox": "Qutiya muzîkê",
+      "riftn": "Riftn"
+    }
+  },
+  "downloads": {
+    "title": "Daxistin",
+    "saving_one": "{{count}} tê tomarkirin",
+    "saving_other": "{{count}} tê tomarkirin",
+    "savingWaiting": "{{saving}} tê tomarkirin · {{waiting}} li bendê ne",
+    "doneStatus": "Qediya",
+    "failedStatus_one": "{{count}} bi ser neketin",
+    "failedStatus_other": "{{count}} bi ser neketin",
+    "close": "Daxistinan bigire",
+    "cancel": "Daxistinê betal bike",
+    "open": "Veke",
+    "retry": "Dîsa biceribîne",
+    "waiting": "Li bendê ye",
+    "preparing": "Tê amadekirin",
+    "sizeOf": "{{received}} ji {{total}} MB",
+    "secondsLeft": "{{seconds}} saniye man",
+    "minutesLeft": "{{minutes}} deqe man",
+    "savedTo": "Di daxistinan de hat tomarkirin",
+    "savedSize": "Di daxistinan de hat tomarkirin · {{size}} MB",
+    "lostAt": "Girêdan li {{percent}}% qut bû",
+    "failed": "Vîdyo nehat tomarkirin",
+    "savingTitle": "“{{title}}” tê tomarkirin",
+    "preparingTitle": "“{{title}}” tê amadekirin",
+    "savingMany_one": "{{count}} vîdyo tê tomarkirin · {{left}} maye",
+    "savingMany_other": "{{count}} vîdyo tên tomarkirin · {{left}} maye",
+    "showAll": "Hemû daxistinan nîşan bide"
+  },
+  "callList": {
+    "chosen": "Tenê kesên ku ez hildibijêrim",
+    "total": "{{total}} hatin hilbijartin",
+    "heading": "Kesên ku min hilbijartin",
+    "search": "Li kesan bigere û lê zêde bike",
+    "empty": "Hê kes nikare li te bigere. Li kesekî bigere û lê zêde bike.",
+    "add": "Lê zêde bike",
+    "remove": "{{name}} derxe",
+    "failed": "Lîsteya te nehat nûvekirin. Dîsa biceribîne."
+  },
+  "videoSet": {
+    "max": "Heta {{n}} vîdyo di postekê de",
+    "uploading": "Vîdyo {{n}} ji {{total}} tê barkirin",
+    "order": "Mirov vîdyoyên te bi vê rêzê dibînin",
+    "addMore": "Heta {{n}} vîdyoyên din li vê postê zêde bike",
+    "remove": "Vê vîdyoyê derxe",
+    "earlier": "Zûtir nîşan bide",
+    "later": "Derengtir nîşan bide",
+    "add": "Vîdyo",
+    "previous": "Vîdyoya berê",
+    "next": "Vîdyoya din",
+    "nOfTotal": "Vîdyo {{n}} ji {{total}}"
+  },
+  "inviteClaim": {
+    "title": "Koda vexwendinê ya te heye?",
+    "body": "Heke kesekî tu vexwendî, kod an girêdana wî/wê lê zêde bike da ku jê re were hesibandin. Tu dikarî vê di 7 rojên pêşîn de bikî.",
+    "placeholder": "Kod an girêdana vexwendinê",
+    "add": "Lê zêde bike",
+    "done": "Qediya. Niha ji vexwînerê te re tê hesibandin.",
+    "unknown": "Ew kod tune ye. Kontrol bike û dîsa biceribîne.",
+    "tooOld": "Kodên vexwendinê tenê di 7 rojên pêşîn de tên zêdekirin.",
+    "already": "Jixwe vexwînerekî te heye.",
+    "own": "Ew koda te bi xwe ye.",
+    "failed": "Kod nehat zêdekirin. Dîsa biceribîne.",
+    "hide": "Veşêre"
+  },
+  "coHost": {
+    "title": "Hevmêvandar",
+    "pending": "Hevmêvandar, daxwaz an vexwendin li bendê ne"
+  },
+  "topUp": {
+    "short": "{{amount}} token kêm in",
+    "needs": "{{amount}} hewce ye",
+    "left": "Piştî vê dimîne",
+    "add": "{{amount}} bi {{price}} lê zêde bike û çêbike",
+    "gap": "Tenê {{amount}} bi rêyeke din bide, nêzîkî {{price}}",
+    "gapTitle": "{{amount}} ya kêm bide",
+    "gapNote": "Pereyekî dîjîtal ê ku li cem te heye hilbijêre. Ew ya kêm dide, paşê afirandina te dest pê dike.",
+    "smaller": "Bi {{amount}} yên ku te hene çêbike",
+    "smallerTitle": "Bi {{amount}} tokenan çêbike",
+    "keep": "Token lê zêde bike û {{model}} bihêle",
+    "seconds": "{{amount}} saniye",
+    "back": "Vegere û çêbike"
+  },
+  "creatorTip": {
+    "title": "Şîreta te ya vê hefteyê",
+    "setting": "Şîretên ji bo afirîneran",
+    "why": "Binêre çima",
+    "fewer": "Şîretên kêmtir",
+    "monthly": "Mehê carekê",
+    "off": "Şîretan bigire",
+    "how": "Dîtinên asayî yên her postê, ji postên te yên dawî.",
+    "side": "{{views}} dîtin · {{posts}} post",
+    "group": {
+      "short": "Vîdyoyên ji 30 saniyeyan kurttir",
+      "long": "Vîdyoyên dirêjtir",
+      "photos": "Wêne",
+      "videos": "Vîdyo",
+      "morning": "Postên sibehê",
+      "afternoon": "Postên piştî nîvro",
+      "evening": "Postên êvarê",
+      "night": "Postên şevê",
+      "otherTimes": "Demên din"
+    },
+    "head": {
+      "short": "Vîdyoyên te yên ji 30 saniyeyan kurttir {{times}} caran ji yên dirêjtir zêdetir tên dîtin.",
+      "long": "Vîdyoyên te yên ji 30 saniyeyan dirêjtir {{times}} caran ji yên kurttir zêdetir tên dîtin.",
+      "photos": "Wêneyên te {{times}} caran ji vîdyoyên te zêdetir tên dîtin.",
+      "videos": "Vîdyoyên te {{times}} caran ji wêneyên te zêdetir tên dîtin.",
+      "morning": "Tiştên ku tu sibehê diweşînî {{times}} caran zêdetir tên dîtin.",
+      "afternoon": "Tiştên ku tu piştî nîvro diweşînî {{times}} caran zêdetir tên dîtin.",
+      "evening": "Tiştên ku tu êvarê diweşînî {{times}} caran zêdetir tên dîtin.",
+      "night": "Tiştên ku tu şevê diweşînî {{times}} caran zêdetir tên dîtin."
+    },
+    "try": {
+      "short": "Ya din kurt bibire û biceribîne.",
+      "long": "Bila ya din hinekî dirêjtir be.",
+      "photos": "Niha wêneyekî biweşîne.",
+      "videos": "Ya din wekî vîdyo bikişîne.",
+      "morning": "Ya din berî nîvro biweşîne.",
+      "afternoon": "Ya din piştî firavînê biweşîne.",
+      "evening": "Ya din piştî şîvê biweşîne.",
+      "night": "Ya din dereng biweşîne."
+    }
   }
 }

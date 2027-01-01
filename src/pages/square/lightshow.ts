@@ -118,10 +118,10 @@ export function lightshow(light: Lights, hall: number) {
     get on() { return show.y > 0.3; },
     /** Seconds into the one that is on, for its tune. There is none while somebody has the word. */
     get into() { return on && !spoken ? show.x : null; },
-    step(now: number, dt: number, hosting: boolean) {
+    step(now: number, dt: number, hosting: boolean, dark = 0) {
       const every = hosting ? SELDOM : EVERY, into = now / 1000 % every; spoken = hosting; on = into < LONG;
       power += ((on ? 1 : 0) - power) * (1 - Math.exp(-1.6 * dt)); if (!on && power < 0.004) power = 0;
-      show.set(on ? into : Math.min(show.x + dt, LONG + 9), power * T.MathUtils.smoothstep(LONG - show.x, 0, 1.2), power, (which = Math.floor(now / 1000 / EVERY)) % 5);
+      show.set(on ? into : Math.min(show.x + dt, LONG + 9), power * T.MathUtils.smoothstep(LONG - show.x, 0, 1.2), Math.max(power, dark), (which = Math.floor(now / 1000 / EVERY)) % 5);
       // Whoever asked for less motion sees it on the building alone, without searchlights or a square that pulses along.
       beams.visible = !calm && show.y > 0.002;
       // Some of it falls back on the square.

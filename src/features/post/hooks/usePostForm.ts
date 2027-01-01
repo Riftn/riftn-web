@@ -77,6 +77,8 @@ import type { TextPost, ImagePost, VideoItem } from '@/types/feed.types';
 import type { DeHubNFT, PostVisibility, QuotePolicy, ReplyPolicy } from '@/lib/api/dehub/types';
 import { getDefaultLicense, type PostLicense } from '@/lib/post-license';
 import { getDefaultVisibility } from '@/lib/post-visibility';
+import { readGroups } from '@/lib/follow-groups';
+import { listReach, NO_LISTS, type ListAudience } from '@/lib/post-lists';
 import { addedAsIs, type PostFileDraft } from '@/lib/api/dehub/post-files';
 import type { PostChainId } from '@/components/app/ChainSelector';
 import { normalizeCategoryList } from '@/lib/category-names';
@@ -325,6 +327,10 @@ export function usePostForm(
   // (Settings > Privacy), read fresh so a change there reaches an open composer.
   const [visibilityChoice, setVisibility] = useState<PostVisibility | null>(null);
   const visibility: PostVisibility = visibilityChoice ?? getDefaultVisibility(user?.customs as Record<string, unknown> | undefined);
+  // With 'lists': which ones, and who is left out.
+  const [listAudience, setListAudience] = useState<ListAudience>(NO_LISTS);
+  // Subscriber group chats a subscribers-only post is also sent to, ticked each time.
+  const [shareGroups, setShareGroups] = useState<string[]>([]);
   const [isEnhancing, setIsEnhancing] = useState(false);
   // AI menu > Translate: what the draft said before, kept so it can be undone
   // until the post goes out or the writer types over the translation.
@@ -1396,6 +1402,8 @@ export function usePostForm(
     setLicense(null);
     setStitchPolicy(null);
     setVisibility(null);
+    setListAudience(NO_LISTS);
+    setShareGroups([]);
     setScheduledDate(null);
     setDripGap(null);
     setTitleText.complete(titleText, '');
@@ -1478,6 +1486,8 @@ export function usePostForm(
         shopLinks,
         shopListingIds,
         visibility,
+        listAudience: visibility === 'lists' ? listAudience : undefined,
+        shareGroups: isSubscribersOnly && shareGroups.length ? shareGroups : undefined,
         contentWarning,
         quotePolicy,
         replyPolicy,
@@ -1524,7 +1534,7 @@ export function usePostForm(
     isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency, isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal,
     w2eCurrency, isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll, postFile,
     scheduledDate, chainId, shopLinks, shopListingIds,
-    visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice, quotedPost]);
+    visibility, listAudience, shareGroups, contentWarning, quotePolicy, replyPolicy, licenseChoice, quotedPost]);
 
   const loadDraft = useCallback((draft: Draft) => {
     setText(draft.text);
@@ -1543,6 +1553,7 @@ export function usePostForm(
     if (p.isMature !== undefined) setIsMature(p.isMature);
     if (p.isForKids !== undefined) setIsForKids(p.isForKids);
     if (p.isSubscribersOnly !== undefined) setIsSubscribersOnly(p.isSubscribersOnly);
+    setShareGroups(p.shareGroups ?? []);
     if (p.isPPV !== undefined) setIsPPV(p.isPPV);
     if (p.ppvAmount !== undefined) setPpvAmount(p.ppvAmount);
     setPpvPreviewSeconds(p.ppvPreviewSeconds ?? '');
@@ -1562,7 +1573,10 @@ export function usePostForm(
     if (p.postFile !== undefined) setPostFile(p.postFile ?? null);
     if (p.shopLinks !== undefined) setShopLinks(p.shopLinks as ShopLink[]);
     if (p.shopListingIds !== undefined) setShopListingIds(p.shopListingIds);
-    if (p.visibility !== undefined) setVisibility(p.visibility);
+    if (p.visibility !== undefined) {
+      setVisibility(p.visibility);
+      setListAudience(p.listAudience ?? NO_LISTS);
+    }
     if (p.contentWarning !== undefined) setContentWarning(p.contentWarning);
     if (p.quotePolicy !== undefined) setQuotePolicy(p.quotePolicy);
     if (p.replyPolicy !== undefined) setReplyPolicy(p.replyPolicy);
@@ -1713,6 +1727,11 @@ export function usePostForm(
     // refuses one without (VISIBILITY_NEEDS_MENTION); say so before uploading.
     if (visibility === 'direct' && !liveMode && !/@[a-zA-Z0-9_]{1,30}\b/.test(text)) {
       toast.error(t('postVisibility.needsMention'));
+      return;
+    }
+    const listPeople = visibility === 'lists' && !liveMode ? listReach(listAudience, readGroups(), user?.address) : undefined;
+    if (listPeople && !listPeople.length) {
+      toast.error(t('postVisibility.needsPeople', 'Pick a list with someone on it'));
       return;
     }
 
@@ -2283,6 +2302,7 @@ export function usePostForm(
         license: liveMode ? undefined : license,
         postFile: sentFile,
         visibility: liveMode ? undefined : visibility,
+        audience: listPeople,
       };
       const uploadWithFile = (percent: number) => setUploadProgress(Math.round(percent * 0.6)); // XHR bytes map to 0-60%
 
@@ -2437,6 +2457,7 @@ export function usePostForm(
         throw new Error('Invalid response from backend - missing token ID');
       }
       onPosted?.(String(mintResponse.createdTokenId));
+      void queryClient?.invalidateQueries({ queryKey: ['community-feed'] });
       // Hold the bounty from the in-app balance. The server reads the reward
       // and the number of people from the post, and switches the bounty off
       // on the post if it can't be paid, so a failure here keeps the post.
@@ -2454,6 +2475,24 @@ export function usePostForm(
       if (stitchPolicy && postType === 'video' && !mintResponse.duplicate) {
         void saveRemixSettings({ tokenId: String(mintResponse.createdTokenId), allowStitch: stitchPolicy }).catch(() => {
           toast.error(_copy("remixLinks.stitch.settingFailed", { defaultValue: "Your post is up, but its stitch setting was not saved. Change it from Edit post." }));
+        });
+      }
+
+      // Not for a post that waits for its time: the link would open nothing yet.
+      if (isSubscribersOnly && shareGroups.length && user?.address && !mintResponse.duplicate && !scheduledDate) {
+        const missed = () => toast.error(_copy('subscriptions.groupsMissed', { defaultValue: 'Not sent to every group. Share it from the post.' }));
+        if (mintResponse.scheduled) missed();
+        else void import('../lib/share-to-groups')
+          .then(m => m.sharePostToGroups(mintResponse.createdTokenId, shareGroups, user))
+          .then(ok => { if (!ok) missed(); })
+          .catch(missed);
+      }
+
+      // The other covers and title go up once there is a post to try them on.
+      const coverTest = postType === 'video' && !mintResponse.duplicate ? media.find(m => m.type === 'video')?.coverTest : undefined;
+      if (coverTest) {
+        void import('../lib/cover-test').then(m => m.sendCoverTest(mintResponse.createdTokenId, coverTest, submittedTitle)).catch(() => {
+          toast.error(_copy('postTest.notStarted', { defaultValue: 'Your post is up, but the cover and title test did not start.' }));
         });
       }
 
@@ -3039,6 +3078,7 @@ export function usePostForm(
           streamId: String(provisioned._id),
           playbackId: provisioned.playbackId,
           provider: provisioned.provider,
+          whole: effectiveShouldMint,
         });
         return;
       }
@@ -3223,7 +3263,7 @@ export function usePostForm(
     effectiveShouldMint, appBounty, queryClient, t, mintFee, mintStorage, isMature, isForKids,
     selectedCategory, shopLinks, shopListingIds, myPlanIds,
     postQuota?.outstandingDhb, refreshPostQuota, onLiveStreamReady,
-    isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, license, visibility, stitchPolicy,
+    isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, license, visibility, listAudience, shareGroups, stitchPolicy,
     _copy,
   ]);
 
@@ -3275,6 +3315,8 @@ export function usePostForm(
       license,
       stitchPolicy,
       visibility,
+      listAudience,
+      shareGroups,
       isEnhancing,
       translatedDraft,
       isPosting,
@@ -3331,6 +3373,8 @@ export function usePostForm(
       setStitchPolicy,
       setReplyPolicy,
       setVisibility,
+      setListAudience,
+      setShareGroups,
       handleImageSelect,
       addImageFiles: processImageFiles,
       handleVideoSelect,

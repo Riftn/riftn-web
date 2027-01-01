@@ -1,5 +1,5 @@
 import { tapVibrate } from '@/lib/tap-vibration';
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useContext, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -21,7 +21,8 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import type { MenuLayout } from '@/lib/menu-layout';
 import type { NavItem } from '@/types/app.types';
 import { MobileMenuGrid, menuIconKey, useMenuReset } from './MobileMenuGrid';
-import { defaultMenuGroupOf, MENU_GROUPS, type MenuGroup } from './menu-groups';
+import { isLineMenu } from './nav-icon-keys';
+import { MENU_GROUPS, MenuHomeContext, type MenuGroup } from './menu-groups';
 
 const FanBadgeEntry = lazy(() => import('@/components/app/fan-badge/FanBadgeEntry').then((m) => ({ default: m.FanBadgeEntry })));
 
@@ -146,7 +147,7 @@ export function MobileMenuLayout({
                     const key = menuIconKey(item, themeChoice);
                     return key
                       ? <ThemedIcon key={item.label} icon={key} alt="" className="h-[20px] w-[20px] object-contain" loading="lazy" decoding="async" />
-                      : <span key={item.label} className="h-[20px] w-[20px]" />;
+                      : <span key={item.label} className="grid h-[20px] w-[20px] place-items-center text-zinc-200">{isLineMenu(themeChoice) && <item.icon className="size-4" strokeWidth={1.5} />}</span>;
                   })}
                 </span>
                 <span className="w-full truncate text-center text-[12px] font-bold leading-tight text-zinc-100">{t(group.labelKey, group.fallback)}</span>
@@ -204,6 +205,7 @@ function MenuEditActions({ groups }: { groups: MenuGroup[] }) {
   const { t } = useTranslation();
   const prefs = useUserPreferences();
   const { customised, reset } = useMenuReset();
+  const menuHomeOf = useContext(MenuHomeContext);
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const source = groups.find((group) => group.items.some((item) => navItemId(item) === selectedId));
@@ -212,7 +214,7 @@ function MenuEditActions({ groups }: { groups: MenuGroup[] }) {
 
   const move = (target: Exclude<MenuGroup['id'], 'favorites'>) => {
     if (!selected || !selectedId) return;
-    const moves = moveMenuTile(selectedId, target, defaultMenuGroupOf(selected) ?? 'riftn');
+    const moves = moveMenuTile(selectedId, target, menuHomeOf(selected) ?? 'riftn');
     if (moves) prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, moves);
     setOpen(false);
     setSelectedId(null);
@@ -379,6 +381,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
   const stripRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number; t: number; lastX: number; axis: 'x' | 'y' | null; width: number } | null>(null);
   const last = groups.length - 1;
+  const menuHomeOf = useContext(MenuHomeContext);
   const prefs = useUserPreferences();
 
   const place = (pos: number, animate: boolean) => {
@@ -435,7 +438,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
       // and is picked up there before the screen paints again.
       flushSync(() => {
         if (item) {
-          const moves = moveMenuTile(carry.id, target.id as Exclude<MenuGroup['id'], 'favorites'>, defaultMenuGroupOf(item) ?? 'riftn');
+          const moves = moveMenuTile(carry.id, target.id as Exclude<MenuGroup['id'], 'favorites'>, menuHomeOf(item) ?? 'riftn');
           if (moves) prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, moves);
         }
         go(to);
@@ -480,7 +483,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
       if (sliding.current) window.clearTimeout(sliding.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prefs, reduceMotion]);
+  }, [prefs, reduceMotion, menuHomeOf]);
 
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
@@ -616,7 +619,8 @@ interface MenuTabsProps {
 export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className }: MenuTabsProps) {
   const { t } = useTranslation();
   const { themeChoice } = useAppTheme();
-  const colourful = themeChoice === 'colourful';
+  // Colourful and Minimal: an icon over each word.
+  const iconTabs = themeChoice === 'colourful' || isLineMenu(themeChoice);
   // System (dark and light): the lit word gets a thin underline on the row's
   // bottom edge, like the profile tabs, instead of the glass box.
   const beam = themeChoice === 'system' || themeChoice === 'system-light';
@@ -687,7 +691,35 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
     const ro = new ResizeObserver(measure);
     ro.observe(row);
     return () => ro.disconnect();
-  }, [index, groups, rearranging, colourful]);
+  }, [index, groups, rearranging, iconTabs]);
+
+  // Mouse wheel over the row: one notch, one tab.
+  const wheelRef = useRef({ index, last: groups.length - 1, onTabChange });
+  wheelRef.current = { index, last: groups.length - 1, onTabChange };
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    let turned = 0;
+    let at = 0;
+    const onWheel = (event: WheelEvent) => {
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if (event.ctrlKey || !delta) return;
+      event.preventDefault();
+      // The tail of a trackpad swipe belongs to the step it already made.
+      if (event.timeStamp - at < 160) return;
+      turned = Math.sign(turned) === Math.sign(delta) ? turned + delta * (event.deltaMode ? 30 : 1) : delta * (event.deltaMode ? 30 : 1);
+      if (Math.abs(turned) < 40) return;
+      const now = wheelRef.current;
+      const next = Math.max(0, Math.min(now.last, now.index + Math.sign(turned)));
+      turned = 0;
+      at = event.timeStamp;
+      if (next === now.index) return;
+      setGlide(true);
+      now.onTabChange(next);
+    };
+    row.addEventListener('wheel', onWheel, { passive: false });
+    return () => row.removeEventListener('wheel', onWheel);
+  }, []);
 
   return (
     <div
@@ -730,7 +762,7 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
             className={cn(
               'relative z-[1] flex h-[34px] min-w-0 items-center justify-center whitespace-nowrap rounded-[9px] text-[13px] font-semibold transition-colors',
               // Favorites is a star, so six tabs still fit beside search on a phone.
-              group.id === 'favorites' ? 'flex-none px-2.5' : colourful ? 'flex-auto flex-col px-0.5' : 'flex-auto px-1.5',
+              group.id === 'favorites' ? 'flex-none px-2.5' : iconTabs ? 'flex-auto flex-col px-0.5' : 'flex-auto px-1.5',
               i === index ? 'text-white' : 'text-zinc-400',
               rearranging && i === index && !lifted && 'bg-white/[0.08]',
               lifted && 'bg-white/[0.16] text-white shadow-[0_8px_20px_rgba(0,0,0,0.45)]',
@@ -738,7 +770,7 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
           >
             {group.id === 'favorites'
               ? <Star aria-hidden="true" className="size-4" fill={i === index ? 'currentColor' : 'none'} strokeWidth={2} />
-              : colourful ? (
+              : iconTabs ? (
                 <>
                   {CategoryIcon ? (
                     <CategoryIcon aria-hidden="true" size={15} />

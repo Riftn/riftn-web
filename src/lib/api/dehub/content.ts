@@ -170,6 +170,8 @@ export interface MintPostParams {
   postFile?: { fileId: string; price: number };
   /** Who may see it. Only sent when it is not the default, everyone. Fixed once posted. */
   visibility?: PostVisibility;
+  /** With 'lists': the wallets it is for. */
+  audience?: string[];
 }
 
 export interface MintResponse {
@@ -391,6 +393,7 @@ export async function mintPost(
 
   if (params.visibility && params.visibility !== 'public') {
     formData.append('visibility', params.visibility);
+    if (params.visibility === 'lists') formData.append('audience', JSON.stringify(params.audience ?? []));
   }
 
   // Only sent when there is a board. An empty array would be a valid "clear

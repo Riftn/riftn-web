@@ -1,4 +1,4 @@
-import { PageBody, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageBody, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { FeedbackLink } from '@/components/app/FeedbackLink';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -35,6 +35,7 @@ import Link2 from "@/components/ui/cut-icons/link";
 
 import X from "@/components/ui/cut-icons/close";
 
+import { BringTabs } from '@/components/app/converter/BringTabs';
 import { ImportDetailsDialog } from '@/components/app/converter/ImportDetailsDialog';
 import { PodcastImportSection } from '@/components/app/converter/PodcastImportSection';
 import { toast } from 'sonner';
@@ -46,6 +47,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { MintChainSheet } from '@/components/app/mint/MintChainSheet';
 import { getDefaultChainId } from '@/lib/chains/default-chain';
 import { canMint, markForMint, useConverterMint, wantsMint } from '@/components/app/converter/useConverterMint';
+import type { EditionChoice } from '@/lib/api/dehub/content';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useAuthPrompt } from '@/components/app/AuthPrompt';
 import {
@@ -146,7 +148,7 @@ function ConverterSession() {
   const [pickedKind, setPickedKind] = useState<MediaKind | null>(null);
   /** The link waiting in the review dialog, or null when nothing is. */
   const [reviewing, setReviewing] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'link' | 'podcast'>('link');
+  const [activeTab, setActiveTab] = useState<'link' | 'podcast'>(() => (new URLSearchParams(window.location.search).get('tab') === 'podcast' ? 'podcast' : 'link'));
 
   /** The source of whatever is currently in the box, if it is one we take. */
   const pastedSource = detectConverterSource(url);
@@ -269,7 +271,7 @@ function ConverterSession() {
   /** Sends one link. `ownershipConfirmed` is sent as true: there is no rights
    * tick any more, and imports fall under the copyright policy shown below. */
   const queueImport = useCallback(
-    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean; isMusic?: boolean; mint?: boolean }, retryId?: string) => {
+    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean; isMusic?: boolean; mint?: boolean; edition?: EditionChoice }, retryId?: string) => {
       requireAuth(async () => {
         if (!mounted.current || submittingRef.current) return;
         submittingRef.current = true;
@@ -291,7 +293,7 @@ function ConverterSession() {
             removeAudio: details?.removeAudio,
             category: details?.isMusic ? MUSIC_CATEGORY : undefined,
           });
-          if (details?.mint) markForMint([jobId]);
+          if (details?.mint) markForMint([jobId], details.edition);
           if (!mounted.current) return;
           if (retryId !== undefined && String(jobId) !== retryId) {
             setPrevious(current => new Set(current).add(retryId));
@@ -373,11 +375,7 @@ function ConverterSession() {
       />
 
       <div className="mx-auto max-w-3xl">
-        <PageIsland title={t('converter.title')}
-          actions={<Link to="/app/migrate-youtube" className="whitespace-nowrap px-2.5 text-[13px] font-medium">{t('converter.migrateAll')}</Link>}
-          tabs={<PageTabs value={activeTab} onChange={setActiveTab} tabs={[
-            { id: 'link', label: t('converter.kindVideo') }, { id: 'podcast', label: t('converter.podcast.tab') },
-          ]} />} />
+        <PageIsland title={t('bringContent.title', 'Bring your content')} tabs={<BringTabs value={activeTab} onChange={setActiveTab} />} />
         <PageBody className="flex flex-col gap-3">
         {activeTab === 'podcast' ? (
           <PodcastImportSection onQueued={() => void refresh()} />
@@ -499,6 +497,7 @@ function ConverterSession() {
         onOpenChange={open => { if (!open) lateMint.close(); }}
         defaultChainId={Number(getDefaultChainId())}
         postType={lateMint.ask?.postType}
+        initialEdition={lateMint.ask?.edition}
         isMinting={lateMint.isMinting}
         onConfirm={(chainId, edition) => {
           const { tokenId } = lateMint.ask!;

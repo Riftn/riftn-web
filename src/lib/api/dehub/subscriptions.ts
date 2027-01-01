@@ -360,13 +360,20 @@ export async function confirmSubscriptionPurchase(
   });
 }
 
-export async function isSubscribedToCreator(creatorAddress: string): Promise<boolean> {
+/**
+ * With planIds, only a subscription to one of those plans counts: a post opens
+ * for its own plans, and a subscriber of the creator's other plan is still
+ * locked out by the server.
+ */
+export async function isSubscribedToCreator(creatorAddress: string, planIds?: string[]): Promise<boolean> {
   try {
     const subscriptions = await getMySubscriptions();
     return subscriptions.some(
       (sub) =>
         (sub.creatorAddress || sub.plan?.address || '').toLowerCase() ===
           creatorAddress.toLowerCase() &&
+        (!planIds?.length ||
+          [sub.planId, sub.plan?.id, sub.plan?._id].some((id) => id != null && planIds.includes(String(id)))) &&
         // isLiveSubscription, not isActive — the reason is written above it.
         // This is what the gate drawer reads to decide whether to unlock and
         // show "Subscribed", so on `isActive` alone a lapsed subscriber kept

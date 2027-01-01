@@ -9,10 +9,19 @@ html:has([data-arcade-street]) { scrollbar-gutter: auto; }
 [data-arcade-street]:has(> [data-street-lights]) { z-index: 50; }
 /* It fills the window: the menus and bars wait underneath. */
 html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail], [data-immersive-header], [data-bottom-nav], [data-chat-dock-pills]) { visibility: hidden !important; }
-[data-street-world] { position: absolute; inset: 0; opacity: 0; transition: opacity .16s ease-in-out; }
+/* Back from a game the street is there at once, so the night of the page around it stays away. */
+html:has([data-street-world][data-revealed]) [data-arcade-night] { display: none; }
+[data-street-world] { position: absolute; inset: 0; opacity: 0; transition: opacity .45s ease-in-out; }
 [data-street-world][data-ready] { opacity: 1; }
-[data-street-world][data-ready][data-revealed] { transition: none; }
 [data-arcade-street]::before, [data-arcade-street]::after { content: ''; position: absolute; inset-inline: 0; z-index: 1; pointer-events: none; }
+/* Under the word that ArcadeNight writes while it loads. */
+[data-street-late] { position: absolute; top: calc(44% + 60px); inset-inline: 0; z-index: 2; display: flex; justify-content: center; pointer-events: none; animation: street-word .3s ease-out backwards; transition: opacity .15s ease-out; }
+[data-street-late] > button { min-height: 44px; pointer-events: auto; }
+/* The word and its lamps are gone before the street has come up behind them. */
+[data-street-lights] :is([role="status"], [data-street-lamps]) { transition: opacity .15s ease-out; }
+[data-street-lights]:has(~ [data-street-world][data-ready]) :is([role="status"], [data-street-lamps]), [data-street-world][data-ready] ~ [data-street-late] { opacity: 0; }
+[data-street-world][data-ready] ~ [data-street-late] > button { pointer-events: none; }
+@keyframes street-word { from { opacity: 0; } }
 /* The app has its own Back up until the street is there. */
 [data-arcade-street][data-app] > [data-street-world]:not([data-ready]) ~ [data-street-top] { visibility: hidden; }
 [data-arcade-street]::before { top: 0; height: 96px; background: linear-gradient(rgb(0 0 0 / .62), transparent); }
@@ -24,12 +33,16 @@ html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail]
 [data-arcade-street] > [data-street-world][data-going] ~ :is([data-street-top], footer) { opacity: 0; }
 [data-arcade-street] > [data-street-top] { top: 0; align-items: center; gap: 4px; padding: calc(14px + var(--street-top, env(safe-area-inset-top))) 16px 0 16px; }
 [data-street-top] > [data-search] { margin-inline-start: auto; }
-[data-arcade-street] > footer { display: flex; bottom: 0; align-items: center; justify-content: space-between; gap: 24px; padding: 0 28px 28px 36px; transition: opacity .22s ease-out; }
+[data-arcade-street] > footer { display: grid; grid-template: "words action extra" / minmax(0, 1fr) auto minmax(0, 1fr); bottom: 0; align-items: center; gap: 24px; padding: 0 28px 28px; transition: opacity .22s ease-out; }
 /* The words change on the way to the next game. The pad stays under the thumb. */
 [data-arcade-street] > footer > * { transition: opacity .22s ease-out; }
 [data-arcade-street] > footer:not([data-shown]) > :not([data-street-pad], [data-street-look]), [data-arcade-street] > footer:not([data-ready]) > :is([data-street-pad], [data-street-look]) { opacity: 0; }
-[data-arcade-street] > footer p { margin: 0; min-width: 0; max-width: 46ch; font-size: 18px; font-weight: 600; line-height: 1.35; color: #fff; text-wrap: balance; }
-[data-arcade-street] > footer > [data-street-actions] { display: flex; align-items: center; gap: 8px; flex: none; }
+[data-arcade-street] > footer p { grid-area: words; margin: 0; min-width: 0; max-width: 46ch; font-size: 18px; font-weight: 600; line-height: 1.35; color: #fff; text-wrap: balance; }
+/* Play is in the middle of the screen, with the way to the games on either side right beside it. */
+[data-arcade-street] > footer > [data-street-actions] { grid-area: action; display: flex; align-items: center; justify-content: center; gap: 8px; }
+[data-arcade-street] > footer > [data-street-extra] { grid-area: extra; justify-self: end; }
+[data-street-actions] > [data-street-play] { min-width: 168px; }
+[data-street-icon][data-turn='back'] svg { rotate: 180deg; }
 
 [data-street-word] { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #fff; }
 [data-street-word] svg { width: 18px; height: 18px; }
@@ -97,11 +110,9 @@ html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail]
   [data-street-word][data-home] { width: 44px; justify-content: center; padding: 0; }
   [data-street-word][data-home] svg { width: 22px; height: 22px; }
   [data-street-word][data-home] span, [data-street-icon][data-full] { display: none; }
-  [data-arcade-street] > footer { flex-wrap: wrap; align-items: flex-end; gap: 12px; padding-inline: 12px; }
+  [data-arcade-street] > footer { gap: 12px; padding-inline: 12px; }
   [data-arcade-street] > footer { padding-bottom: calc(16px + max(env(safe-area-inset-bottom), var(--street-bottom, 0px))); }
-  [data-arcade-street] > footer p { flex: 1; padding-inline: 4px; font-size: 15px; max-width: none; }
-  [data-arcade-street] > footer > [data-street-actions] { width: 100%; }
-  [data-street-play] { flex: 1; }
+  [data-arcade-street] > footer p { padding-inline: 4px; font-size: 15px; max-width: none; }
   [data-arcade-street]::after { height: calc(180px + var(--street-bottom, 0px)); }
   [data-street-word]:is([data-make], [data-search]) { width: 44px; justify-content: center; padding: 0; }
   [data-street-word]:is([data-make], [data-search]) svg { display: block; width: 22px; height: 22px; }
@@ -116,7 +127,7 @@ html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail]
 @media (hover: none), (pointer: coarse) {
   [data-arcade-street] > footer {
     display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "walk words look" "walk action look"; justify-items: center;
+    grid-template-areas: "walk words look" "walk action look" "walk extra look"; justify-items: center;
     align-items: center; gap: 8px; padding-inline: max(14px, env(safe-area-inset-left), env(safe-area-inset-right));
     padding-bottom: calc(16px + max(env(safe-area-inset-bottom), var(--street-bottom, 0px)));
     --pad: clamp(108px, min(34vw, 22dvh), 144px);
@@ -127,11 +138,11 @@ html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail]
     grid-area: words; text-align: center; text-shadow: 0 1px 5px #000; font-size: 14px;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   }
-  [data-arcade-street] > footer > [data-street-actions] { grid-area: action; min-width: 0; width: 100%; max-width: 420px; gap: 4px; }
-  [data-street-play] { flex: 1; min-width: 0; padding-inline: 8px; }
+  [data-arcade-street] > footer > [data-street-actions] { min-width: 0; max-width: 100%; gap: 4px; }
+  [data-street-actions] > [data-street-play] { min-width: 0; width: 168px; flex-shrink: 1; padding-inline: 8px; }
   [data-street-play] span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   @media (max-width: 559px) {
-    [data-arcade-street] > footer { grid-template-areas: "words words words" "action action action" "walk . look"; }
+    [data-arcade-street] > footer { grid-template-areas: "words words words" "action action action" "walk extra look"; }
   }
   @media (max-height: 480px) {
     [data-arcade-street] > footer p { display: none; }
@@ -139,6 +150,7 @@ html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail]
   }
   @media (max-height: 480px) and (min-width: 500px) {
     [data-arcade-street] > footer { grid-template-areas: "walk action look"; align-items: end; }
+    [data-arcade-street] > footer > [data-street-extra] { grid-area: action; }
   }
 }
 @media (prefers-reduced-motion: reduce) {

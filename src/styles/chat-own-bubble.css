@@ -39,3 +39,8 @@ html[data-chat-public-bubble] [data-chat-own] {
 html[data-chat-public-bubble] [data-message-id][data-chat-own][data-chat-continued] {
   margin-top: 2px;
 }
+
+/* The side chat's rows have no room of their own above and below: inside a
+   bubble the picture sat on its edge. */
+html:is([data-chat-own-bubble], [data-chat-public-bubble]) [data-chat-row-side][data-chat-own] { padding-block: 8px; }
+html:is([data-chat-own-bubble], [data-chat-public-bubble]) [data-chat-row-side][data-chat-own][data-chat-continued] { padding-block: 6px; }

@@ -42,11 +42,11 @@ export const ROUTE_SEGMENTS = [
   'admin', 'admin-manual', 'affiliate', 'agents', 'apk', 'app', 'apps', 'arcade', 'assistant',
   'auth', 'bounty', 'bridge', 'build', 'builder', 'cinema', 'clip', 'communities', 'compare', 'connect', 'converter', 'creator', 'creators', 'filter', 'filters',
   'debates', 'dehub-app', 'delete-account', 'depin', 'desktop-logo-preview', 'developer', 'developers', 'dex', 'docs', 'editor', 'events', 'explore', 'features', 'feedback',
-  'governance', 'gpu', 'dao', 'guide', 'guides', 'careers', 'jobs', 'launchpad', 'leaderboard', 'link', 'live-studio',
+  'governance', 'gpu', 'dao', 'guide', 'guides', 'careers', 'jobs', 'launchpad', 'leaderboard', 'link', 'lists', 'live-studio',
   'maintenance', 'mcp', 'mobile-preview', 'music', 'newpost', 'nftmarket', 'overlay', 'packs', 'posts', 'premium', 'pricing',
   'prompt', 'feedbuilder', 'r', 'f', 'books', 'book',
   'radio', 'raffle', 'requests', 'shorts', 'stage', 'stages', 'stake', 'stats', 'stream', 'top-100',
-  'tv', 'tv-app', 'tvapk', 'tv-apk', 'podcasters', 'moderation', 'botcheck', 'share', 'christmasjackpot', 'advertise', 'download', 'desktop', 'square',
+  'tv', 'tv-app', 'tvapk', 'tv-apk', 'podcasters', 'moderation', 'botcheck', 'meet', 'share', 'christmasjackpot', 'advertise', 'download', 'desktop', 'square',
   'accounts', 'usernames', 'nfts', 'videos', 'images', 'work', 'yt-dlp', 'playcoins', 'week', 'earnings', 'fraction-earnings', 'activity',
 
   // --- /app children. Not top-level routes, but the worker canonicalises

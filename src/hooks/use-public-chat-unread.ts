@@ -2,6 +2,7 @@ import { useEffect, useMemo, useSyncExternalStore, type RefObject } from 'react'
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { getChatReadPosition } from '@/lib/api/dehub/read-position';
+import { PUBLIC_CHAT_ID, publicChatReadKey } from '@/lib/account-sync';
 import { usePublicChatAlertsEnabled } from '@/lib/public-chat-alerts';
 import { createPublicChatUnreadStore, type PublicChatUnreadMessage } from '@/lib/public-chat-unread-store';
 
@@ -15,9 +16,6 @@ if (typeof window !== 'undefined') {
     if (!event.key || event.key.startsWith('dehub_public_chat_unread:')) publicChatUnread.refresh();
   });
 }
-
-/** Same chat id as the room's own read spot. */
-const PUBLIC_CHAT_ID = 'live:global';
 
 const readers = new Map<string, number>();
 
@@ -39,7 +37,7 @@ export function usePublicChatReadSync() {
   const account = isAuthenticated ? walletAddress || '' : '';
   const startedAt = useMemo(() => Date.now(), [account]);
   const { data, isSuccess, isError } = useQuery({
-    queryKey: ['public-chat-badge-read-position', account.toLowerCase()],
+    queryKey: publicChatReadKey(account),
     queryFn: () => getChatReadPosition(PUBLIC_CHAT_ID),
     enabled: !!account,
     staleTime: 30_000,

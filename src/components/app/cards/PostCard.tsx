@@ -59,6 +59,7 @@ import { ArticleFeedCover } from '@/components/app/article/ArticleFeedCoverLazy'
 import { ArticleReader } from '@/components/app/article/article-reader';
 import { QuotedPostEmbed, RemovedQuoteNotice } from './QuotedPostEmbed';
 import { FeedLinkPreviews } from './FeedLinkPreviews';
+import { DesoArchiveCard } from './DesoArchiveCard';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
 import { AssetRefCards, useAssetRefsInText } from '@/components/app/cards/AssetRefCards';
 import { articleAccess, articleTranslation, openArticleTranslation, takeArticleTranslation } from '@/lib/article-translation';
@@ -915,7 +916,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
 
         {/* OG previews for outside links. Skipped when an entity card is already
             showing: two stacked cards for one line of text is noise. */}
-        {post.content && dehubLinks.length === 0 && <PostLooksContext.Provider value={looks}><FeedLinkPreviews text={post.content} hidden={post.hiddenLinkPreviews} /></PostLooksContext.Provider>}
+        {post.desoArchive ? <DesoArchiveCard key={post.id} archive={post.desoArchive} /> : post.content && dehubLinks.length === 0 && <PostLooksContext.Provider value={looks}><FeedLinkPreviews text={post.content} hidden={post.hiddenLinkPreviews} /></PostLooksContext.Provider>}
         </>
         )}
         </div>

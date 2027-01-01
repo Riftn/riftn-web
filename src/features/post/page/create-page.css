@@ -74,6 +74,7 @@ html[data-system-tone="light"] .cp-root {
 .cp-tile[data-on] > button:first-child, .cp-tile[data-on] b { color: var(--cp-ink); }
 .cp-tile[data-on] b { font-weight: 600; }
 .cp-tile > button:disabled { opacity: 1; cursor: default; }
+.cp-tile-more { grid-column: 1 / -1; padding: 4px 12px 8px; }
 .cp-tile-extra { display: grid; place-items: center; width: 32px; color: var(--cp-dim); }
 .cp-tile-extra svg { width: 16px; height: 16px; }
 @media (hover: hover) { .cp-tile:has(> button:not(:disabled):hover) { background: var(--cp-chip); } }
@@ -349,6 +350,7 @@ html[data-create-page] .cp-root [data-placeholder]:empty::before { color: var(--
 .cp-article { display: flex; flex-direction: column; gap: 18px; }
 .cp-article-cover { height: min(280px, 34dvh); }
 .cp-article-empty { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 10px; }
+.cp-article-empty[data-three] { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 150px)); }
 .cp-article-empty > * { min-height: 150px; }
 .cp-article-title { font-size: 38px; line-height: 46px; font-weight: 800; letter-spacing: -0.03em; }
 .cp-article-preview .cp-article-title { margin-bottom: 18px; }

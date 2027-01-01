@@ -1,3 +1,4 @@
+import type { BadgeLock } from '@/lib/staking-badges';
 import { tipSender } from '@/lib/live/tip-sender';
 /**
  * Live stream presence
@@ -269,7 +270,7 @@ export interface StreamConnection {
   token: string | null;
   /** How many presences are still holding it. */
   refs: number;
-  viewers: Map<string, { refs: number; join: () => void }>;
+  viewers: Map<string, { refs: number; opened: boolean; join: () => void }>;
 }
 
 /** The connection new presences are handed. Retired ones are not tracked here. */
@@ -363,20 +364,22 @@ export interface StreamJoinUser {
   displayName?: string;
   /** Stored path (`avatars/<address>.jpg`), resolved by `buildAvatarUrl`. */
   avatarImageUrl?: string;
+  badgeBalance?: number;
+  badgeLock?: BadgeLock;
 }
 
 /** Observe arrivals without registering another viewer. */
 export function watchStreamJoins(
   streamId: string,
-  onJoin: (user: StreamJoinUser) => void,
+  onJoin: (user: StreamJoinUser, arrival?: boolean) => void,
 ): StreamPresence {
   if (!streamId) return { leave: () => undefined };
   const conn = acquireStreamSocket();
   const socket = conn.socket;
   let left = false;
   const join = () => socket.emit(EVENT.joinRoom, { streamId });
-  const handleJoin = (data: { streamId?: string; user?: StreamJoinUser }) => {
-    if (data?.streamId === streamId && data.user) onJoin(data.user);
+  const handleJoin = (data: { streamId?: string; user?: StreamJoinUser; arrival?: boolean }) => {
+    if (data?.streamId === streamId && data.user) onJoin(roomUser(data.user), data.arrival === true);
   };
   const handleAnonJoin = (data: { streamId?: string }) => {
     if (data?.streamId === streamId) onJoin({ username: _translateCopy("copy.cf9f5896322a", { defaultValue: "Visitor" }) });
@@ -399,10 +402,13 @@ export function watchStreamJoins(
  * Join a stream as a viewer and report the count back as it changes.
  * `streamId` is the Mongo ObjectId, never the NFT tokenId. Signed-out tabs are
  * counted too, through `stream.join.anon`; the choice is made once, at join.
+ * `opened` says the live itself is open, not a preview of it in a feed: the
+ * seat is the same, and the room greets a whale only then.
  */
 export function joinStreamPresence(
   streamId: string,
   onViewerCount?: (count: number) => void,
+  opened = false,
 ): StreamPresence {
   if (!streamId) {
     return { leave: () => undefined };
@@ -418,11 +424,14 @@ export function joinStreamPresence(
 
   let viewer = conn.viewers.get(streamId);
   if (!viewer) {
-    viewer = { refs: 0, join: () => s.emit(joinEvent, { streamId }) };
+    const seat = { refs: 0, opened: false, join: () => { s.emit(joinEvent, seat.opened ? { streamId, opened: true } : { streamId }); } };
+    viewer = seat;
     conn.viewers.set(streamId, viewer);
     s.on('connect', viewer.join);
   }
   viewer.refs += 1;
+  const firstOpen = opened && identified && !viewer.opened;
+  if (firstOpen) viewer.opened = true;
 
   const handleCount = (data: { viewerCount?: number; streamId?: string }) => {
     if (!isForStream(data, streamId)) return;
@@ -436,7 +445,7 @@ export function joinStreamPresence(
   s.on(EVENT.viewCountUpdate, handleCount);
   s.on(EVENT.joinStream, handleCount);
   s.on(EVENT.leaveStream, handleCount);
-  if (s.connected && viewer.refs === 1) viewer.join();
+  if (s.connected && (viewer.refs === 1 || firstOpen)) viewer.join();
 
   return {
     leave: () => {
@@ -681,6 +690,7 @@ export function roomUser(raw: any): StreamJoinUser {
     username: user.username || undefined,
     displayName: user.displayName || undefined,
     avatarImageUrl: user.avatarImageUrl || undefined,
+    ...(user.hideBadgeAndBalance ? null : { badgeBalance: user.badgeBalance ?? undefined, badgeLock: user.badgeLock ?? undefined }),
   };
 }
 

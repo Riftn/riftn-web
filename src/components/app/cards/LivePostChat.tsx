@@ -20,6 +20,7 @@ import { walledRow } from '@/components/ErrorBoundary';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { NameBadge } from '@/components/app/NameBadge';
+import { WhaleArrival, WhaleName } from '@/components/app/WhaleName';
 import { Loader2, RotateCcw, Pin, CornerDownRight, ArrowUp } from "lucide-react";
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
 import { placeMessageMenu } from '@/components/app/chat/message-menu-position';
@@ -63,6 +64,8 @@ import { stripDehubLinkMatches } from '@/lib/dehub-links';
 import { InlineEmoji } from '@/components/app/emoji/EmojiText';
 import { useTranslation as useTextTranslation } from '@/components/app/TranslatableText';
 import { useLiveChatMessages } from '@/hooks/use-livechat';
+import { usePublicTyping } from '@/hooks/use-public-typing';
+import { typingLine } from '@/lib/community-typing';
 import { useStreamAudience } from '@/hooks/use-stream-audience';
 import { useLiveAudience } from '@/hooks/use-live-audience';
 import { LiveAudienceSheet } from '@/components/app/live/LiveAudienceSheet';
@@ -79,7 +82,6 @@ import { getMediaUrl, getAuthToken, uploadLiveChatVoice, uploadChatImage } from 
 import { addStreamModerator, banFromStreams, pinLiveChatMessage, timeOutInStream, unpinLiveChatMessage, streamChatRoomId } from '@/lib/api/dehub/livechat';
 import { VoiceRecorder } from '@/components/app/chat/VoiceRecorder';
 import { VoiceWaveformPlayer } from '@/components/app/chat/VoiceWaveformPlayer';
-import { EmojiPicker } from '@/components/app/chat/EmojiPicker';
 import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -340,7 +342,9 @@ const LiveChatLine = memo(walledRow(function LiveChatLine({ msg, moment, land, o
       <div className={`flex items-start gap-2 py-1 px-1 rounded-lg${land}`}>
         <LiveChatAvatar src={face} address={msg.sender_address || undefined} name={who} />
         <div className="flex-1 min-w-0 text-xs">
-          {moment?.type !== 'follow' && <span className="font-semibold text-white"><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} fallback={who} /></span>}
+          {moment?.type === 'join'
+            ? <WhaleArrival address={msg.sender_address} username={msg.sender_username} badgeBalance={moment.badgeBalance} badgeLock={moment.badgeLock} at={msg.created_at} overLive={overlay}><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} fallback={who} /></WhaleArrival>
+            : moment?.type !== 'follow' && <span className="font-semibold text-white"><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} fallback={who} /></span>}
           {moment?.type === 'gift' ? (
             <>
               <span className="text-zinc-400 ml-1.5">
@@ -418,11 +422,11 @@ const LiveChatLine = memo(walledRow(function LiveChatLine({ msg, moment, land, o
                   title={t('livePoints.give.titleTo', { name: displayName })}
                   className="text-[13px] font-semibold text-inherit truncate max-w-[120px] hover:underline"
                 >
-                  <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
+                  <WhaleName address={msg.sender_address} username={msg.sender_username} badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} overLive={overlay}><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} /></WhaleName>
                 </button>
               ) : (
                 <span className="text-[13px] font-semibold text-inherit truncate max-w-[120px]">
-                  <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
+                  <WhaleName address={msg.sender_address} username={msg.sender_username} badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} overLive={overlay}><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} /></WhaleName>
                 </span>
               )}
               <NameBadge address={msg.sender_address} badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />
@@ -450,7 +454,7 @@ const LiveChatLine = memo(walledRow(function LiveChatLine({ msg, moment, land, o
             {msg.content && <span className="block break-words">{msg.content}</span>}
             </>
           ) : msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
-            <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full max-h-20 rounded mt-0.5" />
+            <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full max-h-44 rounded mt-0.5" />
           ) : (
             <TranslatableChatMsg
               content={msg.content}
@@ -683,6 +687,11 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const messageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
+  const { typingNames, onTypingActivity } = usePublicTyping(offlineProp ? null : streamId, walletAddress);
+  const typingText = typingLine(typingNames, t);
+  // The words stay while the line closes, so it never blinks empty.
+  const lastTypingText = useRef('');
+  if (typingText) lastTypingText.current = typingText;
 
   // Pinned message state — prefer server-side is_pinned, fallback to local
   const [pinnedMessageId, setPinnedMessageId] = useState<string | null>(null);
@@ -1211,6 +1220,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       };
     }
     setNewMessage('');
+    onTypingActivity(false);
     setReplyTo(null);
     try {
       await send(sent.trim(), 'text', undefined, answering?.id);
@@ -1669,6 +1679,11 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             with nothing left to send. A reply sits inside the box, on top of
             what you type. Nothing is ever on this row that the viewer is not
             about to use. */}
+        {!isOffline && (
+          <div className={cn('grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none', typingText ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
+            <p role="status" aria-live="polite" data-live-typing data-keep-dark={overlay ? '' : undefined} className={cn('min-h-0 truncate overflow-hidden px-3 text-xs leading-5', overlay ? 'text-white/85 [text-shadow:0_1px_2px_rgb(0_0_0/0.7)]' : 'text-zinc-400')}>{typingText ?? lastTypingText.current}</p>
+          </div>
+        )}
         {gifUrl && !isOffline && <PastedGif url={gifUrl} onRemove={() => setGifUrl(null)} />}
         <div ref={composeRowRef} className="flex items-end gap-2">
         <div className="relative flex-1 min-w-0" data-live-composer={overlay ? '' : undefined}>
@@ -1720,6 +1735,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
               const cursorPos = e.target.selectionStart;
               const val = e.target.value;
               setNewMessage(val);
+              onTypingActivity(!!val.trim());
               mention.handleInput(val, cursorPos ?? undefined);
             }}
             onKeyDown={handleKeyDown}
@@ -1783,10 +1799,11 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
               />
             )}
             {canPickEmoji && (
-              <div data-live-emoji className="contents">
-                <EmojiPicker
-                  label={t('emojiPicker.tabEmoji', { defaultValue: 'Emoji' })}
-                  overVideo={overlay}
+              <div data-live-emoji data-keep-dark={overlay ? '' : undefined} className="contents">
+                <EmojiGifPicker
+                  triggerLabel={t('emojiPicker.tabEmoji', { defaultValue: 'Emoji' })}
+                  triggerClassName={overlay ? 'shrink-0 hover:bg-white/10' : 'shrink-0 text-zinc-400'}
+                  onGifSelect={handleGifSelect}
                   onEmojiSelect={(emoji) => {
                     setNewMessage((draft) => draft + emoji);
                     mention.handleClose();

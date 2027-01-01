@@ -109,7 +109,7 @@ import { useDmSettings } from '@/hooks/use-dm-settings';
 import { useBannedAccount } from '@/hooks/use-banned-account';
 import { getMediaUrl, forwardDmMessage, blockConversation, unblockConversation, getDMPlanSettings, grantFreeDmAccess, revokeFreeDmAccess, getAccountInfo, pinDmMessage, unpinDmMessage, type DMMessageType, type DeHubConversation, type DmMessage, type DmFee } from '@/lib/api/dehub';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
-import { localTimeLine, useProfileLocalTime } from '@/hooks/use-profile-local-time';
+import { useProfileLocalTime } from '@/hooks/use-profile-local-time';
 import { apiCall, getAuthToken, DEHUB_API_BASE } from '@/lib/api/dehub/core';
 import { buildAvatarUrl, chatPhoto } from '@/lib/media-url';
 import { BadgedName } from '@/components/app/BadgedName';
@@ -2270,7 +2270,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
     _copy("copy.b512d97e7cbf", { defaultValue: "User" });
   const profileLink = otherUser?.username ? profilePath(otherUser.username) : otherUser?.address ? profilePath(otherUser.address) : '#';
   const { data: peerProfile } = useDeHubProfile({ userId: otherUser?.address, address: walletAddress || undefined, enabled: !isGroupChat && !!otherUser?.address });
-  const peerLocalTime = useProfileLocalTime(isGroupChat ? undefined : peerProfile?.customs?.publicTimeZone);
+  const peerLocalTime = useProfileLocalTime(isGroupChat ? undefined : peerProfile?.customs?.publicTimeZone, true);
 
   // ── Scheduled messages ────────────────────────────────────────────────
   // One-to-one chats that already exist and are free to message. A paid chat
@@ -4028,7 +4028,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             </MomentFace>
 
             <div className="min-w-0">
-              <h2 className={`font-semibold text-white flex items-center gap-1.5 truncate ${dock ? 'text-sm' : ''}`}>
+              <h2 className={`font-semibold text-white flex items-center gap-1.5 min-w-0 whitespace-nowrap ${dock ? 'text-sm' : ''}`}>
                 <BadgedName
                   address={otherUser?.address}
                   badgeBalance={(otherUser as any)?.badgeBalance}
@@ -4047,7 +4047,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
               {!isGroupChat && <LastSeenLine address={otherUser?.address} customs={peerProfile?.customs} />}
               {peerLocalTime && (
                 <p className="truncate text-xs text-zinc-400" title={String(peerProfile?.customs?.publicTimeZone)}>
-                  {localTimeLine(_copy as never, peerLocalTime, peerProfile?.customs?.publicTimeZone)}
+                  {tr('profile.localTime', { defaultValue: 'Local time {{time}}', time: peerLocalTime })}
                 </p>
               )}
             </div>

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { platformFromParam, platformFromUserAgent } from '@/lib/device-platform';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { platformFromParam, platformFromUserAgent, openObs } from '@/lib/device-platform';
 import { DESKTOP_FILES, desktopDownloadUrl } from '@/lib/desktop-app';
 import { readFileSync } from 'node:fs';
 
@@ -42,5 +42,22 @@ describe('download page device detection', () => {
     const workflow = readFileSync('.github/workflows/desktop-app.yml', 'utf8');
     for (const name of Object.values(DESKTOP_FILES)) expect(workflow).toContain(`out/${name}`);
     expect(desktopDownloadUrl('windows')).toBe('https://git.riftn.com/RiftnApps/web/releases/download/desktop-v0.1.1/Riftn-Setup-x64.exe');
+  });
+});
+
+describe('openObs', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const press = (marker?: object) => {
+    const location = { href: '' };
+    vi.stubGlobal('window', { __RIFTN_DESKTOP__: marker, location });
+    openObs();
+    return location.href;
+  };
+
+  it('asks the desktop app only when OBS is on that computer', () => {
+    expect(press()).toBe('');
+    expect(press({ version: '0.1.2', os: 'windows' })).toBe('');
+    expect(press({ version: '0.1.3', os: 'windows', obs: false })).toBe('');
+    expect(press({ version: '0.1.3', os: 'mac', obs: true })).toBe('riftn-obs:open');
   });
 });

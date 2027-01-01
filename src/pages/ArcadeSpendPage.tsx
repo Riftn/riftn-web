@@ -1,5 +1,6 @@
 import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
 import { arcadePane } from '@/components/app/arcade/GameList';
+import { EndBoard } from '@/components/app/arcade/EndBoard';
 import { StatusWord } from '@/components/app/StatusWord';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -278,6 +279,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
           </button>
         )}
       </div>
+      {game.status === 'finished' && <div {...arcadePane} className={panel}><EndBoard game="spend" match={game.id} /></div>}
       <Board game={game} />
       <ul className="flex flex-wrap gap-2">
         {game.seats.map(seat => (

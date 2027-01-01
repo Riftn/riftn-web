@@ -17,7 +17,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { HandCoins } from "lucide-react";
 
-import X from "@/components/ui/cut-icons/close";
 import { PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
 
 import { Button } from '@/components/ui/button';
@@ -247,8 +246,8 @@ export function PortfolioTab({ part, empty }: {
                   </div>
                   <Button
                     size="sm"
-                    variant="ghost"
-                    className="text-red-400 hover:text-red-300 text-xs h-8 shrink-0"
+                    variant="secondary"
+                    className="text-xs h-8 shrink-0"
                     disabled={cancelListing.isPending}
                     onClick={async () => {
                       try {
@@ -262,7 +261,6 @@ export function PortfolioTab({ part, empty }: {
                       }
                     }}
                   >
-                    <X className="w-3.5 h-3.5 mr-1" />
                     {t('fractions.cancel')}
                   </Button>
                 </div>
@@ -291,8 +289,8 @@ export function PortfolioTab({ part, empty }: {
                 </div>
                 <Button
                   size="sm"
-                  variant="ghost"
-                  className="text-red-400 hover:text-red-300 text-xs h-8 shrink-0"
+                  variant="secondary"
+                  className="text-xs h-8 shrink-0"
                   disabled={cancelOffer.isPending}
                   onClick={async () => {
                     try {
@@ -306,7 +304,6 @@ export function PortfolioTab({ part, empty }: {
                     }
                   }}
                 >
-                  <X className="w-3.5 h-3.5 mr-1" />
                   {t('fractions.withdraw')}
                 </Button>
               </div>

@@ -22,8 +22,9 @@ import { keepAudioRunning } from './keep-audio-running';
 
 const logger = createLogger('AudioDesk');
 
-export type DeskChannel = 'mic' | 'game' | 'clip';
-export const DESK_CHANNELS: readonly DeskChannel[] = ['mic', 'game', 'clip'];
+/** `music` is a second shared tab, for sound that is not on the screen being shown. */
+export type DeskChannel = 'mic' | 'game' | 'music' | 'clip';
+export const DESK_CHANNELS: readonly DeskChannel[] = ['mic', 'game', 'music', 'clip'];
 
 /** How hard the gate closes on the mic between words. */
 export type GateStrength = 'off' | 'low' | 'high';
@@ -49,6 +50,9 @@ export interface AudioDesk {
   /** Peak level 0–1 of what the channel is sending right now, for meters. */
   level: (channel: DeskChannel) => number;
   hasInput: (channel: DeskChannel) => boolean;
+  /** Plays a sound to viewers and in the creator's own ears, mic or no mic. Resolves when it ends. */
+  playSound: (sound: Blob) => Promise<void>;
+  stopSound: () => void;
   resume: () => Promise<void>;
   /** Joins the channel's track to the mix afresh, for one that went silent while still live. */
   rejoin: (channel: DeskChannel) => void;
@@ -289,6 +293,8 @@ export async function createAudioDesk(): Promise<AudioDesk> {
     strip.track = null;
   };
 
+  let stopSound: (() => void) | null = null;
+
   const clipElements = new WeakMap<HTMLMediaElement, MediaElementAudioSourceNode>();
 
   // Built after an await rather than inside a click, so the autoplay policy
@@ -356,6 +362,35 @@ export async function createAudioDesk(): Promise<AudioDesk> {
       return Math.min(1, peak);
     },
     hasInput: (channel) => Boolean(strips[channel].source),
+    playSound: async (sound) => {
+      await ctx.resume().catch(() => undefined);
+      const source = ctx.createBufferSource();
+      source.buffer = await ctx.decodeAudioData(await sound.arrayBuffer());
+      const level = ctx.createGain();
+      const ears = ctx.createGain();
+      ears.gain.value = 0.9;
+      source.connect(level);
+      level.connect(limiter as AudioNode);
+      level.connect(ears);
+      ears.connect(ctx.destination);
+      await new Promise<void>((resolve) => {
+        const stop = () => {
+          // A short fade: a hard stop clicks.
+          level.gain.setTargetAtTime(0, ctx.currentTime, 0.01);
+          source.stop(ctx.currentTime + 0.05);
+        };
+        source.onended = () => {
+          if (stopSound === stop) stopSound = null;
+          source.disconnect();
+          level.disconnect();
+          ears.disconnect();
+          resolve();
+        };
+        stopSound = stop;
+        source.start();
+      });
+    },
+    stopSound: () => stopSound?.(),
     resume: () => ctx.resume().catch(() => undefined),
     rejoin: (channel) => {
       const input = strips[channel].track;

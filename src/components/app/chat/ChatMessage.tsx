@@ -51,6 +51,7 @@ import { localTimeLine, useProfileLocalTime } from '@/hooks/use-profile-local-ti
 import { readyProfile } from '@/lib/open-profile';
 import type { BadgeLock } from '@/lib/staking-badges';
 import { NameBadge } from '@/components/app/NameBadge';
+import { WhaleName } from '@/components/app/WhaleName';
 import { ChatPetBadge } from '@/components/app/pet/ChatPetBadge';
 import { VoiceWaveformPlayer } from './VoiceWaveformPlayer';
 import { QUICK_CHAT_REACTIONS } from './reaction-options';
@@ -687,7 +688,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
               data-chat-name
               className={`font-semibold text-white text-sm truncate ${isClickable ? 'hover:underline cursor-pointer' : 'cursor-default'}`}
             >
-              {senderName}
+              {assistant ? senderName : <WhaleName address={message.userId} username={message.userHandle} badgeBalance={message.badgeBalance} badgeLock={message.badgeLock}>{senderName}</WhaleName>}
             </button>
             {assistant ? (
               <NameBadge username={ASSISTANT_USERNAME} />

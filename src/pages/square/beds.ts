@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { ground, hill } from './ground';
+import { covered, ground, hill } from './ground';
 import { haze, type Lights } from './light';
 import { shine } from './stone';
 import { seasonal, winter } from './season';
@@ -90,6 +90,7 @@ export function beds(scene: T.Scene, light: Lights, benches: number[][], { falle
       const along = (k + (row & 1) / 2) * pace * 1.06 + loose(), over = row * pace * 0.94 + loose();
       if (Math.hypot(Math.max(Math.abs(along) - LONG, 0), over) > HALF - 0.12) continue;
       const a = middle * SPOKE + FIRST + along / PACE, out = OUT + over / 34, x = Math.sin(a) * ground.rx * out, z = ground.z + Math.cos(a) * ground.rz * out, tint = COLORS[(((middle + 16) % 16) * 3 + (along < -1.25 ? 0 : along < 1.25 ? 1 : 2) * 2) % 5];
+      if (covered(x, z)) continue;
       own.push(x, hill(x, z) - 0.01, z, Math.random()); tints.push(...tint);
     }
     const shape = new T.InstancedBufferGeometry(), a = middle * SPOKE + FIRST, x = Math.sin(a) * ground.rx * OUT, z = ground.z + Math.cos(a) * ground.rz * OUT;

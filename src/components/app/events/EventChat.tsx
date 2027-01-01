@@ -47,6 +47,7 @@ import { getAuthToken } from '@/lib/api/dehub';
 import { toast } from 'sonner';
 
 import { QUICK_CHAT_REACTIONS } from '@/components/app/chat/reaction-options';
+import { pushRecent, recentFirst } from '@/lib/emoji';
 import { MoreReactionsButton } from '@/components/app/chat/MoreReactionsButton';
 import { profilePath } from '@/lib/profile-path';
 import { stripBold } from '@/lib/bold-markup';
@@ -285,7 +286,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                           <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                         </span>
                         {msg.message_type === 'gif' && msg.image_url ? (
-                          <img src={outsideImage(msg.image_url)} alt="GIF" className="max-w-[280px] max-h-32 rounded mt-0.5" loading="lazy" />
+                          <img src={outsideImage(msg.image_url)} alt="GIF" className="max-w-[min(280px,100%)] max-h-48 rounded mt-0.5" loading="lazy" />
                         ) : msg.message_type === 'voice' && msg.image_url ? (
                           <div className="mt-1">
                             <VoiceWaveformPlayer src={msg.image_url} />
@@ -352,10 +353,10 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                             </Tooltip>
                             <PopoverContent side="top" align="end" className="w-auto p-1 bg-zinc-800 border-zinc-700 rounded-xl">
                               <div className="flex gap-0.5">
-                                {QUICK_CHAT_REACTIONS.map((emoji) => {
+                                {recentFirst(QUICK_CHAT_REACTIONS, 9).map((emoji) => {
                                   const isActive = walletAddress && msg.reactions?.[emoji]?.some(a => a.toLowerCase() === walletAddress.toLowerCase());
                                   return (
-                                    <button aria-pressed={!!isActive} key={emoji} onClick={() => handleReact(msg.id, emoji)}
+                                    <button aria-pressed={!!isActive} key={emoji} onClick={() => { pushRecent(emoji); handleReact(msg.id, emoji); }}
                                       className={`w-8 h-8 flex items-center justify-center text-sm rounded-lg transition-colors ${isActive ? 'bg-white/15 ring-1 ring-white/30' : 'hover:bg-zinc-700'}`}>
                                       {emoji}
                                     </button>

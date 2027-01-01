@@ -61,6 +61,7 @@ export function SellFractionsDrawer({
   const createListing = useCreateListing();
   // "Give away free" lists at price 0: people claim, you approve each one.
   const [free, setFree] = useState(false);
+  const [maxEach, setMaxEach] = useState('');
   // "Whole post": all 1,000 fractions as one lot, fixed price or auction.
   const [whole, setWhole] = useState(false);
   // Gift straight to one person instead of listing a free claim for anyone.
@@ -102,6 +103,7 @@ export function SellFractionsDrawer({
     setQuantity.initialize(sellable > 0 ? Math.max(1, Math.floor(sellable / 10)) : 0);
     setPrice.initialize(floorPrice ? String(floorPrice) : '');
     setFree(false);
+    setMaxEach('');
     setWhole(false);
     // Only when the drawer opens; re-running on every balance tick would fight
     // the user's own edits.
@@ -122,6 +124,7 @@ export function SellFractionsDrawer({
         pricePerFraction: prc,
         chainId,
         post,
+        maxPerPerson: free ? parseInt(maxEach, 10) || undefined : undefined,
       });
       toast.success(free
         ? t('fractions.giveawayListed', { count: quantity })
@@ -262,6 +265,20 @@ export function SellFractionsDrawer({
                   </span>
                 </div>
               </div>
+              )}
+
+              {free && (
+                <div>
+                  <label htmlFor="giveaway-max" className="mb-1.5 block text-sm text-white/60">{t('fractions.maxPerPerson', 'Most per person')}</label>
+                  <input
+                    id="giveaway-max"
+                    inputMode="numeric"
+                    value={maxEach}
+                    onChange={(e) => setMaxEach(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    placeholder={t('fractions.noMax', 'No limit')}
+                    className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder:text-white/60"
+                  />
+                </div>
               )}
 
               {/* Summary */}

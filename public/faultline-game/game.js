@@ -121,6 +121,8 @@ function draw() {
 function setPhase(value) {
   phase = value;
   clearInterval(timer);
+  element('after').textContent = '';
+  if (phase === 'over') window.arcadeBoard?.over('faultline-game', [points], element('after'));
   if (phase === 'playing') timer = setInterval(tick, 750);
   const active = phase === 'playing' || phase === 'paused';
   for (const id of ['start','cols','rows']) element(id).disabled = active;
