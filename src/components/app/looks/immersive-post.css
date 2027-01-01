@@ -1,0 +1,64 @@
+/* Immersive: how the kinds of post look in a post itself (phone feed, the
+   opened post). Tiles are drawn by PostLook.tsx. */
+[data-poll-glow] { display:none; }
+
+/* Words, bigger the fewer there are. */
+html[data-theme='immersive'] [data-big-words] :is(p, [data-translatable-text]) { font-weight:700; letter-spacing:-.01em; text-wrap:pretty; }
+html[data-theme='immersive'] [data-big-words='xl'] p { font-size:32px !important; line-height:1.18 !important; }
+html[data-theme='immersive'] [data-big-words='l'] p { font-size:25px !important; line-height:1.22 !important; }
+html[data-theme='immersive'] [data-big-words='m'] p { font-size:20px !important; line-height:1.3 !important; font-weight:600; }
+
+/* A poll: one big question over the author's own colours. */
+html[data-theme='immersive'] [data-poll-card][data-poll-variant='card'][data-poll-big] { position:relative; isolation:isolate; overflow:hidden; border:0 !important; border-radius:14px; background:#17171b !important; padding:34px 18px 14px; color:#fff; }
+html[data-theme='immersive'] [data-poll-card] > [data-poll-glow] { display:block; position:absolute; inset:0; z-index:-1; margin:0; overflow:hidden; }
+html[data-theme='immersive'] [data-poll-glow] img { position:absolute; inset:-20%; width:140%; height:140%; max-width:none; object-fit:cover; filter:blur(34px) saturate(1.35) brightness(.42); }
+html[data-theme='immersive'] [data-poll-card][data-poll-big] > [data-poll-head] { flex-direction:column; align-items:center; margin:0 0 22px; }
+html[data-theme='immersive'] [data-poll-card][data-poll-big] [data-poll-question] { font-size:clamp(24px, 7.6vw, 34px) !important; font-weight:700; line-height:1.14; letter-spacing:-.01em; text-align:center; text-wrap:balance; color:#fff !important; }
+html[data-theme='immersive'] [data-poll-card][data-poll-big] [data-poll-options] > button { border-radius:10px; }
+html[data-theme='immersive'] [data-poll-card][data-poll-big] [data-poll-option-row] { min-height:46px; padding:10px 14px; }
+html[data-theme='immersive'] [data-poll-card][data-poll-big] [data-poll-option-text] { font-size:15px; font-weight:600; color:#fff !important; }
+html[data-theme='immersive'] [data-poll-card][data-poll-big] [data-poll-percent] { font-size:15px; color:#fff !important; }
+html[data-theme='immersive']:not(#_):not(#_) [data-poll-card][data-poll-big] button > .absolute.inset-0 { background-image:linear-gradient(rgb(255 255 255 / .13) 0 0); background-color:transparent !important; }
+html[data-theme='immersive']:not(#_):not(#_) [data-poll-card][data-poll-big] button > .absolute.left-0 { background-image:linear-gradient(#6a6a72 0 0); }
+/* Light Immersive repaints words with ink of its own; this card is always dark. */
+html[data-theme='immersive'] [data-poll-card][data-poll-big] { -webkit-text-fill-color:#fff; }
+html[data-theme='immersive'] [data-poll-card][data-poll-big] > [data-poll-foot] { -webkit-text-fill-color:rgb(255 255 255 / .78); }
+/* Before you vote the answers are the buttons. */
+html[data-theme='immersive'] [data-poll-card][data-poll-open][data-poll-big] [data-poll-option-row] { justify-content:center; }
+html[data-theme='immersive'] [data-poll-card][data-poll-open][data-poll-big] [data-poll-option-row] > .flex-1 { flex:0 1 auto; }
+html[data-theme='immersive']:not(#_):not(#_):not(#_) [data-poll-card][data-poll-open][data-poll-big] button > [data-poll-option-row] ~ .absolute { background-image:linear-gradient(#fff 0 0) !important; border-radius:10px; }
+html[data-theme='immersive']:not(#_):not(#_):not(#_):not(#_):not(#_) [data-poll-card][data-poll-open][data-poll-big] [data-poll-option-text] { -webkit-text-fill-color:#0c0c0e; color:#0c0c0e !important; font-weight:700; text-align:center; }
+html[data-theme='immersive'] [data-poll-card][data-poll-open][data-poll-big] [data-poll-option-row] .border-white\/30 { border-color:rgb(0 0 0 / .4) !important; }
+html[data-theme='immersive'] [data-poll-card][data-poll-open][data-poll-big] [data-poll-option-row] .rounded-full { display:none; }
+html[data-theme='immersive'] [data-poll-card][data-poll-big] > [data-poll-foot] { color:rgb(255 255 255 / .74) !important; padding-top:4px; }
+
+/* Photos: a film strip, every picture as tall as the first. */
+html[data-theme='immersive'] :has(> [data-photo-strip]) { container-type:inline-size; }
+html[data-theme='immersive'] [data-photo-strip] { --strip:clamp(56cqw, calc(82cqw / var(--first-photo, .8)), 118cqw); height:min(var(--strip), 78svh) !important; gap:6px; align-items:stretch; }
+html[data-theme='immersive'] [data-photo-strip] > div { flex:0 0 auto; width:clamp(46cqw, calc(min(var(--strip), 78svh) * var(--photo, .8)), 86cqw); height:100%; scroll-snap-align:start; }
+html[data-theme='immersive'] [data-photo-strip] > div > div { width:100%; height:100%; border-radius:0; }
+html[data-theme='immersive'] [data-photo-strip] > div div:has(img) { width:100% !important; height:100% !important; max-height:none !important; }
+html[data-theme='immersive']:not(#_) [data-photo-strip] img:not([data-image-backdrop]):not([data-ambient-glow]) { width:100% !important; height:100% !important; max-height:none !important; object-fit:cover !important; aspect-ratio:auto !important; }
+html[data-theme='immersive'] [data-photo-strip] [data-image-backdrop], html[data-theme='immersive'] [data-photo-strip] div:has(> [data-ambient-glow]) { display:none; }
+
+@media (max-width:767px) {
+  /* A song: its cover edge to edge, its name and wave over the foot. */
+  html[data-theme='immersive'] [data-cinematic] [data-audio-row-slot] { padding:0 !important; }
+  html[data-theme='immersive'] [data-cinematic] [data-audio-row] { --row-ink:#fff; --row-key:#fff; --row-key-ink:#0b0b0d; height:auto; aspect-ratio:1; align-items:flex-end; padding:0 16px 16px; background:#1b1b1e; overflow:hidden; }
+  html[data-theme='immersive'] [data-cinematic] [data-audio-row]::before { content:''; position:absolute; inset:35% 0 0; z-index:1; background:linear-gradient(to top, rgb(0 0 0 / .9), rgb(0 0 0 / .5) 45%, transparent); }
+  html[data-theme='immersive'] [data-cinematic] [data-audio-row] > :not(canvas, [data-audio-row-cover]) { position:relative; z-index:2; }
+  html[data-theme='immersive'] [data-cinematic] [data-audio-row-cover] { position:absolute; inset:0; width:100%; height:100%; border-radius:0; }
+  html[data-theme='immersive'] [data-cinematic] [data-audio-row-title] { font-size:24px; font-weight:700; line-height:1.18; letter-spacing:-.01em; }
+  html[data-theme='immersive'] [data-cinematic] [data-audio-row-wave] { height:40px; max-width:none; }
+  html[data-theme='immersive'] [data-cinematic] [data-audio-row-time] { display:none; }
+  html[data-theme='immersive'] [data-cinematic] [data-audio-row] [data-audio-row-play] { width:52px; height:52px; }
+
+  /* Cards run edge to edge, like every picture here. */
+  html[data-theme='immersive'] [data-cinematic='post'] :is([data-post-look], .article-cover, [data-poll-card][data-poll-big], [data-glass-embed]:has(> .look)) { margin-inline:-.875rem; width:calc(100% + 1.75rem); border-radius:0; border:0; max-width:none; }
+  html[data-theme='immersive'] [data-cinematic='post'] :is([data-post-look], [data-glass-embed]) > button, html[data-theme='immersive'] [data-cinematic='post'] .look[data-look-card] { border-radius:0; }
+  html[data-theme='immersive'] [data-cinematic='post'] .article-cover { aspect-ratio:1; }
+  html[data-theme='immersive'] [data-cinematic='post'] .article-cover-text .article-title { font-family:Georgia, 'Times New Roman', serif; font-size:30px; line-height:1.12; }
+  /* The whole cover opens it. */
+  html[data-theme='immersive'] [data-cinematic='post'] [data-article='cover'] > :not(:first-child) { display:none; }
+}
+@media (max-width:767px) { html[data-theme='immersive'] [data-cinematic='post'] [data-post-look] > :not(button:first-child) { margin-inline:.875rem; } }
