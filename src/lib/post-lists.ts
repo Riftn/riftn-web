@@ -10,6 +10,15 @@ export interface ListAudience {
 
 export const NO_LISTS: ListAudience = { lists: [], except: [] };
 
+/** Never carry over recipients or drop a draft's exclusions when its saved data is incomplete. */
+export function draftListAudience(draft?: { visibility?: string; listAudience?: ListAudience }): ListAudience {
+  const audience = draft?.listAudience;
+  if (draft?.visibility !== 'lists' || !audience) return NO_LISTS;
+  if (!Array.isArray(audience.lists) || !audience.lists.every(id => typeof id === 'string' && id.length > 0)) return NO_LISTS;
+  if (!Array.isArray(audience.except) || !audience.except.every(person => typeof person?.address === 'string' && person.address.length > 0)) return NO_LISTS;
+  return audience;
+}
+
 /** Everyone on the picked lists, each once, without yourself. */
 export function peopleOnLists(picked: string[], groups: FollowGroup[], self?: string | null): string[] {
   const people = new Set(groups.filter(g => picked.includes(g.id)).flatMap(g => g.members));

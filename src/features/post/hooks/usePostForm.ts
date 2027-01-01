@@ -78,7 +78,7 @@ import type { DeHubNFT, PostVisibility, QuotePolicy, ReplyPolicy } from '@/lib/a
 import { getDefaultLicense, type PostLicense } from '@/lib/post-license';
 import { getDefaultVisibility } from '@/lib/post-visibility';
 import { readGroups } from '@/lib/follow-groups';
-import { listReach, NO_LISTS, type ListAudience } from '@/lib/post-lists';
+import { draftListAudience, listReach, NO_LISTS, type ListAudience } from '@/lib/post-lists';
 import { addedAsIs, type PostFileDraft } from '@/lib/api/dehub/post-files';
 import type { PostChainId } from '@/components/app/ChainSelector';
 import { normalizeCategoryList } from '@/lib/category-names';
@@ -1546,6 +1546,8 @@ export function usePostForm(
     // but a key that IS present must be applied even when it is false or empty,
     // or turning a switch off and saving would not stick.
     const p = draft.payload;
+    setListAudience(draftListAudience(p));
+    setShareGroups(p?.isSubscribersOnly && Array.isArray(p.shareGroups) ? p.shareGroups : []);
     if (!p) return;
     if (p.titleText !== undefined) setTitleText(p.titleText);
     if (p.showTitle !== undefined) setShowTitle(p.showTitle);
@@ -1553,7 +1555,6 @@ export function usePostForm(
     if (p.isMature !== undefined) setIsMature(p.isMature);
     if (p.isForKids !== undefined) setIsForKids(p.isForKids);
     if (p.isSubscribersOnly !== undefined) setIsSubscribersOnly(p.isSubscribersOnly);
-    setShareGroups(p.shareGroups ?? []);
     if (p.isPPV !== undefined) setIsPPV(p.isPPV);
     if (p.ppvAmount !== undefined) setPpvAmount(p.ppvAmount);
     setPpvPreviewSeconds(p.ppvPreviewSeconds ?? '');
@@ -1573,10 +1574,7 @@ export function usePostForm(
     if (p.postFile !== undefined) setPostFile(p.postFile ?? null);
     if (p.shopLinks !== undefined) setShopLinks(p.shopLinks as ShopLink[]);
     if (p.shopListingIds !== undefined) setShopListingIds(p.shopListingIds);
-    if (p.visibility !== undefined) {
-      setVisibility(p.visibility);
-      setListAudience(p.listAudience ?? NO_LISTS);
-    }
+    if (p.visibility !== undefined) setVisibility(p.visibility);
     if (p.contentWarning !== undefined) setContentWarning(p.contentWarning);
     if (p.quotePolicy !== undefined) setQuotePolicy(p.quotePolicy);
     if (p.replyPolicy !== undefined) setReplyPolicy(p.replyPolicy);
