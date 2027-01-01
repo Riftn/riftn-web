@@ -85,6 +85,9 @@ html:has(.square){scrollbar-gutter:auto}
 .square-chat-text{display:block;color:#e4e4e7;font-size:13px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
 .square .square-chat-copy{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:8px;color:#c5c6cf}
 .square-chat-copy svg{width:14px;height:14px}
+.square .square-chat-translate{width:44px;height:44px;align-self:center}
+.square .square-chat-translate[aria-pressed=true]{opacity:1;background:#ffffff14}
+.square .square-chat-translate:disabled{opacity:.5}
 @media(hover:hover){.square-chat-copy{opacity:0}.square-chat-line:hover .square-chat-copy,.square-chat-copy:focus-visible{opacity:1}.square .square-chat-copy:hover{background:#ffffff14}}
 .square .square-chat-older{display:block;margin:auto;padding:6px 10px;color:#b8c2d5;font-size:12px;border-radius:8px;background:#ffffff0b}
 .square-hush{color:#a1a1aa;font-size:13px;padding:12px 6px}

@@ -4331,6 +4331,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         voiceMaxDuration={voiceLimit}
         videoNotes
         playOnceNotes={!isGroupChat}
+        confirmVoice={!isGroupChat}
         replyTo={composerReplyTo}
         incomingFile={cameraFile}
         onCancelReply={() => setReplyTarget.complete(replyTarget, null)}

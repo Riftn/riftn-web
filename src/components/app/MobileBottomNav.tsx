@@ -521,6 +521,16 @@ export function MobileBottomNav() {
   const warmCreate = () => {
     if (isAuthenticated && !onRequests) warmPostComposer();
   };
+  useEffect(() => {
+    if (!isAuthenticated || !onHome || scroller) return;
+    const open = () => {
+      setPostLiveMode(undefined);
+      setCommunity(postingCommunity());
+      setIsPostModalOpen(true);
+    };
+    window.addEventListener('home-swipe-create', open);
+    return () => window.removeEventListener('home-swipe-create', open);
+  }, [isAuthenticated, onHome, scroller]);
   const handleCreateClick = () => {
     if (!isAuthenticated) {
       setShowAuthPrompt(true);

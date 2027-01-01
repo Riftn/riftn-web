@@ -2,6 +2,7 @@ import { isArabic } from './arabic-age';
 import './intl-language-codes';
 import { applyDateLocale } from './date-locale';
 import manifest from './locale-manifest.json';
+import communityWording from './community-wording.json';
 /**
  * i18n Configuration
  * ==================
@@ -228,6 +229,9 @@ function applyPack(lang: string, group: string, data: Record<string, unknown>, c
   // keep it without taking its own copy.
   const quiet = { silent: true, skipCopy: true };
   i18n.addResourceBundle(lang, 'translation', data, true, current, quiet);
+  // Keep the same wording when a feature pack replaces cached translations.
+  const wording = communityWording[lang as keyof typeof communityWording];
+  if (wording) i18n.addResourceBundle(lang, 'translation', wording, true, true, quiet);
   fillMissingPluralForms(i18n, lang, quiet);
   announcePacks(lang);
 }

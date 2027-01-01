@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { PlayOnceMark } from '@/components/app/chat/PlayOnce';
 import { useOneListen } from '@/hooks/use-one-listen';
 import { registerOffDocumentMedia } from '@/lib/pause-media-in';
+import { requestPlaybackAudioSession } from '@/lib/audio-session';
 
 const BAR_COUNT = 56;
 const BAR_W = 2;
@@ -169,7 +170,10 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
     if (!a) return;
     if (!a.paused) { a.pause(); return; }
     if (speaking && speaking !== a) speaking.pause();
+    requestPlaybackAudioSession();
     speaking = a;
+    // Loading metadata can restore the browser's default speed.
+    a.defaultPlaybackRate = rate;
     a.playbackRate = rate;
     a.play().catch(() => setPlaying(false));
   }, [rate]);
@@ -179,7 +183,10 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
     e.preventDefault();
     const next = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
     setRate(next);
-    if (audioRef.current) audioRef.current.playbackRate = next;
+    if (audioRef.current) {
+      audioRef.current.defaultPlaybackRate = next;
+      audioRef.current.playbackRate = next;
+    }
   }, [rate]);
 
   const seekTo = useCallback((clientX: number) => {

@@ -182,6 +182,7 @@ interface ChatInputProps {
   videoNotes?: boolean;
   /** Notes can be sent to play one time (one-to-one chats). */
   playOnceNotes?: boolean;
+  confirmVoice?: boolean;
   /**
    * Photos work like "Attach images" on Build: a pick lands as a thumbnail
    * with remove and crop & draw instead of opening the edit screen, big
@@ -191,7 +192,7 @@ interface ChatInputProps {
   quickPhotos?: boolean;
 }
 
-export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity, groupPhotos = false, onTipClick, onGiftClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, sharedInKey, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, playOnceNotes = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
+export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity, groupPhotos = false, onTipClick, onGiftClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, sharedInKey, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, playOnceNotes = false, confirmVoice = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [message, setMessage] = useDraft(draftKey, initialText ?? '');
@@ -1277,11 +1278,13 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
               </button>
               {videoNotes ? (
                 <NoteRecordButton
+                  key={draftKey}
                   voiceMaxSeconds={voiceMaxDuration}
                   onVoice={handleVoiceNote}
                   onRecordingChange={onRecordingActivity}
                   onVideo={handleVideoNote}
                   allowPlayOnce={playOnceNotes}
+                  confirmVoice={confirmVoice}
                   disabled={sendDisabled || isSendingFee}
                   className={cn(ROW_A_BUTTON, 'text-zinc-400')}
                 />
@@ -1566,11 +1569,13 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
 
           {!voiceAsPrimaryAction && (videoNotes ? (
             <NoteRecordButton
+              key={draftKey}
               voiceMaxSeconds={voiceMaxDuration}
               onVoice={handleVoiceNote}
               onRecordingChange={onRecordingActivity}
               onVideo={handleVideoNote}
               allowPlayOnce={playOnceNotes}
+              confirmVoice={confirmVoice}
               disabled={sendDisabled}
             />
           ) : (
@@ -1659,11 +1664,13 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
 
           {voiceAsPrimaryAction && (videoNotes ? (showVoiceAction ? (
             <NoteRecordButton
+              key={draftKey}
               voiceMaxSeconds={voiceMaxDuration}
               onVoice={handleVoiceNote}
               onRecordingChange={onRecordingActivity}
               onVideo={handleVideoNote}
               allowPlayOnce={playOnceNotes}
+              confirmVoice={confirmVoice}
               disabled={sendDisabled || isSendingFee}
             />
           ) : null) : (

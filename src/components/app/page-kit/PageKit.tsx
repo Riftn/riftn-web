@@ -87,6 +87,8 @@ export interface PageIslandProps {
   actions?: ReactNode;
   /** A row under the title, usually <PageTabs>. */
   tabs?: ReactNode;
+  /** Keep the phone title visible above the tab strip. */
+  tabsUnderTitle?: boolean;
   /** Anything else inside the island under the tabs (search, filters). On
    *  phones it waits behind a search button in the pill and slides out as a
    *  full-width drawer attached under it. */
@@ -116,6 +118,7 @@ export function PageIsland({
   onBack,
   actions,
   tabs,
+  tabsUnderTitle,
   children: tools,
   pillLine,
   drawerOpen: drawerOpenProp,
@@ -265,7 +268,7 @@ export function PageIsland({
                   <h1 className="sr-only">{title}</h1>
                   <div data-kit-pill-line className="flex min-w-0 flex-1 items-center">{pillLine}</div>
                 </>
-              ) : tabs ? (
+              ) : tabs && !tabsUnderTitle ? (
                 <>
                   <h1 data-long={longTitle(title)} className="sr-only">{title}</h1>
                   <div data-kit-pill-tabs-slot className="min-w-0 flex-1">{tabs}</div>
@@ -288,6 +291,9 @@ export function PageIsland({
                 </div>
               ) : null}
             </div>
+            {tabsUnderTitle && !pillLine && tabs ? (
+              <div data-kit-pill-tabs-slot className="relative z-20 min-w-0 px-1 pb-1">{tabs}</div>
+            ) : null}
           </PillContext.Provider>
         </div>
         {children ? (

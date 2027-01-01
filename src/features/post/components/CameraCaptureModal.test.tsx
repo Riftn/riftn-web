@@ -42,7 +42,11 @@ async function record() {
   const buttons = screen.getAllByRole('button');
   const recordButton = buttons[buttons.length - 1];
   await waitFor(() => expect(recordButton).toBeEnabled());
+  fireEvent.pointerDown(recordButton, { button: 0, isPrimary: true });
+  await waitFor(() => expect(screen.getByLabelText('assistant.stopRecording')).toBeEnabled());
+  fireEvent.pointerUp(recordButton);
   fireEvent.click(recordButton);
+  expect(screen.getByLabelText('assistant.stopRecording')).toBeEnabled();
   fireEvent.click(recordButton);
   return accept;
 }

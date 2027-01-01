@@ -9,6 +9,8 @@ import { ScrollerMenu } from '../navigation/ScrollerMenu';
 import { onScrollerSource, takeScrollerSource } from '@/lib/scroller-source';
 import { ScrollerLive } from './ScrollerLive';
 import { ScrollerLiveHub } from './ScrollerLiveHub';
+import { lazy, Suspense } from 'react';
+import { useHomeSwipeCreate } from '@/lib/nav-bar-style';
 import { StoryShelf } from '../stories/StoryShelf';
 import Bell from '@/components/ui/cut-icons/alerts';
 import Bookmark from '@/components/ui/cut-icons/save';
@@ -54,6 +56,8 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
   const types: readonly (typeof allTypes[number])[] = mobile ? phoneTypes : allTypes;
   const [friends, setFriends] = useState(false);
   const [liveOpen, setLiveOpen] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(false);
+  const swipeCreate = useHomeSwipeCreate();
   const [swipeLive, setSwipeLive] = useState(false);
   const [pickedType, setType] = useState<PostType>('all');
   const postType = mobile && pickedType === 'video' ? 'short' : pickedType;
@@ -144,6 +148,7 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
     last: types.length - 1,
     step: (to: number) => to === 0 ? select(true) : select(false, types[to - 1][0]),
     authed: isAuthenticated,
+    setup: swipeCreate && mobile && isAuthenticated && !menu && !logoMenu && !liveOpen && !setupOpen,
   };
   const flick = useRef(flickNow);
   flick.current = flickNow;
@@ -167,6 +172,10 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
       if (!quick || taken || Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
       const { current: at, last, step, authed } = flick.current;
       const to = at + (dx < 0 ? 1 : -1);
+      if (dx > 0 && flick.current.setup && at <= 1) {
+        setSetupOpen(true);
+        return;
+      }
       if (to < (authed ? 0 : 1) || to > last) return;
       step(to);
     };
@@ -266,6 +275,7 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
   // observer so For You can never appear under the Following label.
   return (<>
     {host && createPortal(header, host)}
+    {setupOpen && isAuthenticated && <Suspense fallback={null}><SwipeLiveSetup isOpen initialLiveMode="video" onClose={() => setSetupOpen(false)} /></Suspense>}
     <ScrollerLogoMenu open={logoMenu} onOpenChange={setLogoMenu} />
     <ScrollerSource key={String(following) + postType} header={host ? <HeaderSlot host={host} onPlaced={replace} /> : header}
       {...{ following, postType, select, menu, setMenu, openMenu, onClose, links }} />
@@ -284,6 +294,8 @@ function HeaderSlot({ host, onPlaced }: { host: HTMLElement; onPlaced: () => voi
 }
 
 type Links = readonly (readonly [string, typeof Search, string])[];
+
+const SwipeLiveSetup = lazy(() => import('@/features/post/PostModal').then(m => ({ default: m.PostModal })));
 
 function ScrollerSource({ following, postType, select, menu, setMenu, openMenu, onClose, header, links }: {
   following: boolean; postType: PostType; select: (next: boolean, type?: PostType) => void;

@@ -89,7 +89,16 @@ export function GiftAlive({ tierKey, src, order = 0, large = false }: {
     };
   }, [fast]);
 
-  if (!fast) return <img src={src} alt="" draggable={false} className="aspect-square w-full object-contain" />;
+  const point = tierKey === 'ultimate' && (
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 360 360">
+      <path d="M143 93L157 66L171 93Z" fill="#ffae41" />
+      <path d="M157 66L163 68L176 92L170 93Z" fill="#bf630e" />
+    </svg>
+  );
+  if (!fast) {
+    const still = <img src={src} alt="" draggable={false} className="aspect-square w-full object-contain" />;
+    return point ? <span className="relative block w-full">{still}{point}</span> : still;
+  }
 
   const turn = large ? undefined : TURNS[tierKey];
   const style = {
@@ -102,6 +111,7 @@ export function GiftAlive({ tierKey, src, order = 0, large = false }: {
     <span ref={box} data-gift-alive data-move={MOVES[tierKey] ?? 'sway'} data-turn={turn ? tierKey : undefined} className="gift-alive" style={style}>
       <span className="gift-alive-body">
         {turn ? <span className="gift-alive-turn" /> : <img src={src} alt="" draggable={false} />}
+        {point}
         {turn ? null : <span className="gift-alive-shine" />}
       </span>
     </span>
