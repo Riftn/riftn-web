@@ -11,6 +11,7 @@
  * a full-screen gift and the floor under the gift for the rest.
  */
 import {SHEETS} from './sheets.js?v=17';
+import {finishTrophy} from './trophy.js?v=1';
 /** Raise when a picture sheet changes, so nobody keeps an old one. */
 const SHEET_V=2;
 let x=null,W=390,H=844,L=-195,R=195,T=-422,B=422,NAME='',TARGET=null,BOXED=false,WIDE=false;
@@ -35,7 +36,7 @@ const urlOf=n=>new URL(`./${SHEETS[n].src||`fx/${n}.webp`}?v=${SHEET_V}`,import.
 /** Fetches one sheet and unpacks it, so the first frame that uses it does not have to. A dropped line gets two more tries. */
 function fetchSheet(n,tries=3){if(!SHEETS[n]||typeof Image==='undefined')return Promise.resolve(false);if(IMG[n])return Promise.resolve(true);if(ALL.has(n))return ALL.get(n);
  const once=()=>new Promise(done=>{const i=new Image();i.decoding='async';
-  i.onload=()=>{const put=()=>{const c=canvasOf(i.naturalWidth,i.naturalHeight);c.getContext('2d').drawImage(i,0,0);IMG[n]=c;done(true)};i.decode?i.decode().then(put,put):put()};
+  i.onload=()=>{const put=()=>{const c=canvasOf(i.naturalWidth,i.naturalHeight);c.getContext('2d').drawImage(i,0,0);if(n==='trophy')finishTrophy(c,SHEETS[n]);IMG[n]=c;done(true)};i.decode?i.decode().then(put,put):put()};
   i.onerror=()=>done(false);i.src=urlOf(n)});
  const p=(async()=>{for(let k=0;k<tries;k++){if(await once())return true;await new Promise(r=>setTimeout(r,500))}return false})().finally(()=>ALL.delete(n));
  ALL.set(n,p);return p}
