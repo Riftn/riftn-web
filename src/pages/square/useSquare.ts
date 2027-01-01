@@ -13,7 +13,9 @@ export type Refusal = 'signin' | 'slow' | 'refused' | 'banned' | 'away' | 'empty
 /** What the hats of the street performers take, or nothing while tips are off. */
 export type Tips = { to: string[]; amounts: number[]; /** The smallest amount somebody can type, or nothing where only the quick picks will do. */ least?: number };
 export type TipTrouble = 'signin' | 'kids' | 'short' | 'slow' | 'refused' | 'away';
-type Entry = { tips?: Tips;  ok?: true; error?: Refusal; you: number; name: string; code: string; signedIn: boolean; staff: boolean; corners: (Corner & { hall: Hall | null })[]; people: Card[]; hall?: Pass };
+/** The corners out in the square come first, and then the stage inside the Town Hall. */
+const INSIDE = 8;
+type Entry = { tips?: Tips;  ok?: true; error?: Refusal; you: number; name: string; code: string; signedIn: boolean; staff: boolean; corners: (Corner & { hall: Hall | null })[]; /** The stage inside the Town Hall, from a server that knows of it. */ inside?: Corner & { hall: Hall | null }; people: Card[]; hall?: Pass };
 
 export const stillUrl = (id: string) => `${API_ORIGIN}/api/square/still/${id}.jpg`;
 
@@ -40,13 +42,14 @@ export function useSquare({ on, embedded, account, code, build }: {
   useEffect(() => {
     if (!on) return;
     const life = new AbortController(), known = names.current;
-    let line: Socket | undefined, timer: ReturnType<typeof setInterval> | undefined, sent = '', token = '', mine = 0, room = code;
+    let line: Socket | undefined, timer: ReturnType<typeof setInterval> | undefined, sent = '', token = '', mine = 0, room = code, latest: (Hall | null)[] = [];
     setState('joining');
     const enter = () => line!.emit('enter', { look: myLook(), code: room, pose: walk.current?.where() }, async (entry: Entry) => {
       if (life.signal.aborted) return;
       if (!entry.ok) { if (entry.error === 'full') { setState('full'); line!.disconnect(); } return; }
+      const all = entry.inside ? [...entry.corners, entry.inside] : entry.corners;
       if (!walk.current) {
-        const made = await maker.current(entry.corners).catch(() => null);
+        const made = await maker.current(all).catch(() => null);
         if (life.signal.aborted || !made) { made?.dispose(); if (!life.signal.aborted) setFailed(true); return; }
         walk.current = made;
         const x = Math.random() * 6 - 1.5, z = 8.5 + Math.random() * 3;
@@ -57,8 +60,8 @@ export function useSquare({ on, embedded, account, code, build }: {
       walk.current.arrive(mine, myLook(), entry.people);
       // People who came or left while the world was being made.
       for (const { event, data } of waiting.splice(0)) hear[event](data as never);
-      const now = entry.corners.map(({ hall }) => hall);
-      setCorners(entry.corners); setHalls(now); walk.current.halls(now);
+      const now = all.map(({ hall }) => hall); latest = now;
+      setCorners(all); setHalls(now); walk.current.halls(now);
       setMe({ n: mine, name: entry.name, code: entry.code, signedIn: entry.signedIn, staff: entry.staff });
       setTips(entry.tips ?? null); setPass(entry.hall ?? null); setCount(known.size + 1); setState('in');
     });
@@ -84,8 +87,13 @@ export function useSquare({ on, embedded, account, code, build }: {
       for (const event of ['in', 'out'] as const) line.on(event, (data: never) => { if (mine) hear[event](data); else waiting.push({ event, data }); });
       line.on('m', (packed: string) => walk.current?.near(near(packed)));
       line.on('f', (packed: string) => walk.current?.far(far(packed)));
-      line.on('halls', (next: (Hall | null)[]) => { setHalls(next); walk.current?.halls(next); });
-      line.on('chat', (said: Line) => setLines(old => added(old, said)));
+      const held = (next: (Hall | null)[]) => { latest = next; setHalls(next); walk.current?.halls(next); };
+      line.on('halls', (next: (Hall | null)[]) => held([...next, ...latest.slice(next.length)]));
+      line.on('inside', (next: Hall | null) => { if (latest.length > INSIDE) held([...latest.slice(0, INSIDE), next]); });
+      line.on('chat', (said: Line) => {
+        const incoming = mine ? { ...said, own: said.n === mine } : said;
+        setLines(old => added(old, incoming));
+      });
       line.on('past', (past: Earlier[], next?: number | null) => { setLines(old => recalled(old, past)); setBefore(next ?? null); });
       line.on('tipped', ({ n, to, amount }: { n: number; to: string; amount: number }) => walk.current?.tipped(n, to, amount));
       line.on('ended', () => setPass(null));
@@ -128,7 +136,7 @@ export function useSquare({ on, embedded, account, code, build }: {
     const { past, next } = reply; setLines(old => recalled(old, past)); setBefore(next ?? null);
   }, [ask, before, full]);
   return {
-    earlier, state, failed, tips, me, halls, corners, count, lines, pass, walk, names,
+    earlier, hasEarlier: before !== null && !full, state, failed, tips, me, halls, corners, count, lines, pass, walk, names,
     host,
     /** Walks in again, after another screen took over or the square was full. */
     again: useCallback(() => { setState('joining'); socket.current?.connect(); }, []),

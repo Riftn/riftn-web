@@ -17,6 +17,7 @@ import { AFTER, BANTER, GAMES, MEN, PACE, playing, states, type State } from './
 import { PATTER, SELLERS, sellers } from './stalls';
 import { FRAME, PIECE, piece, SECONDS, SPARE } from './gig';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
+import { benches, doorway, floor, footing, indoors, inRooms, onBoard, onMap, ROOF, slide, stands, zone } from './indoors';
 import { lights, type Lights } from './light';
 import { lightshow } from './lightshow';
 import { EVERY, LONG } from './beat';
@@ -137,7 +138,7 @@ describe('tapping the radio, a performer or the fountain', () => {
     expect(inSight('radio', far, look(far, [x, z]))).toBe(false);
   });
   it('offers a tip right next to the box and looking at it, never for only being near, and the radio never by itself', () => {
-    for (const thing of all.filter(one => one !== 'radio')) {
+    for (const thing of all.filter(one => THINGS[one].box)) {
       const { x, z, box } = THINGS[thing], [bx, bz] = box!, away = Math.hypot(bx - x, bz - z) || 1, [dx, dz] = thing === 'fountain' ? [0, 1] : [(bx - x) / away, (bz - z) / away], off = thing === 'fountain' ? FOUNTAIN.room + 1 : 1.4;
       const [px, pz] = settle(bx + dx * off, bz + dz * off, []), you = { x: px, z: pz }, back: [number, number] = [2 * px - bx, 2 * pz - bz];
       for (const phone of [false, true]) { expect(before(you, look(you, [bx, bz], phone)), thing).toBe(thing); expect(before(you, look(you, back, phone)), thing).toBe(''); expect(before(you, look(you, [px + bz - pz, pz - bx + px], phone)), thing).toBe(''); }
@@ -797,6 +798,55 @@ describe('the run', () => {
     const speed = longer(poses, joints, tall, 0, span, 1.5); expect(speed / before.speed).toBeGreaterThan(1.25); expect(speed / before.speed).toBeLessThan(1.75);
     expect(grip(poses, joints, tall, span).lowest).toBeCloseTo(0, 4);
     for (let o = 0; o < poses.length; o += 8) expect(Math.hypot(...poses.subarray(o, o + 4))).toBeCloseTo(1, 4);
+  });
+});
+
+describe('inside the Town Hall', () => {
+  /** The places the server lets people be (SQUARE in riftn-backend src/square/square.engine.ts): west, east, north, south. */
+  const allowed = [[-10.2, 10.2, -57.4, -43], [-25.3, -15.4, -63.6, -59.4], [15.4, 25.3, -63.6, -59.4], [-27.5, 28, 35, 63]];
+  const kept = (x: number, z: number) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz) <= 1 || allowed.some(([west, east, north, south]) => x >= west && x <= east && z >= north && z <= south);
+  const STEP = 0.2, key = (x: number, z: number) => `${Math.round(x / STEP)},${Math.round(z / STEP)}`;
+  /** Everywhere somebody can walk to from a spot, through the doors as well. */
+  const walked = (() => {
+    const seen = new Map<string, [number, number]>(), next: [number, number][] = [[0, -44]];
+    while (next.length) {
+      const [x, z] = next.pop()!; if (seen.has(key(x, z)) || !indoors(z) && z > -42.6) continue;
+      const door = doorway(x, z); seen.set(key(x, z), [x, z]); if (door) { next.push(door.to); continue; }
+      for (const [dx, dz] of [[STEP, 0], [-STEP, 0], [0, STEP], [0, -STEP]]) if (stands(x + dx, z + dz)) next.push([x + dx, z + dz]);
+    }
+    return [...seen.values()];
+  })();
+  const reach = (x: number, z: number, away: number) => walked.some(([wx, wz]) => Math.hypot(wx - x, wz - z) < away);
+
+  it('turns a spot in the rooms into one on the map and back', () => {
+    const [x, z] = onMap(3.2, -17.5), back = inRooms(x, z); expect(back[0]).toBeCloseTo(3.2); expect(back[1]).toBeCloseTo(-17.5); expect(indoors(z)).toBe(true);
+  });
+  it('lets you walk up the steps, into every room, down to the stage and out on both roofs', () => {
+    for (const [x, z] of [[0, -3], [-10.8, -7.3], [9.2, -7.3], [0, -25], [0, -42], [0, -34]] as const) expect(reach(...onMap(x, z), 0.6), `${x},${z}`).toBe(true);
+    for (const x of [-24, -17, 17, 24]) expect(reach(x, -61.4, 0.6), `roof ${x}`).toBe(true);
+  });
+  it('only goes where the server lets people be', () => {
+    expect(walked.filter(([x, z]) => !kept(x, z))).toEqual([]); expect(benches().filter(({ x, z }) => !kept(x, z))).toEqual([]);
+  });
+  it('has every seat within reach, each on a spot of its own', () => {
+    const all = benches(); expect(all.length).toBeGreaterThan(120);
+    for (const seat of all) { expect(reach(seat.x, seat.z, 5.5), inRooms(seat.x, seat.z).join()).toBe(true); expect(seated(all, ...seat.spot, seat.face)).toBe(seat); expect(resting(...seat.spot, 0)).toBe(0); }
+  });
+  it('puts you down clear of the door you came through', () => {
+    for (const [x, z] of [[0, -56.6], [-15.6, -61.4], [15.6, -61.4], onMap(0, 0.3), onMap(-10.9, -15), onMap(10.9, -15)] as [number, number][]) {
+      const door = doorway(x, z); expect(door, `${x},${z}`).not.toBeNull(); expect(stands(...door!.to)).toBe(true); expect(doorway(...door!.to)).toBeNull(); expect(indoors(door!.to[1])).toBe(!indoors(z));
+    }
+  });
+  it('knows how high the floor is', () => {
+    expect(footing(0, -44)).toBe(0); expect(footing(0, -55)).toBe(2); expect(footing(20, -61)).toBe(ROOF); expect(footing(...onMap(0, -5))).toBe(0); expect(floor(0, -24)).toBeCloseTo(2.72); expect(floor(0, -39)).toBe(0);
+    expect(zone(0, 0)).toBe('square'); expect(zone(0, -50)).toBe('steps');
+  });
+  it('walks along a wall instead of into it', () => {
+    const from = onMap(-7, -7), to = onMap(-7.3, -7.3), [x, z] = slide(...from, ...to); expect(stands(x, z)).toBe(true); expect(inRooms(x, z)[1]).toBeLessThan(-7.05);
+  });
+  it('finds the boards where they hang', () => {
+    const look = (x: number, y: number, z: number, tx: number, ty: number, tz: number) => { const [ex, ez] = onMap(x, z), [lx, lz] = onMap(tx, tz); return onBoard({ x: ex, y, z: ez }, { x: lx - ex, y: ty - y, z: lz - ez }); };
+    expect(look(0, 4, -30, 0, 5, -51)).toBe(true); expect(look(0, 4, -30, 0, 9, -51)).toBe(false); expect(look(-9, 2, -7, -14, 2.3, -7.3)).toBe(true); expect(look(11, 2, -7, 8, 2.5, -7.3)).toBe(true); expect(look(11, 2, -7, 14, 2.5, -7.3)).toBe(false); expect(look(0, 2, -5, 0, 2, -1)).toBe(false);
   });
 });
 

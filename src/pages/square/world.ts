@@ -12,6 +12,7 @@ import { ACTS, CHESS, drawn, FLOOR, REVUE, ground, heading, lawn, seats, lampsRo
 import { lightshow } from './lightshow';
 import { clock, near, newYear } from './newyear';
 import { hologram, signals } from './hologram';
+import { benches, indoors, lit as indoorLamps, ROOF } from './indoors';
 import { HAZE, lights, nowhere, type Lamp } from './light';
 import { grass } from './grass';
 import { fallenLeaves } from './leaves';
@@ -20,6 +21,7 @@ import { fir } from './fir';
 import { festive, seasonal, winter } from './season';
 import { drifts, snowfall, tracks } from './snow';
 import { snowmen } from './snowmen';
+import { WITHIN } from './rooms';
 import { LAYERS, stone } from './stone';
 import { stand } from './stand';
 import { flags, strings } from './trimmings';
@@ -29,7 +31,7 @@ import type { Corner, Hall } from './wire';
 
 /** rest: draw the reflections only every other time. On rough wet stone nobody can tell. */
 export type Quality = { fine: boolean; mirror: number; rest: boolean; samples: number; bloom: number };
-type Words = { happy: string; free: string; host: string; here: (count: number) => string };
+type Words = { happy: string; free: string; stage: string; host: string; here: (count: number) => string };
 /** few: the same thing in far fewer triangles. */
 type Shape = Record<'points' | 'index' | 'few', [number, number, number]>;
 type Plan = {
@@ -55,15 +57,17 @@ export async function hangWorld(renderer: T.WebGLRenderer, { stones, light, sky,
 
 const LAMP = new T.Color(1, 0.6, 0.29), TALL = 3.95;
 
-export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner[], quality: Quality, words: Words, { reader, data, ledges, stones, leans, fallen, sky, leaves }: Awaited<ReturnType<typeof hangWorld>>) {
-  const { fine } = quality, { head, part } = open<Plan>(data), plan = { ...head, lamps: lampsRound(head.lamps) }, twice = <O extends T.Object3D>(object: O) => { object.traverse(each => each.layers.enable(MIRROR)); return object; };
+/** every: the corners in the square, and after them the stage inside the Town Hall where the server knows of one. */
+export async function world(scene: T.Scene, renderer: T.WebGLRenderer, every: Corner[], quality: Quality, words: Words, { reader, data, ledges, stones, leans, fallen, sky, leaves }: Awaited<ReturnType<typeof hangWorld>>) {
+  const corners = every.filter(({ z }) => !indoors(z)), deep = every.length > corners.length, { fine } = quality, { head, part } = open<Plan>(data), plan = { ...head, lamps: lampsRound(head.lamps) }, twice = <O extends T.Object3D>(object: O) => { object.traverse(each => each.layers.enable(MIRROR)); return object; };
   const shared = { stones: { value: stones as T.Texture }, leans: { value: leans as T.Texture }, time: { value: 0 }, clock: { value: new T.Vector2() } };
   const lamps: Lamp[] = plan.lamps.map(([x, z]) => ({ x, y: TALL, z, color: LAMP.clone().multiplyScalar(2.1), reach: 5 }));
   // The lit front of the town hall reaches a good way out over the square.
   lamps.push({ x: 0, y: 8, z: plan.hall + 4, color: LAMP.clone().multiplyScalar(1.8), reach: 14 });
   // Whoever performs has a warm light on their face.
   for (const act of [...Object.values(ACTS), FLOOR, REVUE]) { const turn = heading(act); lamps.push({ x: act.x + Math.sin(turn) * 2.4, y: 3.3, z: act.z + Math.cos(turn) * 2.4, color: LAMP.clone().multiplyScalar(1.5), reach: 1.9 }); }
-  const light = lights(lamps, corners); scene.background = HAZE;
+  if (deep) lamps.push(...indoorLamps());
+  const light = lights(lamps, every); scene.background = HAZE;
 
   // ---------------------------------------------------------------- sky
   const art = { sky: { value: sky }, time: shared.time, deep: { value: 0 } };
@@ -108,7 +112,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const mapped = lightshow(light, plan.hall), marble = stone('hall', shared, light, mapped.uniforms);
   shape(plan.stone, new T.BufferGeometry(), new T.BufferGeometry()).forEach((geometry, i) => { const hall = new T.Mesh(geometry, marble); hall.frustumCulled = false; geometry.boundingSphere = new T.Sphere(new T.Vector3(0, 8, plan.hall), 60); if (i) hall.layers.set(MIRROR); scene.add(hall); }); scene.add(twice(mapped.beams));
   if (ledges) { const caps = new T.Mesh(drifts(ledges), marble); caps.frustumCulled = false; scene.add(twice(caps)); }
-  const voice = speaking(corners, light.tints), where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, carpet: carpet(plan.kinds, plan.trees, plan.field), mirror: quality.mirror, rest: quality.rest, voice: voice.uniforms }); scene.add(floor.mesh);
+  const voice = speaking(every, light.tints), where = { value: new T.Vector4(plan.field[0], plan.field[2], plan.field[1] - plan.field[0], plan.field[3] - plan.field[2]) }, floor = paving(shared, light, { shape: plan.floor, fallen, field: plan.field, carpet: carpet(plan.kinds, plan.trees, plan.field), mirror: quality.mirror, rest: quality.rest, voice: voice.uniforms }); scene.add(floor.mesh);
   await breath();
   scene.add(fallenLeaves(light, corners, { fallen: { value: fallen }, field: where, kinds: plan.kinds, wood: plan.trees, fine }));
   const rise = lawn, lit = nowhere();
@@ -165,7 +169,20 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const eve = near(clock()) ? newYear(shared.time, halo.uniforms.high, { fine, hall: plan.hall, wish: words.happy }) : null; if (eve) { art.deep.value = 1; scene.add(twice(eve.group)); }
   const booth = stand(shared.time, halo.uniforms.high, light, fine); scene.add(twice(booth.group));
   await breath();
-  const cheers = bursts(scene, shared.time, halo.uniforms.high);
+  const cheers = bursts(scene, shared.time, halo.uniforms.high); cheers.points.layers.enable(WITHIN);
+  if (deep) for (const side of [-1, 1]) {
+    // The way in from the terraces, in the wall of the tower.
+    const way = new T.Group(), part = (w: number, h: number, d: number, x: number, y: number, z: number, color: T.Color) => { const one = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color })); one.position.set(x, y, z); way.add(one); };
+    part(0.04, 2.3, 1.2, 0, 1.15, 0, new T.Color(2.6, 1.55, 0.72)); for (const z of [-0.66, 0.66]) part(0.16, 2.44, 0.14, 0, 1.22, z, new T.Color(0.11, 0.075, 0.055)); part(0.16, 0.16, 1.46, 0, 2.42, 0, new T.Color(0.13, 0.09, 0.065)); for (const z of [-0.2, 0.2]) part(0.06, 2.3, 0.05, 0.01, 1.15, z * 3 / 2 - Math.sign(z) * 0.1, new T.Color(0.1, 0.06, 0.04));
+    way.position.set(side * 15.3, ROOF, -61.4); scene.add(way);
+    // The roof you stand on: slabs with what the evening leaves on them, and the light from the door.
+    const art = document.createElement('canvas'), k = art.getContext('2d')!; art.width = art.height = 512; k.fillStyle = winter ? '#6d7697' : '#353848'; k.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 2600; i++) { k.fillStyle = i % 2 ? '#ffffff0d' : '#0b102010'; const r = 3 + Math.random() * 22; k.beginPath(); k.arc(Math.random() * 512, Math.random() * 512, r, 0, 6.3); k.fill(); }
+    k.strokeStyle = winter ? '#39415f66' : '#14161fcc'; k.lineWidth = 2; for (let i = 1; i < 10; i++) { k.beginPath(); k.moveTo(i * 51.2, 0); k.lineTo(i * 51.2, 512); k.moveTo(0, i * 51.2); k.lineTo(512, i * 51.2); k.stroke(); }
+    const edge = side > 0 ? 0 : 512, glow = k.createRadialGradient(edge, 370, 10, edge, 370, 250); glow.addColorStop(0, '#ffb46ae0'); glow.addColorStop(0.4, '#ff9a4a50'); glow.addColorStop(1, '#ff9a4a00'); k.fillStyle = glow; k.fillRect(0, 0, 512, 512);
+    const map = new T.CanvasTexture(art); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
+    const roof = new T.Mesh(new T.PlaneGeometry(10.4, 9).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map, fog: false })); roof.position.set(side * 20.4, ROOF - 0.01, -63.4); scene.add(roof);
+  }
   // Fireflies over the grass, and dust that catches the lamps.
   const sparks = new Float32Array((fine ? 260 : 110) * 4); for (let i = 0; i < sparks.length; i += 4) { const a = Math.random() * 6.283, far = i % 12 ? 1.05 + Math.random() * 0.4 : Math.sqrt(Math.random()); sparks.set([Math.sin(a) * ground.rx * far, 0.4 + Math.random() * 3, ground.z + Math.cos(a) * ground.rz * far, Math.random() * 100], i); }
   const flies = new T.BufferGeometry(); flies.setAttribute('position', new T.BufferAttribute(sparks.filter((_, i) => i % 4 < 3), 3)); flies.setAttribute('seed', new T.BufferAttribute(sparks.filter((_, i) => i % 4 === 3), 1));
@@ -199,20 +216,23 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   };
   const sheets = new T.PlaneGeometry(4.9, 1.05);
   const steps: T.BufferGeometry[] = [], beams = signals(corners.map(corner => corner.tint)); scene.add(twice(beams.ray.mesh), twice(beams.mic.mesh));
+  /** For what stands inside, and is only drawn there. */
+  const kept = <O extends T.Object3D>(object: O) => { object.traverse(each => each.layers.set(WITHIN)); return object; };
   const raise = (corner: Corner, i: number) => {
+    const inner = indoors(corner.z), put = inner ? kept : twice, rays = inner ? signals([corner.tint]) : beams; if (inner) scene.add(kept(rays.ray.mesh), kept(rays.mic.mesh));
     const stage = new T.Group(); stage.position.set(corner.x, 0, corner.z); stage.rotation.y = heading(corner); stage.scale.setScalar(corner.s); scene.add(stage);
-    stage.updateMatrixWorld(); steps.push(dais(light.tints[i]).applyMatrix4(stage.matrixWorld));
+    stage.updateMatrixWorld(); const base = dais(light.tints[i]).applyMatrix4(stage.matrixWorld); if (inner) { const one = new T.Mesh(base, daisStone); one.frustumCulled = false; scene.add(kept(one)); } else steps.push(base);
     const art = document.createElement('canvas'); art.width = fine ? 1400 : 1000; art.height = art.width * 3 / 14; const map = new T.CanvasTexture(art); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
     const board = new T.Mesh(sheets, new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, color: new T.Color(1.35, 1.4, 1.5) }));
-    board.renderOrder = 9; board.scale.setScalar(corner.s); scene.add(twice(board));
-    const holo = hologram(stage, corner.tint, fine, beams, i); twice(holo.root); twice(holo.ring);
-    return { stage, board, map, art, holo, hall: null as Hall | null, open: 1, drawn: '', lamp: light.places[i], corner };
+    board.renderOrder = 9; board.scale.setScalar(corner.s); scene.add(put(board));
+    const holo = hologram(stage, corner.tint, fine, rays, inner ? 0 : i); put(holo.root); put(holo.ring);
+    return { stage, inner, board, map, art, holo, hall: null as Hall | null, open: 1, drawn: '', lamp: light.places[i], corner };
   };
   const stages: ReturnType<typeof raise>[] = [];
-  for (const [i, corner] of corners.entries()) { stages.push(raise(corner, i)); await breath(); }
+  for (const [i, corner] of every.entries()) { stages.push(raise(corner, i)); await breath(); }
   const daises = new T.Mesh(mergeGeometries(steps), daisStone); daises.frustumCulled = false; scene.add(twice(daises)); steps.forEach(step => step.dispose());
   const write = (index: number) => {
-    const { map, art, hall: here, corner, drawn } = stages[index], top = here ? here.title : words.free, below = here ? `${here.name}   ${words.here(here.here)}` : words.host;
+    const { map, art, hall: here, corner, drawn, inner } = stages[index], top = here ? here.title : inner ? words.stage : words.free, below = here ? `${here.name}   ${words.here(here.here)}` : words.host;
     if (drawn === top + below) return;
     stages[index].drawn = top + below;
     const k = art.getContext('2d')!, w = art.width / 1400;
@@ -227,7 +247,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const film = finish(renderer, quality), eye = new T.Vector3(); let met = false, tuneful = true, thump: number | null = null;
 
   return {
-    light, twice, high: halo.uniforms.high, time: shared.time, corner: daisStone, stages, seats: seats(plan.benches, corners), birds: flights, burst: cheers.send, hear: show.hear, voice: voice.hear, said: voice.uniforms, show: mapped, prints,
+    light, twice, surfaces: shared, deep, warm: film.warm, high: halo.uniforms.high, time: shared.time, corner: daisStone, stages, seats: [...seats(plan.benches, corners), ...deep ? benches() : []], birds: flights, burst: cheers.send, hear: show.hear, voice: voice.hear, said: voice.uniforms, show: mapped, prints,
     /** Whether the music stand is playing. */
     music(yes: boolean) { tuneful = yes; },
     /** How hard its music hits right now. */
@@ -237,20 +257,20 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
       stages.forEach((stage, i) => { const fresh = met && !stage.hall && halls[i]; stage.hall = halls[i] ?? null; stage.holo.on = !!stage.hall; write(i); if (fresh) show.greet(stage.corner.tint); }); met = true;
     },
     tick(time: number, dt: number, camera: T.PerspectiveCamera, pixels: number, over = -1) {
-      shared.time.value = time; cheers.step(); voice.step(dt); const now = new Date(clock()); booth.step(now.getTime(), tuneful, thump); eve?.step(now.getTime(), camera.aspect < 1); show.step(now.getTime()); mapped.step(now.getTime(), dt, stages.some(stage => stage.hall), eve?.dark); const minutes = now.getMinutes() + now.getSeconds() / 60;
+      shared.time.value = time; cheers.step(); voice.step(dt); const now = new Date(clock()); booth.step(now.getTime(), tuneful, thump); eve?.step(now.getTime(), camera.aspect < 1); show.step(now.getTime()); mapped.step(now.getTime(), dt, stages.some(stage => stage.hall && !stage.inner), eve?.dark); const minutes = now.getMinutes() + now.getSeconds() / 60;
       shared.clock.value.set((now.getHours() % 12 + minutes / 60) * Math.PI / 6, minutes * Math.PI / 30);
       wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye); blades.see(eye); flowers.see(eye);
       if (Math.hypot(eye.x - sorted.x, eye.z - sorted.y) > 1.5) { sorted.set(eye.x, eye.z); sorts.forEach(sort => sort(eye.x, eye.z)); }
       for (const [i, stage] of stages.entries()) {
         stage.open += ((stage.hall ? 0 : 1) - stage.open) * (1 - Math.exp(-3 * dt));
-        const { open: free, corner, board } = stage;
-        board.position.set(corner.x, T.MathUtils.lerp(7.9, 5.5 + Math.sin(time * 0.7 + corner.x) * 0.06, free) * corner.s, corner.z); board.rotation.y = Math.atan2(eye.x - corner.x, eye.z - corner.z);
+        const { open: free, corner, board, inner } = stage;
+        board.position.set(corner.x, T.MathUtils.lerp(7.9, (inner ? 6 : 5.5) + Math.sin(time * 0.7 + corner.x) * 0.06, free) * corner.s, corner.z); board.rotation.y = Math.atan2(eye.x - corner.x, eye.z - corner.z);
         board.material.opacity = T.MathUtils.smoothstep(eye.distanceTo(board.position), 4, 9) * (1 - free * (eve?.alone ?? 0)) * (1 - 0.85 * free * T.MathUtils.smoothstep(Math.hypot(eye.x - corner.x, eye.z - corner.z), 16, 34));
-        const loud = stage.corner === corners[voice.corner] ? voice.loud : 0;
+        const loud = stage.corner === every[voice.corner] ? voice.loud : 0;
         stage.lamp.w = T.MathUtils.lerp(1, 0.16, free) * (1 + 0.18 * loud); stage.holo.tick(time, dt, pixels, free, loud, i === over);
       }
     },
-    draw(camera: T.PerspectiveCamera, time: number) { floor.reflect(renderer, scene, camera, time); film.render(scene, camera, time); },
+    draw(camera: T.PerspectiveCamera, time: number) { if (!indoors(camera.position.z)) floor.reflect(renderer, scene, camera, time); film.render(scene, camera, time); },
     ready: (camera: T.PerspectiveCamera, next: (share: number) => void) => film.ready(scene, camera, next),
     /** The reflections and the glow, for as long as the device can keep up with them. */
     shine(mirror: boolean, glow: boolean) { floor.shine(mirror); film.shine(glow); },

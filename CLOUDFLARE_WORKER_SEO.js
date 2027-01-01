@@ -1839,7 +1839,7 @@ const MARKETING_PAGES = {
   },
   'square': {
     title: 'Town Hall Square: Walk In and Host in Live 3D | Riftn',
-    description: 'Walk into a live 3D square with up to 1,000 people. Step up to a corner, turn your camera on and host a town hall as a giant hologram.',
+    description: 'Walk into a live 3D square with up to 1,000 people. Go inside the Town Hall, take a seat, or turn your camera on and host as a giant hologram.',
     heading: 'Town Hall Square',
     bodyHtml: `<p>Town Hall Square is a live 3D place on Riftn. Walk in from your browser or the app, stand with other people, and listen to whoever is talking near you.</p>
 <h2>Listen in</h2>

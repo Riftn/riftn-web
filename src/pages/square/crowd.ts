@@ -1,6 +1,8 @@
 import * as T from 'three';
 import { BENCHED, DANCES, DOWN, lessons, LYING, MIMED, SHOWN, type Learnt } from './dances';
-import { lawn, resting, seated, type Rest, type Seat } from './ground';
+import { resting, seated, type Rest, type Seat } from './ground';
+import { footing, indoors, stands } from './indoors';
+import { WITHIN } from './rooms';
 import { coated, dyed, HOODED, quilted } from './coats';
 import { HATS, HUNG, hats, woolly } from './hats';
 import { cadence, gait, landing, matched, type Gait, type Landed } from './gait';
@@ -68,6 +70,8 @@ type Someone = {
   still: boolean;
   /** How quickly they are turning round on the spot. */
   turn: number;
+  /** How high the ground is that they stand on. */
+  tall: number;
   /** What a street performer is told to do. Nobody else has one. */
   part: Part | null;
 };
@@ -161,7 +165,7 @@ export const stood = (few: boolean, looks = true, hangs = '') => { const worn = 
   ${few ? '' : 'uniform vec4 glows[4];'} ${looks ? looking : ''}
   vec3 standing() {
     person = float(listed(listed(lot + which) + gl_InstanceID));
-    vec4 stand = cell(0), how = cell(10), a = vec4(pose(cell(1)), how.x); layer = floor(how.y); // what is left over is how high the ground is
+    vec4 stand = cell(0), how = cell(10), a = vec4(pose(cell(1)), how.x); layer = floor(how.y); // what is left over is how high the ground is, in sixteenths
     ${worn ? 'quilted(how.z);' : ''}
     vec4 b = how.x > 0. ? vec4(pose(cell(2)), 0.) : vec4(0.);
     // Both moves count, near and far: half a mix is half a person.
@@ -170,7 +174,7 @@ export const stood = (few: boolean, looks = true, hangs = '') => { const worn = 
     float c = cos(stand.z), s = sin(stand.z); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c); facing = normalize(facing);
     ${few ? '' : `// The screen in someone's hand lights their face.
     for (int i = 0; i < 4; i++) if (a.x >= glows[i].x && a.x < glows[i].y) { vec3 to = vec3(-.07, glows[i].zw) - inside; float near = dot(to, to); glow = (1. - a.w) * max(dot(facing, to) / sqrt(near) + .15, 0.) * .042 / (near + .03); }`}
-    facing = turn * facing; return turn * inside * stand.w + vec3(stand.x, fract(how.y), stand.y);
+    facing = turn * facing; return turn * inside * stand.w + vec3(stand.x, fract(how.y) * 16., stand.y);
   }`; };
 
 function cloth(shared: Record<string, T.IUniform>, few: boolean, lot: number) {
@@ -253,7 +257,7 @@ const shadow = (shared: Record<string, T.IUniform>, lot: number) => new T.Shader
   stencilWrite: true, stencilRef: 1, stencilFunc: T.NotEqualStencilFunc, stencilZPass: T.ReplaceStencilOp,
   vertexShader: `${stood(true, false)} varying float vDark;
     void main() {
-      vec3 at = standing(); vec4 sun = cell(7); float under = fract(cell(10).y), high = max(at.y - under, 0.), stretch = min(high / max(sun.y - high, .35), 2.6);
+      vec3 at = standing(); vec4 sun = cell(7); float under = fract(cell(10).y) * 16., high = max(at.y - under, 0.), stretch = min(high / max(sun.y - high, .35), 2.6);
       vDark = sun.w * cell(11).x * (1. - .72 * smoothstep(.2, 2.6, high * (1. + stretch * .5))); vec3 flat_ = vec3(at.x + (at.x - sun.x) * stretch, .014 + under, at.z + (at.z - sun.z) * stretch);
       gl_Position = projectionMatrix * viewMatrix * vec4(flat_, 1.);
     }`,
@@ -343,6 +347,9 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
   shade.frustumCulled = false; shade.renderOrder = 1; shade.count = 0; shade.instanceMatrix.setUsage(T.DynamicDrawUsage); scene.add(shade);
   const patches = shade.instanceMatrix.array; for (let i = 0; i < MOST; i++) shade.setMatrixAt(i, new T.Matrix4());
 
+  // All of it is there inside the Town Hall as well, except the reflections.
+  for (const { mesh } of [near, away, flat, ...hung ? [hung] : [], screens]) mesh.layers.enable(WITHIN);
+  for (const each of [shade, ...drinks.all, ...warm ? [warm.worn] : []]) each.layers.enable(WITHIN);
   const landed: Landed[] = [], goes = (move: Move): move is Gait => move === 'walk' || move === 'run';
   const people = new Map<number, Someone>(), leaving = new Map<number, Someone>(), free = Array.from({ length: MOST }, (_, i) => MOST - 1 - i);
   const color = new T.Color();
@@ -362,7 +369,8 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
   };
   // Two people can be told to stand on the same stone. A coarse grid finds who is that close, and each takes half a step back.
   const WIDE = 0.52, TILE = 0.6, TILES = 160, first = new Int16Array(TILES * TILES), after = new Int16Array(MOST), close: (Someone | undefined)[] = Array(MOST);
-  const tile = (at: number) => Math.min(TILES - 2, Math.max(1, Math.floor(at / TILE) + TILES / 2));
+  // The rooms of the town hall lie further off than the grid is wide, so it starts again there.
+  const tile = (at: number) => 1 + ((Math.floor(at / TILE) + TILES / 2) % (TILES - 2) + TILES - 2) % (TILES - 2);
   const spread = (dt: number, me: number) => {
     const step = Math.min(0.4, dt * 4), back = Math.min(0.2, dt * 0.35), still = people.get(me); first.fill(-1); close.fill(undefined);
     for (const someone of people.values()) {
@@ -480,7 +488,7 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
       const someone: Someone = {
         row, body: 0, x, z, face, toX: x, toZ: z, toFace: face, move, speed: 0, way: trail(x, z), led: false, now: 'stand', at: roll * 60, pace: 1, was: 'stand', wasAt: 0, wasPace: 1, wasEnd: Infinity, ease: 1, hurry: false, shown: 0, foot: 1, stepped: 0,
         act: null, until: 0, roll, size: 0.93 + hash(n + 5) * 0.13, hidden: false, watching: false, asideX: 0, asideZ: 0, seat, rest: seat ? 0 : resting(x, z, move), toward: 0, heed: 0,
-        distant: false, owed: 0, drawn: -9, litX: 1e3, litZ: 0, dark: 0, host: -1, round: 0, up: 0, heads: 0, toRound: 0, toUp: 0, toHeads: 0, hat: -1, cup: false, still: false, turn: 0, part: null,
+        distant: false, owed: 0, drawn: -9, litX: 1e3, litZ: 0, dark: 0, host: -1, round: 0, up: 0, heads: 0, toRound: 0, toUp: 0, toHeads: 0, hat: -1, cup: false, still: false, turn: 0, part: null, tall: footing(x, z),
       };
       people.set(n, someone); dress(someone, n, look);
     },
@@ -517,6 +525,9 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
       if (!someone) return;
       const [wasX, wasZ] = someone.seat?.spot ?? [someone.toX, someone.toZ];
       if (Math.hypot(x - wasX, z - wasZ) < 0.6) return;
+      // Across the chamber somebody among the seats can only be sitting.
+      const near = indoors(z) && !stands(x, z) ? seats.filter(one => Math.hypot(one.x - x, one.z - z) < 0.5)[0] : undefined;
+      if (near) { this.move(n, [...near.spot, near.face, 0]); return; }
       someone.seat = null; someone.rest = 0;
       someone.toFace = Math.atan2(x - someone.x, z - someone.z);
       someone.toX = x; someone.toZ = z; someone.move = 0; someone.still = false; someone.led = false; sent(someone.way, x, z, someone.toFace, 1.3, 6, 2.1);
@@ -551,7 +562,7 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
       now = shared.time.value = clock; turn++; landed.length = 0; shade.count = 0; screens.clear(); drinks.clear(); warm?.clear();
       if (Math.max(light.flash.value.r, light.flash.value.g, light.flash.value.b) > 0.02) burst = clock;
       // Between two rockets they keep their phones up.
-      const festive = clock - burst < 20;
+      const within = indoors(camera.z), festive = clock - burst < 20 && !within;
       spread(dt, me);
       const own = people.get(me), met = own && !own.hidden && own.speed < 0.35 ? own : null;
       const zoom = eye.projectionMatrix.elements[5] / 1.8;
@@ -559,15 +570,16 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
         const { sex } = bodies[someone.body], spans = pack.spans[sex], waits = (someone.row + turn) % (someone.still ? 8 : someone.distant ? 2 : 1) !== 0;
         someone.owed += dt;
         if (!waits) { live(n, someone, clock, someone.owed, n === me, met, festive); someone.owed = 0; }
-        if (someone.hidden) return;
+        // Nobody sees through the walls of the town hall.
+        if (someone.hidden || indoors(someone.z) !== within) return;
         someone.shown = Math.min(1, Math.max(0, someone.shown + (leaves ? -dt : dt) / FADE)); const whole = someone.shown > 0.5;
         const x = someone.x + someone.asideX, z = someone.z + someone.asideZ;
-        ball.center.set(x, 0.9, z);
+        ball.center.set(x, 0.9 + someone.tall, z);
         const distance = ball.center.distanceTo(camera), far = distance / zoom, seen = frustum.intersectsSphere(ball);
         // Nobody stands inside the camera. Someone just out of view can still throw a shadow into it.
         someone.distant = n !== me && (!seen || far > 22 && someone.speed < 0.35);
         if (distance < 0.8 || !seen && distance > 9) return;
-        const o = someone.row * CELLS * 4, smooth = mixed(someone.ease), high = someone.part?.high ?? lawn(x, z);
+        const o = someone.row * CELLS * 4, smooth = mixed(someone.ease), ground = someone.part?.high ?? footing(x, z), jump = ground - someone.tall, high = someone.tall += Math.abs(jump) > 1.5 || someone.drawn !== turn - 1 ? jump : jump * (1 - Math.exp(-14 * dt));
         cells[o] = x; cells[o + 1] = z; cells[o + 44] = someone.shown;
         if (!waits || someone.drawn !== turn - 1) {
           cells[o + 2] = someone.face; cells[o + 3] = someone.size;
@@ -577,11 +589,11 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
             if (wasAt < someone.wasEnd) play(o + 8, spans[someone.was], wasAt, someone.wasPace); else play(o + 8, [from + count - 1, 1, 1, 0], 0, 1);
           }
           cells[o + 36] = someone.round; cells[o + 37] = someone.up; cells[o + 38] = someone.heads; cells[o + 39] = sex;
-          cells[o + 40] = 1 - smooth; cells[o + 41] = someone.body + high;
+          cells[o + 40] = 1 - smooth; cells[o + 41] = someone.body + high / 16;
         }
         // The light on them only changes where they walk or a host starts, so those who stand still take turns at being lit again.
         if ((someone.row + turn) % (someone.still && far > 12 ? 16 : 4) === 0 || someone.drawn !== turn - 1 || Math.abs(x - someone.litX) + Math.abs(z - someone.litZ) > 0.04) {
-          light.at(x, z, lit); someone.host = lit.host; someone.litX = x; someone.litZ = z; someone.dark = lit.dark;
+          light.at(x, z, lit, high); someone.host = lit.host; someone.litX = x; someone.litZ = z; someone.dark = lit.dark;
           someone.watching = lit.holo.r + lit.holo.g + lit.holo.b > 0.5 && lit.beside.x * Math.sin(someone.toFace) + lit.beside.z * Math.cos(someone.toFace) > 0.5;
           cells[o + 16] = lit.warm.r; cells[o + 17] = lit.warm.g; cells[o + 18] = lit.warm.b; cells[o + 19] = lit.from.x;
           cells[o + 20] = lit.holo.r; cells[o + 21] = lit.holo.g; cells[o + 22] = lit.holo.b; cells[o + 23] = lit.from.z;

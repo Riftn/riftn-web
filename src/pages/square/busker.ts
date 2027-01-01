@@ -157,7 +157,7 @@ export function busker(shared: Record<string, T.IUniform>, light: Lights, fine: 
     vertexShader: `${JOINT.replace('attribute vec2 hold;', 'uniform float row; vec2 hold;')} attribute vec3 paint, lay; attribute float part; varying vec3 vAt, vN, vLay, vPaint; flat varying float vKind;
       void main() {
         hold = vec2(row, 1.); const int bone = ${CHEST}; vec3 p = pose(cell(1)); vec4 stand = cell(0), q = swing(p, bone); float c = cos(stand.z), s = sin(stand.z); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c);
-        vAt = turn * (spin(q, position) + shift(p, bone)) * stand.w + vec3(stand.x, fract(cell(10).y), stand.y); vN = turn * spin(q, normal); vLay = lay; vPaint = paint; vKind = part; gl_Position = projectionMatrix * viewMatrix * vec4(vAt, 1.);
+        vAt = turn * (spin(q, position) + shift(p, bone)) * stand.w + vec3(stand.x, fract(cell(10).y) * 16., stand.y); vN = turn * spin(q, normal); vLay = lay; vPaint = paint; vKind = part; gl_Position = projectionMatrix * viewMatrix * vec4(vAt, 1.);
       }`,
     fragmentShader: look,
   }));

@@ -28,8 +28,9 @@ export function bursts(scene: T.Scene, time: { value: number }, high: { value: n
   points.frustumCulled = false; points.renderOrder = 10; points.visible = false; scene.add(points);
   let next = 0, last = -99;
   return {
-    send(x: number, z: number, emote: number) {
-      for (let i = 0; i < EACH; i++) { start.setXYZW(next, x, 1.95, z, time.value + i * 0.13); kind.setXY(next, emote - 1, Math.random()); next = (next + 1) % MOST; }
+    points,
+    send(x: number, z: number, emote: number, up = 0) {
+      for (let i = 0; i < EACH; i++) { start.setXYZW(next, x, 1.95 + up, z, time.value + i * 0.13); kind.setXY(next, emote - 1, Math.random()); next = (next + 1) % MOST; }
       last = time.value; start.needsUpdate = kind.needsUpdate = true;
     },
     /** Nothing is drawn while nobody reacts. */
