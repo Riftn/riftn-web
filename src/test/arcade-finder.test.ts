@@ -51,3 +51,13 @@ it('filters and orders', () => {
   expect(ids({ sort: 'name' })).toEqual(['faultline', 'okey', 'tide-crown']);
   expect(ids({ sort: 'newest' })).toEqual(['tide-crown', 'faultline', 'okey']);
 });
+
+it('finds a game however its name is typed', () => {
+  const named = [game('gods-eye', "God’s Eye", 'Riftn'), game('kings-gambit', 'Crownfall', 'Riftn'), game('last-chad-standing', 'Last Chad Standing', 'Riftn'), game('home-for-christmas', 'Home for Christmas', 'Riftn')];
+  const found = (query: string) => findGames(named, (one) => one, { ...ANY, query }).map(({ id }) => id);
+  for (const query of ['gods eye', "god's eye", 'God’s', 'godseye']) expect(found(query), query).toEqual(['gods-eye']);
+  for (const query of ["king's gambit", 'kings gambit', 'crownfall']) expect(found(query), query).toEqual(['kings-gambit']);
+  expect(found('lastchad')).toEqual(['last-chad-standing']);
+  expect(found('home-for')).toEqual(['home-for-christmas']);
+  expect(found('@riftn')).toHaveLength(4);
+});

@@ -125,7 +125,13 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
   act.current = { go, visit, arrive, onHome };
 
   useEffect(() => {
-    const turned = () => setNarrow(window.innerWidth / window.innerHeight <= 0.85);
+    let width = window.innerWidth;
+    const turned = () => {
+      // A phone's keyboard only takes height. That is no turn, and the street stays as it is.
+      if (window.innerWidth === width && window.matchMedia('(pointer: coarse)').matches) return;
+      width = window.innerWidth;
+      setNarrow(width / window.innerHeight <= 0.85);
+    };
     window.addEventListener('resize', turned);
     return () => window.removeEventListener('resize', turned);
   }, []);

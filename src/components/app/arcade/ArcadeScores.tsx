@@ -17,7 +17,7 @@ import { premiumMarkUrl, type PremiumLook } from '@/lib/name-badge-layout';
 import { personName, personUsername } from '@/lib/person-name';
 import { profilePath } from '@/lib/profile-path';
 import { formatCount } from '@/lib/format-count';
-import { fresh, smallArt } from './arcade-view';
+import { fresh, smallArt, tellApp } from './arcade-view';
 import type { ArcadePlace } from './arcade-places';
 import { SCORED_GAMES, TIMED_GAMES, WON_GAMES } from '@/lib/api/dehub/arcade-boards';
 import { boardValue } from './board-value';
@@ -45,8 +45,6 @@ const SIGN_MS = 8000, FAR_MS = 5000;
 const nobody: Record<string, PremiumLook> = {};
 const arrow = <ChevronRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" aria-hidden />;
 const line = 'flex min-h-12 w-full min-w-0 items-center gap-3 py-2 text-start text-sm';
-const message = (event: string) => (window as Window & { ReactNativeWebView?: { postMessage: (s: string) => void } })
-  .ReactNativeWebView?.postMessage('arcade:boards:' + event);
 
 export default function ArcadeScores({ places, wallet, selected, select, paint, inSight, narrow, page = 0, person }: Props) {
   const { t } = useTranslation();
@@ -80,8 +78,8 @@ export default function ArcadeScores({ places, wallet, selected, select, paint, 
   }, []);
   useEffect(() => {
     if (!open) return;
-    message('open');
-    return () => message('closed');
+    tellApp('open');
+    return () => tellApp('closed');
   }, [open]);
   useEffect(() => { setDay(false); setSymbol(''); }, [selected]);
   useEffect(() => {
