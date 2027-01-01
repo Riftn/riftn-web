@@ -414,7 +414,8 @@ html[data-theme="scroller"] [data-scroller-rail] > span > button {
   html[data-theme="scroller"] [data-scroller-rail][data-scroller-compact] { gap: 4px; }
 }
 /* Keep the caption and the action rail in separate columns, even when expanded. */
-html[data-theme="scroller"] [data-scroller-stack] { padding-bottom: 14px; }
+html[data-theme="scroller"] [data-scroller-stack] { padding-bottom: 22px; }
+html[data-theme="scroller"] [data-scroller-line] [data-shorts-seek-slot]:not(:empty) { margin-top: 8px; }
 html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:not(:empty)) { padding-bottom: 0; }
 html[data-theme="scroller"] [data-scroller-stack]:has([data-shorts-seek-slot]:not(:empty)):has([data-shorts-playback]:not([data-scroller-no-row])) { padding-bottom: env(safe-area-inset-bottom); }
 html[data-theme="scroller"] [data-scroller-stack]:has([data-scroller-compact]) [data-scroller-caption] {

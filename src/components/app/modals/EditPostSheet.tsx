@@ -1,12 +1,49 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Loader2, X } from 'lucide-react';
+import { Loader2, Maximize2, Minimize2, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { OverlayOpenTracker } from '@/lib/overlay-open';
 import '@/styles/edit-post-sheet.css';
 import { lockDocumentScroll } from '@/lib/body-scroll-lock';
 
 /** Open 280ms ease-out, close 200ms ease-in (house motion). */
 const CLOSE_MS = 200;
+
+export function useEditorSize(open: boolean) {
+  const { t } = useTranslation();
+  const [height, setHeight] = useState<number>();
+  const drag = useRef<{ y: number; height: number; moved: boolean } | null>(null);
+  useEffect(() => { if (!open) setHeight(undefined); }, [open]);
+  const full = height === 100;
+  const control = (
+    <button type="button" data-vaul-no-drag className="grid size-11 shrink-0 touch-none cursor-ns-resize place-items-center"
+      aria-label={full ? t('common.restore', 'Restore') : t('common.expand', 'Expand')}
+      onPointerDown={e => {
+        if (!e.isPrimary || e.button !== 0) return;
+        const sheet = e.currentTarget.closest('[role="dialog"]');
+        if (!sheet) return;
+        drag.current = { y: e.clientY, height: sheet.getBoundingClientRect().height, moved: false };
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={e => {
+        const start = drag.current;
+        if (!start || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+        const delta = start.y - e.clientY;
+        if (Math.abs(delta) < 4 && !start.moved) return;
+        start.moved = true;
+        const viewport = window.visualViewport?.height || window.innerHeight;
+        setHeight(Math.min(100, Math.max(50, (start.height + delta) * 100 / viewport)));
+      }}
+      onPointerCancel={() => { drag.current = null; }}
+      onClick={e => {
+        if (!e.detail || !drag.current?.moved) setHeight(full ? undefined : 100);
+        drag.current = null;
+      }}>
+      {full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+    </button>
+  );
+  return { height, control };
+}
 
 export interface EditPostTab {
   id: string;
@@ -47,6 +84,7 @@ export function EditPostSheet({
   tabs: EditPostTab[];
 }) {
   const [mounted, setMounted] = useState(open);
+  const size = useEditorSize(open);
   const [shown, setShown] = useState(false);
   const [tab, setTab] = useState(tabs[0]?.id);
   if (open && !mounted) setMounted(true);
@@ -152,12 +190,14 @@ export function EditPostSheet({
         aria-modal="true"
         aria-label={title}
         data-edit-post-sheet
+        style={size.height ? { top: `max(env(safe-area-inset-top), ${100 - size.height}%)` } : undefined}
         data-keyboard={box?.keyboard ? 'true' : undefined}
         className="absolute inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top)+40px)] flex flex-col overflow-hidden rounded-t-[20px] border border-b-0 border-white/10 bg-black/60 shadow-2xl backdrop-blur-[24px]"
       >
         <div aria-hidden className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-white/25" />
         <div className="flex h-11 shrink-0 items-center pl-3 pr-2">
           <h2 className="min-w-0 flex-1 truncate text-base font-bold text-white">{title}</h2>
+          {size.control}
           <button
             type="button"
             data-ep-close
