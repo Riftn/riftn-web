@@ -15,6 +15,7 @@ export type NavCentre = 'plus' | 'camera' | 'riftn';
 const COLOUR_KEY = 'riftn.nav.barColour';
 const SHRINK_KEY = 'riftn.nav.shrink';
 const FIVES_KEY = 'riftn.nav.fives';
+const HOME_SWIPE_KEY = 'riftn.home.swipeCreate';
 const CENTRE_KEY = 'riftn.nav.centre';
 
 export const isNavBarColour = (v: unknown): v is NavBarColour => v === 'theme' || v === 'gold' || v === 'badge';
@@ -38,6 +39,17 @@ let colour = readColour();
 let centre = readCentre();
 let shrink = readKey(SHRINK_KEY) === 'true';
 let fives = readKey(FIVES_KEY) === 'true';
+let swipeCreate = readKey(HOME_SWIPE_KEY) === 'true';
+
+export function useHomeSwipeCreate() {
+  return useSyncExternalStore(subscribe, () => swipeCreate, () => false);
+}
+
+export function setHomeSwipeCreate(next: boolean) {
+  swipeCreate = next;
+  save(HOME_SWIPE_KEY, String(next), 'false');
+  emit();
+}
 const listeners = new Set<() => void>();
 
 function mirror() {
@@ -104,7 +116,8 @@ export function useNavFives(): boolean {
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
-    if (e.key !== COLOUR_KEY && e.key !== CENTRE_KEY && e.key !== SHRINK_KEY && e.key !== FIVES_KEY && e.key !== null) return;
+    if (e.key !== COLOUR_KEY && e.key !== CENTRE_KEY && e.key !== SHRINK_KEY && e.key !== FIVES_KEY && e.key !== HOME_SWIPE_KEY && e.key !== null) return;
+    swipeCreate = readKey(HOME_SWIPE_KEY) === 'true';
     colour = readColour();
     centre = readCentre();
     shrink = readKey(SHRINK_KEY) === 'true';

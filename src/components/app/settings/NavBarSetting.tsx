@@ -5,6 +5,8 @@
  */
 
 import { useState } from 'react';
+import { useHomeSwipeCreate, setHomeSwipeCreate } from '@/lib/nav-bar-style';
+import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from 'react-i18next';
 import Camera from '@/components/ui/cut-icons/camera';
 import Plus from '@/components/ui/cut-icons/add';
@@ -63,12 +65,18 @@ export function NavShrinkSetting() {
 
 /** Scroller and Immersive always move by five, so there it shows on and locked. */
 export function NavFivesSetting() {
+  const { isAuthenticated } = useAuth();
+  const swipeCreate = useHomeSwipeCreate();
   const { t } = useTranslation();
   const { theme } = useAppTheme();
   const always = theme === 'scroller' || theme === 'immersive';
   const checked = useNavFives() || always;
   const title = t('settings.navFives', 'Bottom bar moves five buttons per swipe');
+  const swipeLabel = theme === 'scroller' ? t('settings.swipeLive', 'Swipe right on Home for Go Live') : t('settings.swipeCamera', 'Swipe right on Home for Camera');
   return (
+    <>
+    {isAuthenticated && <SettingsRow as="label" icon={<Camera />} anchor="home-swipe-create" title={swipeLabel}
+      action={<Switch aria-label={swipeLabel} checked={swipeCreate} onCheckedChange={setHomeSwipeCreate} />} />}
     <SettingsRow
       as="label"
       icon={<ArrowLeftRight />}
@@ -76,6 +84,7 @@ export function NavFivesSetting() {
       title={title}
       action={<Switch aria-label={title} checked={checked} disabled={always} onCheckedChange={setNavFives} />}
     />
+    </>
   );
 }
 

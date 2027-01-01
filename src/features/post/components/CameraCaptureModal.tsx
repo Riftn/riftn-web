@@ -9,7 +9,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Square, RotateCcw, Loader2 } from "lucide-react";
-import Camera from "@/components/ui/cut-icons/camera";
 
 import Mute from "@/components/ui/cut-icons/mute";
 import Volume from "@/components/ui/cut-icons/volume";
@@ -45,12 +44,20 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const consumed = useRef(false);
+  const clearHold = useCallback(() => {
+    if (hold.current !== null) clearTimeout(hold.current);
+    hold.current = null;
+  }, []);
 
   const generation = useRef(0);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
 
   const release = useCallback(() => {
+    clearHold();
+    consumed.current = false;
     generation.current++;
     const recorder = mediaRecorderRef.current;
     mediaRecorderRef.current = null;
@@ -62,7 +69,7 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
     streamRef.current?.getTracks().forEach(track => track.stop());
     streamRef.current = null;
     if (timerRef.current) clearInterval(timerRef.current);
-  }, []);
+  }, [clearHold]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -158,6 +165,13 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
       : 'video/mp4';
 
     const mediaRecorder = new MediaRecorder(streamRef.current, { mimeType });
+    mediaRecorder.onerror = () => {
+      if (mediaRecorderRef.current !== mediaRecorder) return;
+      mediaRecorder.onstop = null;
+      if (timerRef.current) clearInterval(timerRef.current);
+      setIsRecording(false);
+      toast.error(_copy('videoPlayer.processingFailed'));
+    };
 
     mediaRecorder.ondataavailable = (event) => {
       if (event.data.size > 0) {
@@ -167,6 +181,11 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
 
     mediaRecorder.onstop = () => {
       const blob = new Blob(chunksRef.current, { type: mimeType });
+      if (!blob.size) {
+        setIsRecording(false);
+        toast.error(_copy('videoPlayer.processingFailed'));
+        return;
+      }
       setMuted(false);
       setRecordedBlob(blob);
       const url = URL.createObjectURL(blob);
@@ -356,39 +375,38 @@ export function CameraCaptureModal({ isOpen, onClose, onVideoRecorded, onPhotoCa
         <div className="flex items-center justify-center gap-6">
           {!recordedBlob ? (
             <div className="flex items-center gap-4">
-              {/* Capture photo button */}
-              <button
-                type="button"
-                aria-label={_copy('dm.opened.takePhoto')}
-                onClick={capturePhoto}
-                disabled={isInitializing || isRecording}
-                className={cn(
-                  'w-16 h-16 rounded-xl flex items-center justify-center transition-all',
-                  'bg-white/10 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/20',
-                  'hover:bg-white/20 disabled:opacity-50'
-                )}
-              >
-                <Camera className="w-6 h-6 text-white" />
-              </button>
-              
-              {/* Record video button */}
-              <button
-                type="button"
-                aria-label={isRecording ? _copy('assistant.stopRecording') : _copy('copy.5cb2b16872cb')}
-                onClick={isRecording ? stopRecording : startRecording}
-                disabled={isInitializing}
-                className={cn(
-                  'w-16 h-16 rounded-xl flex items-center justify-center transition-all',
-                  'bg-white/10 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/20',
-                  'hover:bg-white/20 disabled:opacity-50',
-                  isRecording && 'bg-red-500/20 border-red-500/40'
-                )}
-              >
-                {isRecording ? (
-                  <Square className="w-6 h-6 text-white fill-white" />
-                ) : (
-                  <div className="w-8 h-8 rounded-full bg-red-500" />
-                )}
+              <button type="button" disabled={isInitializing}
+                className="grid size-20 touch-none select-none place-items-center rounded-full border-4 border-white bg-black/30 disabled:opacity-50"
+                aria-label={isRecording ? _copy('assistant.stopRecording') : _copy('post.shutter', { defaultValue: 'Tap for a photo. Hold for video.' })}
+                onContextMenu={e => e.preventDefault()}
+                onPointerDown={e => {
+                  if (e.button > 0 || e.isPrimary === false) return;
+                  clearHold();
+                  consumed.current = false;
+                  if (isRecording) return;
+                  e.currentTarget.setPointerCapture?.(e.pointerId);
+                  hold.current = setTimeout(() => {
+                    hold.current = null;
+                    consumed.current = true;
+                    try { startRecording(); } catch { toast.error(_copy('videoPlayer.processingFailed')); }
+                  }, 400);
+                }}
+                onPointerUp={clearHold}
+                onPointerCancel={() => { consumed.current = true; clearHold(); }}
+                onLostPointerCapture={clearHold}
+                onKeyDown={e => {
+                  if (e.key === ' ' && !e.repeat && !isRecording) {
+                    e.preventDefault();
+                    consumed.current = false;
+                    try { startRecording(); } catch { toast.error(_copy('videoPlayer.processingFailed')); }
+                  }
+                }}
+                onClick={() => {
+                  if (consumed.current) { consumed.current = false; return; }
+                  if (isRecording) stopRecording();
+                  else void capturePhoto();
+                }}>
+                {isRecording ? <Square className="size-8 fill-red-500 text-red-500" /> : <span className="size-16 rounded-full bg-white" />}
               </button>
             </div>
           ) : (
