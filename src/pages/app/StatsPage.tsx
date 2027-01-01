@@ -611,7 +611,6 @@ function CommunitySection({ range, custom, section }: { range: Range; custom: Da
           previously wedged into the right half of the members card at a
           smaller type scale than any comparable figure on the page. */}
       <GroupHeading icon={Activity} title={activeLabel} />
-      <p className="px-1 text-xs text-zinc-400">{t('statsGrowth.estimateNote')}</p>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
         {activeTiles.map((tile) => (
           <StatTile
