@@ -26,9 +26,20 @@ vi.mock('@/lib/api/dehub/core', async (original) => ({ ...(await original<object
 vi.mock('@/hooks/use-token-checkout', () => ({ useTokenCheckout: () => ({ on: true, unavailable: false, balance: 1000, short: false }) }));
 
 const LIVE = 'a'.repeat(24);
-const now = () => 0;
+let delay = 0;
+const now = () => delay;
 const room = () => render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><LiveCaptionsLayer streamId={LIVE} behind={now} /><LiveCaptionsButton streamId={LIVE} /></MemoryRouter></QueryClientProvider>);
 const line = (over = {}) => ({ streamId: LIVE, language: 'tr', id: '1', text: 'Merhaba', final: true, ...over });
+
+it('keeps caption text in the selected language', () => {
+  const greetings = { en: 'Hello', es: 'Hola', fr: 'Bonjour', de: 'Hallo', pt: 'Olá', it: 'Ciao',
+    ja: 'こんにちは', ko: '안녕하세요', zh: '你好', ar: 'مرحبًا', hi: 'नमस्ते', ru: 'Привет', tr: 'Merhaba', id: 'Halo' };
+  for (const [language, text] of Object.entries(greetings)) {
+    const raw = { streamId: 'live', language, text, id: '1', final: true };
+    expect(readLiveCaption(raw, 'live', language)?.text).toBe(text);
+    expect(readLiveCaption(raw, 'live', 'other')).toBeNull();
+  }
+});
 
 describe('subtitles over a live', () => {
   beforeEach(() => {
@@ -59,6 +70,27 @@ describe('subtitles over a live', () => {
     act(() => button.click());
     expect(screen.queryByText('Merhaba')).toBeNull();
     expect(wire.sent.some(([event]) => event === 'stream.captions.leave')).toBe(true);
+  });
+
+  it('does not replace final words with delayed partial words after catching up', async () => {
+    room();
+    const button = await screen.findByRole('button', { name: /subtitles/i });
+    act(() => button.click());
+    await waitFor(() => expect(wire.sent.at(-1)?.[1].language).toBe('tr'));
+    vi.useFakeTimers();
+    try {
+      delay = 2;
+      wire.say(line({ text: 'Mer', final: false }));
+      delay = 0;
+      wire.say(line());
+      act(() => { vi.advanceTimersByTime(2000); });
+      expect(screen.getByText('Merhaba')).toBeTruthy();
+      act(() => { vi.advanceTimersByTime(5000); });
+      expect(screen.queryByText('Merhaba')).toBeNull();
+    } finally {
+      delay = 0;
+      vi.useRealTimers();
+    }
   });
 
   it('draws no button for a live that cannot be subtitled', async () => {
