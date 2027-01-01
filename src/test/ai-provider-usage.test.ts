@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { quickAnswer } from '../../supabase/functions/general-ai-chat/guide';
 
 declare global { var Deno: { env: { get: (name: string) => string | undefined } }; }
 
@@ -24,6 +25,7 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   provider = async (_url, request) => completed(request.model);
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+    if (url.includes('/rest/v1/ai_provider_usage_daily?')) return Response.json([]);
     if (url.endsWith('/rpc/builder_openai_key')) return Response.json(null);
     if (url.endsWith('/rpc/claim_provider_attempt')) return Response.json({ allowed: true, probe: false });
     if (url.endsWith('/rpc/finish_provider_attempt') || url.endsWith('/rpc/release_translation_work')) return new Response(null, { status: 204 });
@@ -35,6 +37,58 @@ beforeEach(() => {
   }));
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+it('answers standalone product questions without provider calls', () => {
+  expect(quickAnswer('Does the wallet have Polygon support ?')).toContain('Polygon isn’t listed');
+  expect(quickAnswer('What is Riftn built with?')).toContain('React Native');
+  expect(quickAnswer('Are you alive?')).toContain('here');
+  expect(quickAnswer('What is my Polygon balance?')).toBeNull();
+  expect(quickAnswer('Are you there? Send my balance')).toBeNull();
+  expect(requests).toHaveLength(0);
+});
+
+it('uses the HQ account on quota refusal and adapts its tool call for streaming', async () => {
+  env.ASSISTANT_SERVICE_SECRET = 'fixture-service';
+  env.DEHUB_API_BASE = 'https://fixture.invalid';
+  const tool_calls = [{ id: 'one', type: 'function', function: { name: 'lookup', arguments: '{}' } }];
+  provider = async url => url.endsWith('/assistant/complete')
+    ? completed('house-small', { tool_calls })
+    : new Response(null, { status: 429 });
+  const { aiChat } = await import('../../supabase/functions/_shared/ai-chat');
+  const res = await aiChat({ ...body, stream: true }, { label: 'assistant-page' });
+  const stream = await res.text();
+  expect(stream).toContain('"tool_calls"');
+  expect(stream).toContain('[DONE]');
+  expect(requests[1].body.strong).toBe(false);
+  expect(requests[0].headers.has('x-assistant-secret')).toBe(false);
+});
+
+it('keeps the Assistant stream alive after quota refusal without training on private text', async () => {
+  env.MISTRAL_API_KEY = 'fixture-mistral';
+  env.CLOUDFLARE_ACCOUNT_ID = 'fixture-account';
+  env.CLOUDFLARE_AI_TOKEN = 'fixture-token';
+  provider = async url => url.includes('cloudflare.com')
+    ? new Response('data: [DONE]\n\n', { headers: { 'Content-Type': 'text/event-stream' } })
+    : new Response(null, { status: 429 });
+  const { aiChat } = await import('../../supabase/functions/_shared/ai-chat');
+  const res = await aiChat({ ...body, model: 'google/gemini-4-hydrogen', stream: true, tools: [{}] },
+    { label: 'assistant-page', publicContent: true });
+  expect(await res.text()).toContain('[DONE]');
+  expect(requests.map(r => new URL(r.url).hostname)).toEqual(['api.openai.com', 'api.cloudflare.com']);
+  expect(requests[1].body.tools).toBeUndefined();
+  expect(requests[1].body.messages[1]).toEqual(body.messages[0]);
+});
+
+it('never flattens tool results into a plain reply after quota refusal', async () => {
+  env.CLOUDFLARE_ACCOUNT_ID = 'fixture-account';
+  env.CLOUDFLARE_AI_TOKEN = 'fixture-token';
+  provider = async () => new Response(null, { status: 429 });
+  const { aiChat } = await import('../../supabase/functions/_shared/ai-chat');
+  const res = await aiChat({ ...body, messages: [...body.messages, { role: 'tool', content: 'result' }] },
+    { label: 'assistant-page' });
+  expect(res.status).toBe(429);
+  expect(requests).toHaveLength(1);
+});
 
 it('answers with the small model after a direct 404 and records the fallback without prompts or keys', async () => {
   env.GEMINI_API_KEY = 'fixture-google-key';

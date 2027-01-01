@@ -63,6 +63,24 @@ export function plainLines(messages: unknown): unknown {
   ];
 }
 
+export async function pageBackup(body: Record<string, unknown>, signal: AbortSignal): Promise<Response | null> {
+  if (!Deno.env.get('ASSISTANT_SERVICE_SECRET') || rests(HOUSE) || await allowance() === 'none') return null;
+  if (!Array.isArray(body.messages) || body.messages.some(m => Array.isArray(m?.content))) return null;
+  const call = { signal, feature: 'assistant-page', publicContent: false };
+  return tried(call, async () => {
+    const res = await askHouse(body, false, call);
+    if (!res || !body.stream) return res;
+    const choice = (await res.json())?.choices?.[0];
+    const { content, tool_calls } = choice?.message ?? {};
+    if (!content && !tool_calls?.length) return null;
+    const delta = { content, tool_calls };
+    const chunk = { choices: [{ delta, finish_reason: choice.finish_reason }] };
+    return new Response('data: ' + JSON.stringify(chunk) + '\n\ndata: [DONE]\n\n', {
+      headers: { 'Content-Type': 'text/event-stream' },
+    });
+  });
+}
+
 async function askHouse(body: Record<string, unknown>, strong: boolean, call: AssistantCall): Promise<Response | null> {
   const secret = Deno.env.get('ASSISTANT_SERVICE_SECRET');
   if (!secret || rests(HOUSE)) return null;
