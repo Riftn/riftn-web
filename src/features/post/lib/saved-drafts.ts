@@ -70,9 +70,7 @@ export const loadDraftsFromDb = async (walletAddress: string): Promise<Draft[]> 
         articleTitle: (d.metadata as any)?.articleTitle || (d.metadata as any)?.titleText || undefined,
         articleImageData: (d.metadata as any)?.articleImageData || undefined,
         socialImageData: (d.metadata as any)?.socialImageData || undefined,
-        // Mobile writes its settings under metadata.monetization/categories and
-        // has no payload; those drafts restore as text, which is what they were
-        // before this key existed.
+        // Both clients use payload. Older drafts can contain just text.
         payload: (d.metadata as any)?.payload || undefined,
       }));
     }
@@ -103,7 +101,6 @@ export const saveDraftToDb = async (walletAddress: string, draft: Draft): Promis
             articleImageData: draft.articleImageData,
             socialImageData: draft.socialImageData,
             payload: draft.payload,
-            // Read by mobile, which has no notion of `payload`.
             titleText: draft.payload?.titleText || '',
             categories: normalizeCategoryList(draft.payload?.selectedCategory ? [draft.payload.selectedCategory] : []),
             source: 'web',

@@ -86,6 +86,23 @@ export const seats = (benches: number[][], corners: Corner[]): Seat[] => benches
 export const seated = (all: Seat[], x: number, z: number, face: number) =>
   all.find(({ spot, face: way }) => Math.abs(spot[0] - x) < 0.03 && Math.abs(spot[1] - z) < 0.03 && Math.abs(Math.sin((way - face) / 2)) < 0.02) ?? null;
 
+/** Whether a place is on the side of a seat that people sit down from. */
+export const facingUs = ({ x, z, face }: Seat, atX: number, atZ: number) => (atX - x) * Math.sin(face) + (atZ - z) * Math.cos(face) > -0.3;
+/**
+ * The nearest seat to somebody who walks up to one, or who stopped in front of
+ * it. Walking along a row is not walking up to it, and neither is coming down
+ * the steps beside it.
+ */
+export function beckons(all: Seat[], x: number, z: number, room: number, may: (seat: Seat) => boolean, way?: { x: number; z: number }) {
+  let best: Seat | null = null, least = room;
+  for (const one of all) {
+    const dx = one.x - x, dz = one.z - z, away = Math.hypot(dx, dz);
+    if (away >= least || !facingUs(one, x, z) || way && (way.x * Math.sin(one.face) + way.z * Math.cos(one.face) > -0.35 || way.x * dx + way.z * dz < 0.35 * away) || !may(one)) continue;
+    best = one; least = away;
+  }
+  return best;
+}
+
 /** The corner nearest to a place, and how far it is. */
 export function nearest(x: number, z: number, corners: Corner[], may = (_: Corner) => true) {
   let index = -1, away = Infinity;

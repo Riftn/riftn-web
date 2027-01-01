@@ -67,9 +67,9 @@ export function readListLooks(): ListLooks {
 }
 
 export function writeListLooks(looks: ListLooks) {
-  cache = looks;
+  cache = sanitiseListLooks(looks);
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(looks));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
   } catch {
     /* private mode / quota: the in-memory copy still serves this session */
   }
@@ -77,12 +77,17 @@ export function writeListLooks(looks: ListLooks) {
 }
 
 function subscribe(onChange: () => void) {
-  const handler = () => { cache = null; onChange(); };
-  window.addEventListener(CHANGE_EVENT, handler);
-  window.addEventListener('storage', handler);
+  // Same-tab writes already updated the cache, even when storage is full.
+  const external = (event: StorageEvent) => {
+    if (event.key !== null && event.key !== STORAGE_KEY) return;
+    cache = null;
+    onChange();
+  };
+  window.addEventListener(CHANGE_EVENT, onChange);
+  window.addEventListener('storage', external);
   return () => {
-    window.removeEventListener(CHANGE_EVENT, handler);
-    window.removeEventListener('storage', handler);
+    window.removeEventListener(CHANGE_EVENT, onChange);
+    window.removeEventListener('storage', external);
   };
 }
 
