@@ -8,12 +8,12 @@ import { coated, dyed, HOODED } from './coats';
 import { landing as drop, LEVEL, REACH as SPAN, WATER } from './fountain';
 import { EARSHOT, loud } from './rushing';
 import { CREWS, dancing, FIRST as DANCERS } from './dancers';
-import { DANCES, lessons, SHOWN } from './dances';
+import { DANCES, lessons, MIMED, SHOWN } from './dances';
 import { dawn } from './dawn';
 import { fireworks } from './fireworks';
 import { open, unpacker } from './files';
 import { ACTS, BUSKER, FLOOR, REVUE, FOUNTAIN, ground, heading, lampsRound, lawn, loudness, nearest, REACH, restful, resting, seated, seats, settle, SOLID, STAND, inward, CHESS, STALLS } from './ground';
-import { AFTER, GAMES, MEN, PACE, playing, states, type State } from './chess';
+import { AFTER, BANTER, GAMES, MEN, PACE, playing, states, type State } from './chess';
 import { PATTER, SELLERS, sellers } from './stalls';
 import { FRAME, PIECE, piece, SECONDS, SPARE } from './gig';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
@@ -557,7 +557,7 @@ describe('the street performers', () => {
   it('have a second show in between, and never the same pose or the same silence for long', () => {
     const first = new Set<string>(), second = new Set<string>(); for (let t = 0; t < SHOW; t += 0.5) { first.add(conjuring(SHOW * 4 + t).move); second.add(conjuring(SHOW * 5 + t).move); expect(conjuring(SHOW * 5 + t)).toMatchObject({ away: false, where: 0 }); }
     for (const move of ['silks', 'lift']) { expect(first).not.toContain(move); expect(second).toContain(move); } expect(conjuring(SHOW * 5 + 35).tricks).toMatchObject({ orb: null, fire: 3 });
-    expect(new Set(Array.from({ length: 5 }, (_, i) => standing(STIR * i + 20).move)).size).toBe(5); expect(new Set(MIME.map(([, move]) => move)).size).toBeGreaterThan(9);
+    expect(new Set(Array.from({ length: 5 }, (_, i) => standing(STIR * i + 20).move)).size).toBe(5); const acts = MIME.map(([, move]) => move); expect(new Set(acts).size).toBeGreaterThan(17); for (const act of MIMED) expect(acts).toContain(act);
     for (let t = 0; t < 10; t += 0.1) expect(rising(t)).toBeLessThan(1.1); expect(rising(0)).toBe(0); expect(rising(9.9)).toBeCloseTo(0);
   });
   it('cry other news every round, one piece at a time', () => {
@@ -573,6 +573,10 @@ describe('the street performers', () => {
       expect(top).toBeGreaterThan(1.6); expect(top).toBeLessThan(4.6);
     }
     for (const { from, to } of TURNS) { expect(juggling(ACT * 9 + from + 1).move).toBe('toss'); expect(juggling(ACT * 9 + from + 1).turn?.from).toBe(from); expect(juggling(ACT * 9 + to + 2.5).turn?.from).not.toBe(from); } for (const [, name] of juggling(0).cues) expect(name.startsWith('fx-') || name in LINES).toBe(true);
+  });
+  it('never say a line with the recording of somebody else', () => {
+    // The busker thanks people with the first three.
+    const names = [LINES, WORDS, PATTER, BANTER].flatMap(lines => Object.keys(lines)).concat('b1', 'b2', 'b3'); expect(new Set(names).size).toBe(names.length);
   });
   it('have a fortune for everybody', () => { for (let i = 1; i <= 12; i++) expect(LINES[`p${i}`].length).toBeGreaterThan(20); });
   it('only say what is written down', () => {

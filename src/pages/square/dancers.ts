@@ -49,13 +49,13 @@ function crew(first: number, floor: typeof FLOOR, bodies: number[], wears: numbe
 }
 export type Crew = ReturnType<typeof crew>;
 export const CREWS = [
-  crew(FIRST, FLOOR, [5, 17, 20, 11], WEARS.neon, 0, [['robot', 11.4], ['shuffle', 7.5], ['arms', 8.3], ['house', 10.3], ['spooky', 9.1], ['footwork', 8.4], ['zombie', 5.9], ['bounce', 6.5], ['rider', 12.4]]),
-  crew(FIRST + 4, REVUE, [9, 16, 12, 8], WEARS.revue, 31, [['swing', 10.3], ['jive', 9.6], ['ymca', 9], ['salsa', 9.2], ['twist', 9.5], ['chicken', 9.6], ['rider', 12.4], ['footwork', 8.4]]),
+  crew(FIRST, FLOOR, [5, 17, 20, 11], WEARS.neon, 0, [['robot', 11.4], ['shuffle', 7.5], ['waves', 8.6], ['tut', 8.6], ['house', 10.3], ['locking', 8.6], ['spooky', 9.1], ['machine', 8.6], ['footwork', 8.4], ['arms', 8.3], ['moonwalk', 8.6], ['zombie', 5.9], ['bounce', 6.5], ['rider', 12.4]]),
+  crew(FIRST + 4, REVUE, [9, 16, 12, 8], WEARS.revue, 31, [['swing', 10.3], ['kicks', 10.8], ['spins', 8.4], ['ymca', 9], ['charleston', 9.9], ['salsa', 9.2], ['twist', 9.5], ['shimsham', 9.6], ['jive', 9.6], ['chicken', 9.6], ['boogaloo', 8.6], ['rider', 12.4], ['footwork', 8.4]]),
 ];
 /** The heads of the crew in hats: where the middle is under the brim, and how wide. */
 const HEADS: Record<number, { crown: [number, number, number]; wide: number }> = { 9: { crown: [0, 1.64, -0.02], wide: 0.95 }, 16: { crown: [0, 1.728, -0.012], wide: 1 }, 12: { crown: [0, 1.728, -0.012], wide: 1 }, 8: { crown: [0, 1.64, -0.02], wide: 0.95 } };
 /** Dances they start one after the other, so that it runs through the row. */
-const RIPPLE = new Set<Move>(['arms', 'zombie', 'robot']);
+const RIPPLE = new Set<Move>(['arms', 'zombie', 'robot', 'waves', 'charleston']);
 
 /** What a crew does at a time of day, in seconds. set: which dance it is, or was. rest: how far they are into the breath after it, or nought. */
 export function dancing({ turns, round, late }: Crew, now: number): { move: Move; at: number; done: number; set: number; rest: number } {
