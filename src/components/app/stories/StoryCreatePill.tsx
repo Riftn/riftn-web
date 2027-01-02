@@ -3,15 +3,17 @@
  *
  * "What's on today?" starts a post, the camera and live buttons go straight
  * to a Moment or a livestream, and + lists every way to create: Moment,
- * Post, Create NFT, Live, Stage and Status. Phones get a sheet from the bottom; desktop
+ * Post, Build, Create NFT, Go live and Status. Phones get a sheet from the bottom; desktop
  * gets a menu under the +. Every option opens its real flow.
  */
 import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import Add from '@/components/ui/cut-icons/add';
+import { useCreateNftShortcut } from '@/hooks/use-create-nft-shortcut';
 import Camera from '@/components/ui/cut-icons/camera';
 import Edit from '@/components/ui/cut-icons/edit';
+import Lightbulb from '@/components/ui/cut-icons/feature-requests';
 import Live from '@/components/ui/cut-icons/live';
 import Mic from '@/components/ui/cut-icons/mic';
 import Chat from '@/components/ui/cut-icons/chat';
@@ -34,16 +36,21 @@ import '@/styles/stories.css';
 const PostModal = lazy(() => import('@/features/post/PostModal').then(m => ({ default: m.PostModal })));
 const StoryStatusLauncher = lazy(() => import('./StoryStatusLauncher'));
 
-type Kind = 'moment' | 'post' | 'nft' | 'live' | 'stage' | 'status';
+type Kind = 'moment' | 'post' | 'build' | 'nft' | 'live' | 'stage' | 'status';
 type IconType = ComponentType<{ className?: string }>;
 
 const OPTIONS: ReadonlyArray<{ kind: Kind; icon: IconType; label: string }> = [
   { kind: 'moment', icon: Camera, label: 'Story' },
   { kind: 'post', icon: Edit, label: 'Post' },
+  { kind: 'build', icon: Lightbulb, label: 'Build' },
   { kind: 'nft', icon: Diamond, label: 'Create NFT' },
-  { kind: 'live', icon: Live, label: 'Live' },
-  { kind: 'stage', icon: Mic, label: 'Stage' },
+  { kind: 'live', icon: Live, label: 'Go live' },
   { kind: 'status', icon: Chat, label: 'Status' },
+];
+
+const LIVE_OPTIONS: typeof OPTIONS = [
+  { kind: 'stage', icon: Mic, label: 'Audio' },
+  { kind: 'live', icon: Live, label: 'Video' },
 ];
 
 /** Exit motion length; the menu stays mounted until it ends. */
@@ -54,6 +61,8 @@ const CLOSE_MS = 200;
  * and the Create tile (row with Moments or lives up).
  */
 function useCreateMenu(onPost?: () => void) {
+  const { visible: showNft } = useCreateNftShortcut();
+  const [choosingLive, setChoosingLive] = useState(false);
   const { t } = useTranslation();
   const { walletAddress, user, isAuthenticated, openLoginModal } = useAuth();
   const { openPostModal } = useGlobalDropZone();
@@ -98,6 +107,12 @@ function useCreateMenu(onPost?: () => void) {
   };
 
   const pick = (kind: Kind) => {
+    if (kind === 'build') {
+      setMenu('closed');
+      if (isAuthenticated) go('/build?compose=request');
+      else openLoginModal();
+      return;
+    }
     closeMenu();
     // Immersive on a computer makes all of these on one page.
     if (document.querySelector('[data-im-guide]') && nav?.navigator) {
@@ -155,6 +170,7 @@ function useCreateMenu(onPost?: () => void) {
 
   // Desktop drops the menu under the button that opened it.
   const openMenu = (from: HTMLElement | null, align: 'left' | 'right' = 'right') => {
+    setChoosingLive(false);
     warmLive();
     // The Moment creator is its own chunk now (not warmed with the viewer):
     // start it while the menu is open so picking Moment opens at once.
@@ -168,8 +184,18 @@ function useCreateMenu(onPost?: () => void) {
   };
   const toggle = (from: HTMLElement | null, align: 'left' | 'right' = 'right') => (menu === 'open' ? closeMenu() : openMenu(from, align));
 
-  const label = (kind: Kind, fallback: string) => t(`stories.ask.${kind}`, { defaultValue: fallback });
+  const label = (kind: Kind, fallback: string) =>
+    t(kind === 'build' ? 'nav.featureRequests' : `stories.ask.${kind}`, { defaultValue: fallback });
+  const goLive = t('createPage.do.live', { defaultValue: 'Go live' });
   const createLabel = t('stories.ask.create', { defaultValue: 'Create' });
+  const menuTitle = choosingLive ? goLive : createLabel;
+  const options = choosingLive ? LIVE_OPTIONS : OPTIONS.filter(o => o.kind !== 'nft' || showNft);
+  const menuLabel = (kind: Kind, fallback: string) => {
+    if (kind === 'stage') return t('filters.audio', { defaultValue: 'Audio' });
+    if (kind === 'live') return choosingLive ? t('createPage.type.video', { defaultValue: 'Video' }) : goLive;
+    if (kind === 'nft') return t('nftCreate.kindTitle', { defaultValue: fallback });
+    return label(kind, fallback);
+  };
 
   const elements = (
     <>
@@ -179,19 +205,20 @@ function useCreateMenu(onPost?: () => void) {
           <div
             data-ask-menu
             role="menu"
-            aria-label={createLabel}
+            aria-label={menuTitle}
             style={anchor ? ({
               '--ask-top': `${anchor.top}px`,
               ...(anchor.right != null ? { '--ask-right': `${anchor.right}px` } : { '--ask-left': `${anchor.left}px`, '--ask-right': 'auto' }),
             } as unknown as CSSProperties) : undefined}
           >
             <span data-ask-grab aria-hidden="true" />
-            <div data-ask-title>{createLabel}</div>
-            {OPTIONS.map(({ kind, icon: Icon, label: fallback }) => (
-              <button key={kind} type="button" role="menuitem" data-ask-row={kind} onPointerEnter={kind === 'live' ? warmLive : undefined} onClick={() => pick(kind)}>
+            <div data-ask-title>{menuTitle}</div>
+            {options.map(({ kind, icon: Icon, label: fallback }) => (
+              <button key={kind} type="button" role="menuitem" data-ask-row={kind} onPointerEnter={kind === 'live' ? warmLive : undefined}
+                onClick={() => kind === 'live' && !choosingLive ? setChoosingLive(true) : pick(kind)}>
                 <span data-ask-row-icon><Icon className="h-5 w-5" /></span>
                 <span data-ask-row-text>
-                  <b>{kind === 'nft' ? t('nftCreate.kindTitle', { defaultValue: fallback }) : label(kind, fallback)}</b>
+                  <b>{menuLabel(kind, fallback)}</b>
                   {kind === 'post' && postHint ? <span data-ask-hint="home-allowance">{postHint}</span> : null}
                 </span>
               </button>
