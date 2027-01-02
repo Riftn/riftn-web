@@ -59,7 +59,7 @@ function streamerPoint(root: HTMLElement): { x: number; y: number; el: HTMLEleme
   return { x: 28, y: 28, el: null };
 }
 
-const Flight = memo(({ item, slot, still, lift }: { item: GiftCelebration; slot: number; still: boolean; lift: string }) => {
+const Flight = memo(({ item, slot, still, lift, showMessage }: { item: GiftCelebration; slot: number; still: boolean; lift: string; showMessage: boolean }) => {
   const { t } = useTranslation();
   const plan = coinFlightPlan(item.amount);
   const small = !!item.tier.small;
@@ -176,7 +176,7 @@ const Flight = memo(({ item, slot, still, lift }: { item: GiftCelebration; slot:
               </p>
             </>
           )}
-          {item.message && <p className="mt-0.5 line-clamp-2 text-[13px] font-medium leading-[17px] text-white/90">{item.message}</p>}
+          {showMessage && item.message && <p className="mt-0.5 line-clamp-2 text-[13px] font-medium leading-[17px] text-white/90">{item.message}</p>}
         </div>
       </div>
       {!still && !small && (
@@ -191,7 +191,8 @@ const Flight = memo(({ item, slot, still, lift }: { item: GiftCelebration; slot:
 });
 Flight.displayName = 'Flight';
 
-export function TipCoinFlight({ items, lift = '3.5rem', className }: {
+export function TipCoinFlight({ items, lift = '3.5rem', className, showMessage = true }: {
+  showMessage?: boolean;
   items: GiftCelebration[];
   /** How far up from the foot of the player the card sits (a CSS length), clear of whatever is there. */
   lift?: string;
@@ -210,7 +211,7 @@ export function TipCoinFlight({ items, lift = '3.5rem', className }: {
   }
   return (
     <div aria-hidden data-live-tip-flight className={cn('pointer-events-none absolute inset-0 z-30', className)}>
-      {shown.map(item => <Flight key={item.id} item={item} slot={slots.current.get(item.id) ?? 0} still={reduced} lift={lift} />)}
+      {shown.map(item => <Flight key={item.id} item={item} slot={slots.current.get(item.id) ?? 0} still={reduced} lift={lift} showMessage={showMessage} />)}
     </div>
   );
 }
