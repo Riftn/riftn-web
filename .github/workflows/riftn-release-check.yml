@@ -1,0 +1,230 @@
+name: Verify Riftn f6e111b051758680b15899a0bf4de02deec71134
+on:
+  push:
+    branches: [checks/riftn-f6e111b051758680]
+permissions:
+  contents: read
+concurrency:
+  group: riftn-web-pr-7568
+  cancel-in-progress: true
+jobs:
+  types:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=10240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2295865caaa8a366bbdd89a1f6ec6ad7f89d5f6f
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = eaad468fd7191b51356068810e2a94293ec69031
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+      - name: Run types
+        shell: bash
+        run: |
+          pnpm exec tsc --noEmit -p tsconfig.app.json
+          pnpm exec tsc --noEmit -p tsconfig.node.json
+  guards:
+    name: Guardrails
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2295865caaa8a366bbdd89a1f6ec6ad7f89d5f6f
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = eaad468fd7191b51356068810e2a94293ec69031
+      - name: Verify release batch and translations
+        shell: bash
+        run: |
+          python3 -I - web 02f78d3489a14237ffa504944341378ca64fdc55 '[["a7efca78d38806b07fe7a1de493643c366861a4edc3dfe33f9448e0f2e4f6873","abeb7eb1293bea24d43596b1e764cc74b93577c6549775969d1cc7cda5bdd2b7","e46e875bb7c42c896e01730d675ae5497507566b299ed36fbdf7ea5d01dacd4b","c9d57e03f0841ebcea45a924aa65cfd582a585f0eb0b26618f667ca3a375a758","43ce0661d8e4d93860a4181c97bb6e953ef692060b0ec6a3d4d3a8213e8a65ca","f8807df03247fd8974587e59f2c9d392940f996a57ebbb3f9cc53ad6d1c1c7b2"],["c9ffedf44477eff7dfc02c8d266c541e98c08241853f7e59863a60fbe66c955f","0351022c038f6d2e18aa72acbd7334d9f8cfb172a34d2a35b9e792df59cdcf0d","15fcf005a120657e320415f6910f6d73275a793d9c71822745179c930e18d826"],["bd1de26bb60b00995fbec4eb5ed7f62fa5e4e87dfa79508861802334980bff8a","8a7ed4763afa64b67db9cbbb6402250d09ee7cf16b15f9ce96a61ef89efd8f79","27f62b6f557983eac1ee3f2815e470c5492b68c18adc0801e2cb2306a114fa99"],["aa8c48861fa41e5e5b2bd6290ff771ad1671f6d16590775549d405322f46ac8b","42daf1c71991bce8c22a694016c289b80b0e88e533f6ebf303e55dce4d40c15f","91e0746c4cebf24a5baea6a805d7c716a4efcf226a0d6d57c10a8d24ca8cca5f","be942054ff7121ed85834aaeef97c0e6cc486f4366c9c5fea406d432107d6a51","604af824a2106817870a0e8def7a14eb5a0ec44ee9194fbbcb4688787ef309b9","153a72ea2b4618e2a5f281793172ad2424e9a5075e13cfd99db16ae214727b6f","95bb82c371fc23edbfc8da497362714f43220f8d0785d40acf6cab48e5c35bf3","b02fa8943b10dfa1e808626712992b613e5ee9cf30585cf8bcef9f5481184a96","7fe3dfe10b2e2b78d96afe65d23e7f8d0b1142888c8760c987e482d7ba673eaf","b03bb46bf14fec29f4e03190d4f5f7ac3839b2ce2a903bfbc4c9d1f0f15b149c"],["b2df4877aa8013339d223ed36f85ea660f3d81afde4b593e5505912a8591a4ac","e27fdf179d3d9f10c4224a374f950916c32ec154e013d57acc8a2f8b71e333aa","6fae823f51cf3794df329ad42134ded8166c5b5506f28d621bc6678e253bb1de","906823d99e79a15c7da253cb1515305bbbb160e28e019000285ed78f150b958d","18b644767f20e2e9e60ce7644e5ba9aea3072f4d3d0bdae3ab29da15a5e73ff6","bd7d5a72ce6a4f028afa024aca8b53ffd496649424307ecf64a849689af5357c","4c4d55ee760e6810c58f689b08a163394e25e99daa8bcbdc2d27dcc24c0b1bbe","e1269c6bc0385a50b3ca0b6d51c33730f75796584204384be9fbbea696b3a7f2"],["2407f91d79c9abca5152c4c2f3193e954292a8c77bfdf52b99eecd8ed3aae189","68aedeae88b851c0937ba489175dc9688c0fe24def46c9cb07a4182052bf7d37","c2e0ec3b834f3068cca72d8f08b7fc07755282b4477baeab5e6f784b62295acb"]]' <<'RIFTN_BATCH'
+          """Hosted batch review v1. Executed only by the public client Guardrails job."""
+          import hashlib
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+
+
+          def require(condition, message):
+              if not condition:
+                  raise SystemExit(message)
+
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], timeout=120)
+
+
+          def compare(expected, diff):
+              # Both sides use git diff --raw --no-abbrev --no-renames -z. No private
+              # refs or file names from the source queue are needed on the runner.
+              chunks = diff.split(b"\0")
+              require(chunks.pop() == b"" and len(chunks) % 2 == 0, "Invalid tree delta")
+              actual = {}
+              for meta, path in zip(chunks[::2], chunks[1::2]):
+                  digest = hashlib.sha256(meta + b"\0" + path).hexdigest()
+                  require(digest not in actual, "Repeated transition")
+                  actual[digest] = path
+              require(len(expected) >= 2, "Empty or single-member batch")
+              seen = set()
+              for index, member in enumerate(expected, 1):
+                  require(bool(member), f"Empty member {index}")
+                  files = set(member)
+                  require(len(files) == len(member) and not seen.intersection(files),
+                          f"Duplicate change in member {index}")
+                  require(files <= actual.keys(), f"Missing, overlapping or stale change in member {index}")
+                  print(f"Member {index}: {len(files)} verified transitions")
+                  seen.update(files)
+              require(seen == actual.keys(), "Unreviewed change in combined tree")
+              return len(actual)
+
+
+          def flat(data, prefix=""):
+              for name, value in data.items():
+                  key = prefix + name
+                  if isinstance(value, dict):
+                      yield from flat(value, key + ".")
+                  else:
+                      yield key
+
+
+          def review(client, base, expected):
+              require(os.environ.get("GITHUB_ACTIONS") == "true" and
+                      os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted",
+                      "Use the approved GitHub-hosted client check")
+              require(client in ("web", "mobile") and
+                      os.environ.get("GITHUB_REPOSITORY") == "Riftn/riftn-" + client, "Wrong repository")
+              require(re.fullmatch("[0-9a-f]{40}", base) and
+                      git("show", "-s", "--format=%P", "HEAD").decode().strip() == base,
+                      "Expected the exact public main parent")
+              diff = git("diff", "--raw", "--no-abbrev", "--no-renames", "-z", base, "HEAD")
+              count = compare(expected, diff)
+              patch = git("diff", "--no-ext-diff", "--no-textconv", "--no-renames", "-U0",
+                          base, "HEAD", "--", "*.tsx", "*.ts", ":(exclude)*.test.*").decode()
+              keys = set()
+              for line in patch.splitlines():
+                  if line.startswith("+"):
+                      keys.update(re.findall(r"""\bt\(\s*['"]([A-Za-z0-9_:-]+(?:\.[A-Za-z0-9_:-]+)+)['"]""", line))
+              prefix = "src/" if client == "web" else ""
+              missing = {}
+              for language in ("en", "ar", "es", "fr", "nl", "tr"):
+                  source = git("show", "HEAD:" + prefix + "i18n/locales/" + language + ".json")
+                  available = set(flat(json.loads(source)))
+                  absent = sorted(key for key in keys - available if key + "_other" not in available)
+                  if absent:
+                      missing[language] = absent
+              require(not missing, "Missing translations " + json.dumps(missing, sort_keys=True))
+              print(f"{count} file transitions and {len(keys)} literal keys checked across six locales")
+
+
+          if __name__ == "__main__":
+              review(sys.argv[1], sys.argv[2], json.loads(sys.argv[3]))
+          RIFTN_BATCH
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+      - name: Run guards
+        shell: bash
+        run: |
+          node scripts/check-priority-locales.mjs
+          node scripts/i18n-coverage.mjs --floor
+          node scripts/i18n-key-check.mjs
+          node scripts/i18n-fanout.mjs --check
+          node scripts/i18n-script-check.mjs
+          node --test scripts/i18n-guards.test.mjs scripts/security-dependencies.test.cjs scripts/class-attr-selectors.test.mjs scripts/theme-gated-rules.test.mjs scripts/wide-utilities.test.mjs
+  build:
+    name: Web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2295865caaa8a366bbdd89a1f6ec6ad7f89d5f6f
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = eaad468fd7191b51356068810e2a94293ec69031
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+      - name: Run build
+        shell: bash
+        run: |
+          export WORKERS_CI_COMMIT_SHA=f6e111b051758680b15899a0bf4de02deec71134
+          node scripts/production-routing.mjs
+          pnpm build
+          node -e "if(require('./dist/version.json').id !== 'f6e111b0')process.exit(1)"
+          CI=true node scripts/carry-retired-assets.mjs https://riftn.com dist
+          unset CI
+          pnpm exec wrangler deploy --dry-run --outdir worker --config wrangler.jsonc
+          tar czf "$RUNNER_TEMP/web-f6e111b0.tgz" dist worker
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-f6e111b0
+          path: ${{ runner.temp }}/web-f6e111b0.tgz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+  tests:
+    name: Tests ${{ matrix.part }}/4
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2295865caaa8a366bbdd89a1f6ec6ad7f89d5f6f
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = eaad468fd7191b51356068810e2a94293ec69031
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+      - name: Run tests
+        shell: bash
+        run: |
+          pnpm exec vitest run --maxWorkers=3 --shard=${{ matrix.part }}/4
