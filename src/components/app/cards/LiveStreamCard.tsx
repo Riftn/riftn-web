@@ -173,7 +173,7 @@ import { noteSentGift, openLiveVideoStage, sentFromHere, shownShare } from '@/li
 import { LiveReactionFlow, type SelfReaction } from '@/components/app/live/LiveReactionFlow';
 import { useEngagementWeight } from '@/hooks/use-engagement-weight';
 import type { PostReaction } from '@/lib/reactions';
-import { GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
+import { GIFT_TIERS, pickedTier } from '@/lib/live/gift-tiers';
 import { PersonName } from '@/components/app/person/PersonName';
 
 const LiveGiftBuyPanel = lazy(() => import('@/components/app/live/LiveGiftBuyDrawer').then(m => ({ default: m.LiveGiftBuyPanel })));
@@ -577,6 +577,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const [error, setError] = useState<PlaybackError | null>(null);
   const playbackStatusUp = Boolean(isBuffering || error || broadcastPaused);
   const [giftAmount, setGiftAmount] = useSurfaceDraft("components/app/cards/LiveStreamCard.tsx:giftAmount", '', draftIdentity(stream));
+  const [apple, setApple] = useState(false);
   const [giftMessage, setGiftMessage] = useSurfaceDraft("components/app/cards/LiveStreamCard.tsx:giftMessage", '', draftIdentity(stream));
   // The line said by the sender instead of typed. Held here until the gift is paid.
   const [giftVoice, setGiftVoice] = useState<TipVoiceClip | null>(null);
@@ -837,7 +838,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // Read here rather than below the presence hook: whether this viewer is the
   // creator decides whether presence runs at all.
   const { isAuthenticated, isLoading: authLoading, walletAddress, openLoginModal, user } = useAuth();
-  useEffect(() => { setGiftPayWith(null); }, [walletAddress, showGiftDrawer]);
+  useEffect(() => { setGiftPayWith(null); if (showGiftDrawer) setApple(false); }, [walletAddress, showGiftDrawer]);
   const isOwnStream = Boolean(
     walletAddress &&
       stream.creatorId &&
@@ -1041,7 +1042,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       if (waiting) {
         unpaidGifts.current.delete(paid.transactionHash!);
         // What was paid, not what was claimed, and the gift that amount buys.
-        playGift({ ...waiting, amount: paid.paidAmount, selectedTier: undefined });
+        playGift({ ...waiting, amount: paid.paidAmount, selectedTier: Number(paid.paidAmount) === 1500 && waiting.selectedTier === "AppleSauce" ? "AppleSauce" : undefined });
       }
       if (streamOverlay?.controls?.readAloudMuted) return;
       speakTipMessage(paid.message, paid.voice);
@@ -2245,7 +2246,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       const spokenMessage = giftMessage.trim().slice(0, MAX_TTS_CHARS);
       playGift({
         amount,
-        selectedTier: tierFromAmount(amount).name,
+        selectedTier: pickedTier(amount, apple).name,
         username: t('liveGift.you', 'You'),
         avatarImageUrl: user?.avatarImageUrl,
         address: walletAddress ?? undefined,
@@ -2267,7 +2268,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         // reads exactly this field to choose which celebration to play, so a
         // web gift without it was downgraded to the bottom tier on every
         // phone in the room.
-        selectedTier: tierFromAmount(amount).name,
+        selectedTier: pickedTier(amount, apple).name,
         // The line the room hears read out. The backend already carries it
         // through to `gift.meta.message` on the `streamer.tip` broadcast, so
         // filling it in is the whole of the wire work for tip-to-speech.
@@ -2336,7 +2337,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         to: stream.creatorId,
         amount: toTokenAmount(amount),
         key: appGiftKey.current,
-        selectedTier: tierFromAmount(amount).name,
+        selectedTier: pickedTier(amount, apple).name,
         message: giftMessage.trim().slice(0, MAX_TTS_CHARS) || undefined,
         voice,
       });
@@ -2347,7 +2348,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       const spokenMessage = giftMessage.trim().slice(0, MAX_TTS_CHARS);
       playGift({
         amount: paid,
-        selectedTier: tierFromAmount(paid).name,
+        selectedTier: pickedTier(paid, apple).name,
         username: t('liveGift.you', 'You'),
         avatarImageUrl: user?.avatarImageUrl,
         address: walletAddress ?? undefined,
@@ -2367,7 +2368,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           amount: paid,
           recipient: stream.creatorId,
           tokenAddress: 'app-dhb',
-          selectedTier: tierFromAmount(paid).name,
+          selectedTier: pickedTier(paid, apple).name,
           message: spokenMessage || undefined,
           voice,
           timestamp: Date.now(),
@@ -3687,14 +3688,15 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                  most viewers will actually send. */
               gifts={{
                 tiers: GIFT_LADDER,
+                onPickTier: tier => setApple(tier.key === 'applesauce'),
                 nameOf: (tier) => t(tier.labelKey, tier.name),
                 amountOf: (tier) => tier.min,
-                tierOf: (value) => tierFromAmount(value),
+                tierOf: (value) => pickedTier(value, apple),
                 plays: (tier) => t('liveGift.plays', 'Plays {{tier}} on the stream', { tier: t(tier.labelKey, tier.name) }),
               }}
-              amounts={GIFT_LADDER.map((tier) => tier.min)}
+              amounts={GIFT_LADDER.filter(tier => tier.key !== 'applesauce').map((tier) => tier.min)}
               amount={giftAmount}
-              onAmount={setGiftAmount}
+              onAmount={value => { setApple(false); setGiftAmount(value); }}
               parsed={giftAmount.trim() === '' ? NaN : Number(giftAmount)}
               min={minimumGift}
               short={Number(giftAmount) > 0 && (giftDirect
@@ -3734,7 +3736,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                     quiet
                     amountDhb={0}
                     value={giftPayWith}
-                    onChange={setGiftPayWith}
+                    onChange={source => { setApple(false); setGiftPayWith(source); }}
                     direct
                     recipientName={stream.streamer || stream.creatorUsername}
                     tokenBalance={appGiftBalance ?? undefined}

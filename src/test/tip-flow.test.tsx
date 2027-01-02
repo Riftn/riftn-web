@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { TipFlow, type TipStage } from '@/components/app/tips/TipFlow';
 import { tipKeyPlace } from '@/components/app/tips/tip-key-place';
-import { GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
+import { GIFT_TIERS, pickedTier } from '@/lib/live/gift-tiers';
 import type { TipVoiceClip } from '@/lib/live/tip-voice';
 
 const GIFT_LADDER = [...GIFT_TIERS].reverse();
@@ -19,6 +19,7 @@ type Options = { gifts?: boolean; note?: boolean; held?: number; onSend?: () => 
 function Sheet({ gifts = false, note = true, held = 1_000_000, onSend = vi.fn(), voice = false, clip = false }: Options) {
   const [stage, setStage] = useState<TipStage>('pick');
   const [amount, setAmount] = useState('');
+  const [apple, setApple] = useState(false);
   const [words, setWords] = useState('');
   const [recorded, setRecorded] = useState<TipVoiceClip | null>(clip ? { blob: new Blob(['x']), url: 'blob:clip', seconds: 7 } : null);
   const parsed = amount.trim() === '' ? NaN : Number(amount);
@@ -34,12 +35,13 @@ function Sheet({ gifts = false, note = true, held = 1_000_000, onSend = vi.fn(),
         tiers: GIFT_LADDER,
         nameOf: (tier) => tier.name,
         amountOf: (tier) => tier.min,
-        tierOf: (value) => tierFromAmount(value),
+        tierOf: (value) => pickedTier(value, apple),
+        onPickTier: (tier) => setApple(tier.key === 'applesauce'),
         plays: (tier) => `Plays ${tier.name} on the stream`,
       } : undefined}
       amounts={[500, 1000, 5000]}
       amount={amount}
-      onAmount={setAmount}
+      onAmount={value => { setApple(false); setAmount(value); }}
       parsed={parsed}
       min={1}
       short={parsed > held}
@@ -122,7 +124,14 @@ describe('the tip sheet, a step at a time', () => {
   });
 
   it('has a clear picture for every gift', () => {
-    for (const tier of GIFT_TIERS) expect(existsSync(`public/gift-show/clear/${tier.key}.webp`), tier.key).toBe(true);
+    for (const tier of GIFT_TIERS) expect(existsSync(`public/gift-show/clear/${tier.key}.${tier.key === 'applesauce' ? 'png' : 'webp'}`), tier.key).toBe(true);
+  });
+
+  it('keeps the selected jar on the next step', () => {
+    render(<Sheet gifts />);
+    tap('[data-gift-tier="applesauce"]');
+    expect(document.querySelector('[data-tip-picked]')!.getAttribute('aria-label')).toBe('AppleSauce');
+    expect(document.querySelector('[data-tip-picked] img')!.getAttribute('src')).toContain('applesauce.png');
   });
 
   it('picks a gift of a live by its picture and says what it plays', () => {

@@ -31,18 +31,20 @@ beforeEach(() => {
 });
 
 describe('gift sounds', () => {
-  it('has one light file for every gift from 1,000 up, and none for the small ones', () => {
+  it('keeps AppleSauce and the small gifts silent and other files light', () => {
     for (const { key, min, small } of GIFT_TIERS) {
       const file = `public/gift-show/sound/${key}.mp3`;
       expect(!!small, key).toBe(min < 1000);
-      expect(existsSync(file), key).toBe(!small);
-      if (!small) expect(statSync(file).size, key).toBeLessThan(150_000);
+      const audible = !small && key !== 'applesauce';
+      expect(existsSync(file), key).toBe(audible);
+      if (audible) expect(statSync(file).size, key).toBeLessThan(150_000);
     }
   });
 
   it('plays a gift at the loudness of the player, and nothing on a muted one', async () => {
     const { playGiftSound } = await import('./gift-sound');
     playGiftSound('heart', 0);
+    playGiftSound('applesauce', 1);
     await settle();
     expect(started).toHaveLength(0);
     playGiftSound('heart', 0.4);

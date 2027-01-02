@@ -76,6 +76,7 @@ export interface TipFlowGifts {
   amountOf: (tier: GiftTier) => number;
   /** The gift an amount in that unit plays. */
   tierOf: (amount: number) => GiftTier | null;
+  onPickTier?: (tier: GiftTier) => void;
   priceOf?: (tier: GiftTier) => string;
   plays: (tier: GiftTier) => string;
 }
@@ -267,12 +268,12 @@ export function TipFlow({
             {notice ?? (gifts ? (
               <TipGiftGrid
                 tiers={gifts.tiers}
-                selected={typed ? parsed : null}
+                selected={typed && (parsed !== 1500 || tier?.key === 'applesauce') ? parsed : null}
                 nameOf={gifts.nameOf}
                 priceOf={gifts.priceOf}
                 coin={unitIcon}
                 label={{ back: t('common.back', 'Back'), on: t('common.next', 'Next') }}
-                onPick={(picked) => { onAmount(String(gifts.amountOf(picked))); afterAmount(); }}
+                onPick={(picked) => { onAmount(String(gifts.amountOf(picked))); gifts.onPickTier?.(picked); afterAmount(); }}
               />
             ) : (
               <TipAmountGrid

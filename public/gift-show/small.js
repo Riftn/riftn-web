@@ -26,6 +26,7 @@ const COLOUR = {
 };
 /** The gifts from 1,000 up, as one picture each: only a post flies them. The pieces are the ones the shows are made of. */
 const BIG = {
+  applesauce: ['applesauce', '#ffbc40'],
   heart: ['heart', '#ff2d55'], chocolate: ['box', '#e8a05a'], bouquet: ['bouquet', '#ff6ba4'], crown: ['crown', '#ffd36b'],
   champagne: ['bottle', '#ffe29a'], magicRing: ['ring', '#b98cff'], spartans: ['helmet', '#ff6a4a'], supercar: ['car', '#ff8a1a'],
   party: ['popper', '#b07bff'], smokeOut: ['donut', '#6be58a'], moon: ['moon', '#bcd4ff'], iceOut: ['diamond', '#7fd0ff'],
@@ -33,7 +34,7 @@ const BIG = {
 };
 const colourOf = (key) => COLOUR[key] ?? BIG[key]?.[1];
 /** The picture of a gift on its own, on a clear background, from this folder. */
-export const giftPicture = (key) => (COLOUR[key] ? `small/${key}.webp?v=${ART_V}` : BIG[key] ? `art/${BIG[key][0]}.webp?v=4` : null);
+export const giftPicture = (key) => key === 'applesauce' ? 'clear/applesauce.png?v=2' : (COLOUR[key] ? `small/${key}.webp?v=${ART_V}` : BIG[key] ? `art/${BIG[key][0]}.webp?v=4` : null);
 /** How far each one swings on the way up, how often, and the rocket's quick climb. */
 const PATH = { rocket: { sway: 5, swings: 0.8, fast: true }, maple: { sway: 24, swings: 1.3 }, wave: { sway: 15, swings: 1.5 }, posy: { sway: 20, swings: 1.7 } };
 /**

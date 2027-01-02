@@ -44,7 +44,7 @@ import { useTipPayment, MIN_TIP_DHB, MAX_TIP_DHB, MIN_DIRECT_TIP, DIRECT_QUICK_A
 import { useAppTokens, useAppTokensEnabled, APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { newAppTokenKey, tipWithAppTokens, toTokenAmount } from '@/lib/api/dehub/app-tokens';
 import { refused } from '@/lib/chat-token-pay';
-import { GIFT_TIERS, tierFromAmount } from '@/lib/live/gift-tiers';
+import { GIFT_TIERS, pickedTier } from '@/lib/live/gift-tiers';
 
 /** The live gift ladder, cheapest first. */
 const GIFT_LADDER = [...GIFT_TIERS].reverse();
@@ -139,6 +139,7 @@ function TipModalBody({
   const queryClient = useQueryClient();
   const { walletAddress, user } = useAuth();
   const [amount, setAmount] = useSurfaceDraft("components/app/modals/TipModal.tsx:amount", '', JSON.stringify([creatorAddress, tokenId ?? requestId ?? requestCommentId ?? chatMessageId, commentId]));
+  const [apple, setApple] = useState(false);
   // The message that goes with a post tip. Kept as a draft like a reply, so
   // closing the sheet doesn't lose it.
   const [message, setMessage] = useSurfaceDraft("components/app/modals/TipModal.tsx:message", '', JSON.stringify([creatorAddress, tokenId]));
@@ -175,7 +176,7 @@ function TipModalBody({
   const [payWith, setPayWith] = useState<TipFundingSource | null>(null);
   const [funding, setFunding] = useState(false);
   // Each open starts in DHB, so a saved DHB draft is never read as USDC.
-  useEffect(() => { if (open) { setPayWith(null); setSent(null); setStage('pick'); } }, [open]);
+  useEffect(() => { if (open) { setApple(false); setPayWith(null); setSent(null); setStage('pick'); } }, [open]);
   const sendInFlight = useRef(false);
   const [preparing, setPreparing] = useState(false);
 
@@ -200,6 +201,7 @@ function TipModalBody({
   const directLogo = directToken?.symbol === 'USDT' ? usdtLogo : usdcLogo;
   const directBalance = directToken && payWith ? Number(payWith.balance) / 10 ** payWith.decimals : null;
   const changePayWith = (source: TipFundingSource | null) => {
+    setApple(false);
     // 5,000 Tokens is not 5,000 USDC: the amount picked is carried over at
     // the price a token sells for, so the same tip (and the same gift) is
     // what the other coin pays for.
@@ -230,7 +232,7 @@ function TipModalBody({
     const paid = lastTipAmount.current;
     if (postGift && sentNow && canFlyToPost(gemId)) {
       flying.current = true;
-      const key = tierFromAmount(directToken ? Math.round(sentNow.amount / DHB_PRELISTING_USD) : sentNow.amount).key;
+      const key = pickedTier(directToken ? Math.round(sentNow.amount / DHB_PRELISTING_USD) : sentNow.amount, apple && !directToken).key;
       flyGiftToPost(gemId, key, () => {
         flying.current = false;
         countTip(paid);
@@ -331,7 +333,7 @@ function TipModalBody({
         amount: toTokenAmount(dhb),
         key: appTipKey.current,
         ...(liveGift ? {
-          selectedTier: tierFromAmount(dhb).name,
+          selectedTier: pickedTier(dhb, apple).name,
           // A public line is read out on the live, like the live's own gift box.
           ...(message.trim() && !messagePrivate ? { message: message.trim().slice(0, 200) } : {}),
           ...(voice ? { voice } : {}),
@@ -349,6 +351,7 @@ function TipModalBody({
       if (liveGift) {
         playSentGift({
           amount: paid,
+          selectedTier: pickedTier(paid, apple).name,
           username: t('liveGift.you', 'You'),
           avatarImageUrl: user?.avatarImageUrl,
           address: walletAddress,
@@ -499,6 +502,7 @@ function TipModalBody({
   };
 
   const handleAll = () => {
+    setApple(false);
     if (directBalance != null) {
       if (directBalance >= MIN_DIRECT_TIP) setAmount(String(Math.floor(directBalance * 100) / 100));
       return;
@@ -575,10 +579,11 @@ function TipModalBody({
                 </div>
               ) : undefined}
               gifts={gifts ? {
-                tiers: GIFT_LADDER,
+                tiers: directToken ? GIFT_LADDER.filter(tier => tier.key !== 'applesauce') : GIFT_LADDER,
+                onPickTier: tier => setApple(tier.key === 'applesauce'),
                 nameOf: (tier) => t(tier.labelKey, tier.name),
                 amountOf: (tier) => (directToken ? Math.max(MIN_DIRECT_TIP, Math.round(tier.min * DHB_PRELISTING_USD * 100) / 100) : tier.min),
-                tierOf: (value) => tierFromAmount(directToken ? Math.round(value / DHB_PRELISTING_USD) : value),
+                tierOf: (value) => pickedTier(directToken ? Math.round(value / DHB_PRELISTING_USD) : value, apple && !directToken),
                 priceOf: directToken ? (tier) => `${(Math.round(tier.min * DHB_PRELISTING_USD * 100) / 100).toLocaleString()} ${directToken.symbol}` : undefined,
                 plays: (tier) => liveGift
                   ? t('liveGift.plays', 'Plays {{tier}} on the stream', { tier: t(tier.labelKey, tier.name) })
@@ -586,7 +591,7 @@ function TipModalBody({
               } : undefined}
               amounts={directToken ? DIRECT_LADDER : QUICK_AMOUNTS}
               amount={amount}
-              onAmount={setAmount}
+              onAmount={value => { setApple(false); setAmount(value); }}
               parsed={parsedAmount}
               min={directToken ? MIN_DIRECT_TIP : MIN_TIP_DHB}
               short={short}

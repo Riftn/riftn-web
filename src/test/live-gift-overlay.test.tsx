@@ -38,7 +38,7 @@ describe('gift celebration overlay', () => {
     // way once already.
     const seen = new Set<string>();
     for (const tier of GIFT_TIERS) {
-      const { container } = render(<GiftAnimationOverlay items={[celebration(tier.min)]} />);
+      const { container } = render(<GiftAnimationOverlay items={[{ ...celebration(tier.min), tier }]} />);
       const effect = container.querySelector('.absolute.inset-0.overflow-hidden');
       expect(effect, `${tier.key} rendered no celebration`).not.toBeNull();
       const html = effect!.innerHTML;
@@ -50,7 +50,7 @@ describe('gift celebration overlay', () => {
 
   it('floats the tier emoji up the corner stage for every tier', () => {
     for (const tier of GIFT_TIERS) {
-      const { container } = render(<GiftAnimationOverlay items={[celebration(tier.min)]} />);
+      const { container } = render(<GiftAnimationOverlay items={[{ ...celebration(tier.min), tier }]} />);
       const floats = Array.from(container.querySelectorAll('span')).filter(
         (el) => (el as HTMLElement).textContent === tier.emoji,
       );
