@@ -10,7 +10,8 @@
  * Sizes are written for a 390 wide phone. Zero is the middle of the picture for
  * a full-screen gift and the floor under the gift for the rest.
  */
-import {SHEETS} from './sheets.js?v=17';
+import {SHEETS as sharedSheets} from './sheets.js?v=17';
+const SHEETS={...sharedSheets,applesauce:{src:'clear/applesauce.png',n:1,cols:1,w:1254,h:1254,ax:627,ay:627}};
 import {finishTrophy} from './trophy.js?v=1';
 /** Raise when a picture sheet changes, so nobody keeps an old one. */
 const SHEET_V=2;
@@ -197,6 +198,20 @@ function stand(tint,w,o,y=0){glow(0,y+4,w*1.5,tint,.55*o,w*.3);haze(0,y+3,w*.62,
 function beams(cx,cy,r,t,col,o,n=9){if(o<=.01)return;x.save();x.globalCompositeOperation='lighter';x.translate(cx,cy);x.rotate(t*.22);const g=x.createRadialGradient(0,0,r*.08,0,0,r);g.addColorStop(0,`rgba(${col},${.5*o})`);g.addColorStop(.5,`rgba(${col},${.15*o})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;for(let i=0;i<n;i++){const a=i/n*TAU+.1*Math.sin(t*.9+i*2),w=.09+.07*rnd(i,3);x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a-w)*r,Math.sin(a-w)*r);x.lineTo(Math.cos(a+w)*r,Math.sin(a+w)*r);x.fill()}x.restore()}
 /** Out of focus lights drifting up. */
 function motes(t,n,col,o,seed=5,top=-420){for(let i=0;i<n;i++){const v=.05+.06*rnd(i,seed),p=(rnd(i,seed+1)+t*v)%1,z=rnd(i,seed+2);glow(L+rnd(i,seed+3)*W+Math.sin(t*.8+i)*12,lerp(40,top,p),3+z*9,col,o*Math.sin(p*Math.PI)*(.25+.5*(1-z)))}}
+
+// The sealed jar lands twice. The second hop is shorter and lower.
+function applesauce(t,o){
+ const gold='255,180,52',fall=u(t,0,.68),hop=u(t,.68,1.12),settle=u(t,1.12,1.34);
+ const height=315*(1-fall*fall)+4*47*hop*(1-hop)+4*10*settle*(1-settle);
+ const y=-146-height+290*inn(u(t,2.95,3.6));
+ floorDark('94,36,6',o);
+ glow(0,-25,115,gold,o*.35/(1+height/48),13);
+ glow(0,y,172,gold,o*.24);
+ motes(t,26,gold,o,17);
+ sparks(t,.68,0,-38,42,18,{a0:-Math.PI,a1:0,v:350,g:550,life:1.1,col:gold});
+ sparks(t,1.12,0,-38,22,27,{a0:-Math.PI,a1:0,v:215,g:470,life:.8,col:gold});
+ spr('applesauce',0,0,y,264/1254,o,.15*(1-fall)-.08*Math.sin(Math.PI*hop));
+}
 
 /** Love Heart: a real heartbeat, a trace that follows it, and then it bursts with little hearts. */
 const HEART={beats:[.5,.78,1.45,1.73],burst:2.4};
@@ -489,6 +504,7 @@ function ultimate(t,o){const {land,sign,shells,throwAt}=TOP,c='255,205,100',cy=-
 
 export const SCENES={
 heart:{D:3.9,amt:1000,name:'Love Heart',still:1.2,needs:['heart'],draw:heart},
+applesauce:{D:3.6,amt:1500,name:'AppleSauce',still:1.45,needs:['applesauce'],draw:applesauce},
 chocolate:{D:4.2,amt:10000,name:'Box of Chocolate',still:2.2,needs:['chocbox','tr1','tr2','tr3','smoke'],draw:chocolate},
 bouquet:{D:4.6,amt:25000,name:'Bouquet of Flowers',still:2.1,needs:['bouquet','petal','butterfly'],draw:bouquet},
 crown:{D:4.8,amt:50000,mid:-130,name:'Crown',still:1.8,needs:['crown','cushion','horn'],draw:crown},

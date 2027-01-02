@@ -792,6 +792,10 @@ function TierEffect({ tier }: { tier: GiftTier }) {
       return <FlowerCross durationMs={d} />;
     case 'chocolate':
       return <ChocolateBox durationMs={d} />;
+    case 'applesauce':
+      return <div className="absolute inset-0 flex items-center justify-center">
+        <img alt="" src="/gift-show/clear/applesauce.png?v=2" style={{ width: w(0.52), animation: `dhg-drop ${d}ms ease-out both` }} />
+      </div>;
     case 'heart':
     default:
       return <HeartSweep durationMs={d} />;

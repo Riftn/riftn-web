@@ -355,7 +355,7 @@ class TipAlert implements Widget {
       if (!entry) return;
       this.held.delete(event.transactionHash);
       // The paid amount, not the claim, and the tier that amount actually buys.
-      this.play({ ...entry.item, amount: event.paidAmount, selectedTier: undefined }, now);
+      this.play({ ...entry.item, amount: event.paidAmount, selectedTier: Number(event.paidAmount) === 1500 && entry.item.selectedTier === "AppleSauce" ? "AppleSauce" : undefined }, now);
     }
   }
 
