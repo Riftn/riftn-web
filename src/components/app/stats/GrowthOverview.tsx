@@ -9,7 +9,7 @@ import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { ThemedIcon, type ThemeIconKey } from '@/components/app/war/WarHudIcon';
 import { MissionCountdown } from './MissionCountdown';
-import { missionBoard, type Mission } from './growthReport';
+import { compactMissionStep, missionBoard, type Mission } from './growthReport';
 import './mission-motion.css';
 import { shortDayTime } from '@/lib/short-date';
 
@@ -57,7 +57,7 @@ function useSeen<T extends Element>() {
 
 /**
  * One open mission: theme icon, title, the
- * percent, and the bar to the next rung. The whole ladder sits under it.
+ * percent, and the bar to the next rung. The ladder sits under it.
  * The figures always show their real value; only the bar moves.
  */
 function MissionCard({ mission, order, label, period, formatDate }: {
@@ -69,7 +69,7 @@ function MissionCard({ mission, order, label, period, formatDate }: {
 }) {
   const { t } = useTranslation();
   const [card, seen] = useSeen<HTMLElement>();
-  const title = t('statsGrowth.roadTo', { target: formatCount(mission.target), label });
+  const goal = t('statsGrowth.roadTo', { target: formatCount(mission.target), label });
   const percent = Math.min(100, mission.percent ?? 0);
   // A mission with one goal has no ladder to show.
   const ladder = mission.steps.length > 1;
@@ -85,11 +85,11 @@ function MissionCard({ mission, order, label, period, formatDate }: {
           <ThemedIcon icon={MISSION_ICONS[mission.key] ?? 'stats'} alt="" className="h-8 w-8 object-contain" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] font-semibold leading-snug text-white">
+          <h3 aria-label={mission.key === 'interactions' ? undefined : goal} className="text-[15px] font-semibold leading-snug text-white">
             {mission.key === 'interactions' ? (
               <Dialog>
                 <DialogTrigger asChild>
-                  <button type="button" className="block w-full text-start underline decoration-dotted underline-offset-4">{title}</button>
+                  <button type="button" aria-label={goal} className="block w-full text-start underline decoration-dotted underline-offset-4">{label}</button>
                 </DialogTrigger>
                 <DialogContent className="max-h-[85dvh] overflow-y-auto">
                   <DialogTitle>{label}</DialogTitle>
@@ -98,7 +98,7 @@ function MissionCard({ mission, order, label, period, formatDate }: {
                   </DialogDescription>
                 </DialogContent>
               </Dialog>
-            ) : title}
+            ) : label}
           </h3>
           <p className="mt-0.5 text-xs leading-snug text-zinc-400 tabular-nums">{[period, stage].filter(Boolean).join(' · ')}</p>
         </div>
@@ -111,7 +111,7 @@ function MissionCard({ mission, order, label, period, formatDate }: {
         <p className="mt-3 text-sm text-zinc-400">{t('statsGrowth.unavailable')}</p>
       ) : (
         <>
-          <div role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={mission.target}
+          <div role="progressbar" aria-label={goal} aria-valuemin={0} aria-valuemax={mission.target}
             aria-valuenow={Math.min(mission.target, mission.value)} data-mission-bar
             className={cn(
               'mt-3 h-2 rounded-full text-[var(--tint-accent)] bg-[color-mix(in_srgb,currentColor_16%,transparent)]',
@@ -155,6 +155,7 @@ function MissionCard({ mission, order, label, period, formatDate }: {
             <li key={step.target} aria-current={open ? 'step' : undefined}
               className={cn(
                 'flex h-7 flex-1 items-center justify-center gap-1 rounded-lg border text-xs tabular-nums sm:flex-none sm:px-2',
+                !compactMissionStep(mission, step.target) && 'max-[401px]:hidden',
                 step.reached
                   ? 'border-transparent bg-[color-mix(in_srgb,currentColor_8%,transparent)] text-white'
                   : open
