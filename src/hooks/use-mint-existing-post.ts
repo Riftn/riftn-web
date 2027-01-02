@@ -16,6 +16,9 @@ import { createLogger } from '@/lib/logger';
 
 const mintLog = createLogger('MintExistingPost');
 
+// The same post can be open in more than one sheet while a wallet is in front.
+const pendingPosts = new Set<string>();
+
 /**
  * Put a post that was published off-chain onto the chain.
  *
@@ -39,12 +42,15 @@ export function useMintExistingPost() {
    * copies and resale royalties from the same sheet.
    */
   const mint = useCallback(async (tokenId: number | string, chainId?: number, chosenChainId?: number, edition?: EditionChoice) => {
-    if (isMinting) return false;
+    const key = String(tokenId);
+    if (isMinting || pendingPosts.has(key)) return false;
+    pendingPosts.add(key);
     setIsMinting(true);
     const toastId = 'mint-existing';
 
     try {
       const post = await getNFTInfo(String(tokenId));
+      if (post.status === 'minted') return true;
       const targetChain = (chosenChainId || post.chainId || chainId || BASE_CHAIN_ID) as ChainId;
       const info = post.streamInfo;
       // A bounty held from the app balance is already paid for: a plain mint.
@@ -142,6 +148,7 @@ export function useMintExistingPost() {
       toast.error(_copy("copy.af3e311c0946", { defaultValue: "Could not mint this post" }), { id: toastId, ...(reason ? { description: reason } : {}) });
       return false;
     } finally {
+      pendingPosts.delete(key);
       setIsMinting(false);
     }
   }, [isMinting, navigate, t, _copy]);
