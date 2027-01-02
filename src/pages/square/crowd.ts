@@ -197,10 +197,11 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean, lot: number) {
     fragmentShader: `precision highp sampler2DArray; ${few ? 'uniform sampler2D distant;' : 'uniform sampler2DArray wear;'} uniform sampler2D rows; uniform vec3 flash;
       varying vec3 vUv, vAt, vFacing, vSaid; varying float vKind, vOpen, vHigh, vGlow; flat varying int vWho; flat varying float vPart, vShown; varying vec2 vRest; uniform float time; ${haze} ${few ? '' : thin} ${seasonal(few ? knitted.far.dot : knitted.dot + quilted.dot)}
       vec3 turned(vec3 c, float a) { const vec3 k = vec3(.57735); float s = sin(a), o = cos(a); return max(c * o + cross(k, c) * s + k * dot(k, c) * (1. - o), 0.); }
+      uniform int ownRow;
       vec4 cell(int i) { return texelFetch(rows, ivec2(i, vWho), 0); }
       void main() {
         if (vShown < 1. && fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.0671106, .0058372)))) >= vShown) discard;
-        ${few ? '' : 'if (thin(vAt, .75, 1.2)) discard;'}
+        ${few ? '' : 'if (vWho == ownRow ? thin(vAt, .12, .4) : thin(vAt, .75, 1.2)) discard;'}
         // What goes for the whole person is looked up here. Handing it down from every corner cost more than all the rest.
         vec4 vDye = cell(3), l0 = cell(4), l1 = cell(5), l2 = cell(6), vLegs = cell(8); vec3 vWarm = l0.rgb, vHolo = l1.rgb, vFrom = vec3(l0.w, l2.w, l1.w), vBeside = l2.xyz;
         ${few ? `// From further off everyone is one closed skin, painted from two sides.
@@ -289,7 +290,7 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
   const moves = new T.DataTexture(half, size.wide, size.high, T.RGBAFormat, T.HalfFloatType); moves.needsUpdate = true;
 
   const cells = new Float32Array(MOST * CELLS * 4), rows = new T.DataTexture(cells, CELLS, MOST, T.RGBAFormat, T.FloatType);
-  const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: distant }, tall: { value: pack.tall }, time: { value: 0 }, flash: light.flash, glows: { value: glows(pack.spans) }, ...voice };
+  const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: distant }, tall: { value: pack.tall }, time: { value: 0 }, flash: light.flash, glows: { value: glows(pack.spans) }, ownRow: { value: -1 }, ...voice };
   const { bodies } = pack;
   /** Pours everyone's shape into one pair of buffers. */
   const poured = async (shapes: Shaped[]): Promise<Shapes> => {
@@ -581,6 +582,7 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
       const within = indoors(camera.z), festive = clock - burst < 20 && !within;
       spread(dt, me);
       const own = people.get(me), met = own && !own.hidden && own.speed < 0.35 ? own : null;
+      shared.ownRow.value = own?.row ?? -1;
       const zoom = eye.projectionMatrix.elements[5] / 1.8;
       const draw = (n: number, someone: Someone, leaves: boolean) => {
         const { sex } = bodies[someone.body], spans = pack.spans[sex], waits = (someone.row + turn) % (someone.still ? 8 : someone.distant ? 2 : 1) !== 0;
@@ -596,9 +598,10 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
         const high = someone.tall = avatarHeight(someone.tall, ground, someone.drawn === turn - 1, dt);
         ball.center.set(x, 0.9 + high, z);
         const distance = ball.center.distanceTo(camera), far = distance / zoom, seen = frustum.intersectsSphere(ball);
-        // Nobody stands inside the camera. Someone just out of view can still throw a shadow into it.
+        // A wall can push the chase camera through the runner. Fade only the
+        // nearest surfaces of our own body instead of dropping the whole row.
         someone.distant = n !== me && (!seen || far > 22 && someone.speed < 0.35);
-        if (distance < 0.8 || !seen && distance > 9) return;
+        if ((someone !== own && distance < 0.8) || (!seen && distance > 9)) return;
         const o = someone.row * CELLS * 4, smooth = mixed(someone.ease);
         cells[o] = x; cells[o + 1] = z; cells[o + 44] = someone.shown; cells[o + 41] = someone.body + high / 16;
         if (!waits || someone.drawn !== turn - 1) {
