@@ -55,7 +55,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { withWalletHeader } from '@/lib/supabase-wallet-client';
 import i18n, { loadLanguage } from '@/i18n';
-import { LANGUAGE_STORAGE_KEY, applyResolvedLanguage } from '@/lib/user-language-store';
+import { LANGUAGE_STORAGE_KEY, applyResolvedLanguage, hasSquareAppLanguage } from '@/lib/user-language-store';
 
 const LANGUAGE_LS_KEY = LANGUAGE_STORAGE_KEY;
 const BUY_BOT_LS_KEY = 'dehub_hide_buy_bot';
@@ -412,6 +412,7 @@ function LocalStoragePrefBridge() {
     (v) => {
       // Only a saved account setting can override the device's choice.
       if (typeof v !== 'string' || !v) return;
+      if (hasSquareAppLanguage(window.location, !!(window as Window & { ReactNativeWebView?: unknown }).ReactNativeWebView)) return;
       const lang = v;
       try { localStorage.setItem(LANGUAGE_LS_KEY, lang); } catch { /* ignore */ }
       // Retarget everything already reading the language — otherwise a feed
