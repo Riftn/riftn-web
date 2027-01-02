@@ -12,12 +12,12 @@ import { DHB_PRELISTING_USD } from '@/lib/dm-lock-price';
 
 /** The piece of each big gift's show that stands for it on its own. The small ones have a picture by their own name. */
 const PIECE: Partial<Record<GiftTierKey, string>> = {
-  heart: 'heart', chocolate: 'box', bouquet: 'bouquet', crown: 'crown', champagne: 'bottle', magicRing: 'ring', spartans: 'helmet',
+  applesauce: 'applesauce', heart: 'heart', chocolate: 'box', bouquet: 'bouquet', crown: 'crown', champagne: 'bottle', magicRing: 'ring', spartans: 'helmet',
   supercar: 'car', party: 'popper', smokeOut: 'donut', moon: 'moon', iceOut: 'diamond', nice: 'lips', gold10: 'bars', ultimate: 'trophy',
 };
 
 /** A gift on its own, on a clear background. */
-export const giftPicture = (key: GiftTierKey): string => key === 'applesauce' ? '/gift-show/clear/applesauce.png?v=2' : (PIECE[key] ? `/gift-show/art/${PIECE[key]}.webp?v=4` : `/gift-show/small/${key}.webp?v=6`);
+export const giftPicture = (key: GiftTierKey): string => PIECE[key] ? `/gift-show/art/${PIECE[key]}.webp?v=4` : `/gift-show/small/${key}.webp?v=6`;
 
 const STORE = 'riftn.postGifts';
 const MOST_KEPT = 300;

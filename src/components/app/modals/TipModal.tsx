@@ -332,8 +332,8 @@ function TipModalBody({
         to: creatorAddress,
         amount: toTokenAmount(dhb),
         key: appTipKey.current,
+        ...(liveGift || (apple && dhb === 1_500) ? { selectedTier: pickedTier(dhb, apple).name } : {}),
         ...(liveGift ? {
-          selectedTier: pickedTier(dhb, apple).name,
           // A public line is read out on the live, like the live's own gift box.
           ...(message.trim() && !messagePrivate ? { message: message.trim().slice(0, 200) } : {}),
           ...(voice ? { voice } : {}),

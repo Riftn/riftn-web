@@ -73,6 +73,7 @@ export function prepareGiftSound(key: string): Promise<AudioBuffer | null> {
  * player's own, 0 to 1. Answers a stop for a gift that is cut short.
  */
 export function playGiftSound(key: string, volume: number): () => void {
+  if (key === 'applesauce') return () => undefined;
   const ac = audio();
   if (!ac || !master || !(volume > 0)) return () => undefined;
   const asked = performance.now();

@@ -22,7 +22,7 @@ import { GiftAlive } from './GiftAlive';
 
 /** Each gift cut out whole on nothing, drawn from the same art the gift plays with. */
 /** Bump when a picture in /gift-show/clear changes, so nobody keeps the old one. */
-const giftArt = (key: string) => key === 'applesauce' ? '/gift-show/clear/applesauce.png?v=2' : `/gift-show/clear/${key}.webp?v=6`;
+const giftArt = (key: string) => `/gift-show/clear/${key}.webp?v=6`;
 
 /** Their picture, or the letter tile every list of people draws for them. */
 export function TipFace({ name, address, avatarUrl, className }: { name?: string; address?: string; avatarUrl?: string | null; className?: string }) {
@@ -294,7 +294,7 @@ export function TipGiftGrid({ tiers, selected, onPick, nameOf, priceOf, coin, la
     <TipPages count={tiers.length} mark={{ 'data-tip-gifts': true }} label={label}>
       {(place) => tiers.map((tier, i) => {
         const on = selected === tier.min;
-        const price = priceOf ? priceOf(tier) : formatCount(tier.min);
+        const price = priceOf ? priceOf(tier) : tier.key === 'applesauce' ? tier.min.toLocaleString() : formatCount(tier.min);
         return (
           <button
             key={tier.key}

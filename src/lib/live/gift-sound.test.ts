@@ -45,6 +45,7 @@ describe('gift sounds', () => {
     const { playGiftSound } = await import('./gift-sound');
     playGiftSound('heart', 0);
     playGiftSound('applesauce', 1);
+    expect(fetch).not.toHaveBeenCalled();
     await settle();
     expect(started).toHaveLength(0);
     playGiftSound('heart', 0.4);

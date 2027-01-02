@@ -6,9 +6,9 @@
  * from 1,000 Tokens up are the scenes in scenes.js, made of rendered 3D pieces;
  * the ones under that are the icons in small.js.
  */
-import {SMALL_KEYS,SMALL_SECONDS,drawSmall,flySmall,loadSmallArt,loadCrowd} from './small.js?v=11';
-import {SCENES,drawScene,readyScene,warmScene,dropScenes} from './scenes.js?v=20';
-export {flySmall,flyInto,giftPicture} from './small.js?v=11';
+import {SMALL_KEYS,SMALL_SECONDS,drawSmall,flySmall,loadSmallArt,loadCrowd} from './small.js?v=12';
+import {SCENES,drawScene,readyScene,warmScene,dropScenes} from './scenes.js?v=21';
+export {flySmall,flyInto,giftPicture} from './small.js?v=12';
 
 /** Seconds each gift plays for. */
 export const GIFT_SECONDS={...Object.fromEntries(Object.entries(SCENES).map(([k,s])=>[k,s.D])),...SMALL_SECONDS};
@@ -79,7 +79,8 @@ let playing=0;
 export function playGift(canvas,key,opts={}){
  let raf=0,stopped=false,finish;const done=new Promise(r=>{finish=r});key=keyOf(key);
  if(!GIFT_SECONDS[key]||!canvas.getContext){finish();return{done,stop(){},seconds:0}}
- const calm=opts.calm===true,seconds=calm?GIFT_STILL_SECONDS:GIFT_SECONDS[key],ctx=canvas.getContext('2d');
+ const stillJar=key==='applesauce'&&globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const calm=opts.calm===true||stillJar,seconds=calm?GIFT_STILL_SECONDS:GIFT_SECONDS[key],ctx=canvas.getContext('2d');
  playing++;
  // The drawing is let go once the gift ends, so a full-screen canvas does not sit in memory between gifts.
  const end=()=>{if(stopped)return;stopped=true;cancelAnimationFrame(raf);ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);if(calm)canvas.style.opacity='';canvas.width=canvas.height=1;if(!--playing)dropScenes();finish()};

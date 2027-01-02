@@ -124,14 +124,24 @@ describe('the tip sheet, a step at a time', () => {
   });
 
   it('has a clear picture for every gift', () => {
-    for (const tier of GIFT_TIERS) expect(existsSync(`public/gift-show/clear/${tier.key}.${tier.key === 'applesauce' ? 'png' : 'webp'}`), tier.key).toBe(true);
+    for (const tier of GIFT_TIERS) expect(existsSync(`public/gift-show/clear/${tier.key}.webp`), tier.key).toBe(true);
   });
 
   it('keeps the selected jar on the next step', () => {
     render(<Sheet gifts />);
+    expect(document.querySelector('[data-gift-tier="applesauce"]')?.getAttribute('aria-label')).toBe(`AppleSauce, ${(1500).toLocaleString()}`);
     tap('[data-gift-tier="applesauce"]');
     expect(document.querySelector('[data-tip-picked]')!.getAttribute('aria-label')).toBe('AppleSauce');
-    expect(document.querySelector('[data-tip-picked] img')!.getAttribute('src')).toContain('applesauce.png');
+    expect(document.querySelector('[data-tip-picked] img')!.getAttribute('src')).toContain('applesauce.webp');
+  });
+
+  it('keeps a custom 1,500 token tip on Love Heart', () => {
+    render(<Sheet gifts />);
+    tap('[data-tip-other-amount]');
+    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '1500' } });
+    tap('[data-tip-next]');
+    tap('[data-tip-next]');
+    expect(screen.getByText('Plays Love Heart on the stream')).toBeTruthy();
   });
 
   it('picks a gift of a live by its picture and says what it plays', () => {

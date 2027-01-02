@@ -11,7 +11,7 @@
  * a full-screen gift and the floor under the gift for the rest.
  */
 import {SHEETS as sharedSheets} from './sheets.js?v=17';
-const SHEETS={...sharedSheets,applesauce:{src:'clear/applesauce.png',n:1,cols:1,w:1254,h:1254,ax:627,ay:627}};
+const SHEETS={...sharedSheets,applesauce:{src:'art/applesauce.webp',n:1,cols:1,w:512,h:512,ax:256,ay:256}};
 import {finishTrophy} from './trophy.js?v=1';
 /** Raise when a picture sheet changes, so nobody keeps an old one. */
 const SHEET_V=2;
@@ -210,7 +210,7 @@ function applesauce(t,o){
  motes(t,26,gold,o,17);
  sparks(t,.68,0,-38,42,18,{a0:-Math.PI,a1:0,v:350,g:550,life:1.1,col:gold});
  sparks(t,1.12,0,-38,22,27,{a0:-Math.PI,a1:0,v:215,g:470,life:.8,col:gold});
- spr('applesauce',0,0,y,264/1254,o,.15*(1-fall)-.08*Math.sin(Math.PI*hop));
+ spr('applesauce',0,0,y,264/512,o,.15*(1-fall)-.08*Math.sin(Math.PI*hop));
 }
 
 /** Love Heart: a real heartbeat, a trace that follows it, and then it bursts with little hearts. */

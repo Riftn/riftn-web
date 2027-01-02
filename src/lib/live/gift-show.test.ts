@@ -16,7 +16,7 @@ describe('gift show', () => {
     expect(pickedTier(1499, true).key).toBe('heart');
     expect(tierFromGift({ amount: 1500 }).key).toBe('heart');
     expect(tierFromGift({ amount: 1500, selectedTier: 'AppleSauce' }).key).toBe('applesauce');
-    expect(giftPicture('applesauce')).toBe('clear/applesauce.png?v=2');
+    expect(giftPicture('applesauce')).toBe('art/applesauce.webp?v=4');
   });
 
   it('keeps the gold point inside each visible trophy view and off the back', () => {
@@ -84,13 +84,16 @@ describe('gift show', () => {
     expect(engineSource).toContain(`./${small}`);
   });
 
-  it('plays every gift in full unless a still picture is asked for', () => {
+  it('respects reduced motion for AppleSauce without changing other shows', () => {
     const canvas = { getContext: () => ({ setTransform() {}, clearRect() {} }), style: {}, width: 300, height: 150 } as unknown as HTMLCanvasElement;
     const calm = playGift(canvas, 'ultimate', { calm: true });
     expect(calm.seconds).toBe(GIFT_STILL_SECONDS);
     expect(calm.seconds).toBeLessThan(GIFT_SECONDS.ultimate);
     calm.stop();
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const jar = playGift(canvas, 'applesauce', {});
+    expect(jar.seconds).toBe(GIFT_STILL_SECONDS);
+    jar.stop();
     const full = playGift(canvas, 'ultimate', {});
     expect(full.seconds).toBe(GIFT_SECONDS.ultimate);
     full.stop();
