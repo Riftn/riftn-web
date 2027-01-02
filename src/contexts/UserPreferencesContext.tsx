@@ -103,6 +103,17 @@ const MIRROR_PREFIX = 'dehub.prefs::'; // per-wallet localStorage mirror
 const LAST_WALLET_KEY = 'dehub.prefs.lastWallet';
 const UPSERT_DEBOUNCE_MS = 600;
 
+function readPreferences(addr: string) {
+  return withWalletHeader(
+    supabase
+      .from('user_display_preferences')
+      .select('preferences')
+      .eq('wallet_address', addr)
+      .maybeSingle(),
+    addr,
+  );
+}
+
 function readMirror(wallet: string): PrefBlob {
   try {
     const raw = localStorage.getItem(MIRROR_PREFIX + wallet.toLowerCase());
@@ -139,6 +150,10 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   const prevWalletRef = useRef<string | null>(null);
   // Whether inbound sync is authoritative for the current account yet. Late
   // registrants only get reconciled once this is true.
+  const account = isAuthenticated ? walletAddress?.toLowerCase() ?? null : null;
+  const hydration = useRef<Promise<void> | null>(null);
+  const needsRead = useRef(true);
+  const edits = useRef<PrefBlob>({});
   const readyRef = useRef(false);
   // True once auth has RESOLVED to "nobody signed in" — i.e. the appearance
   // prefs have been reset and any late registrant must be reset too. Stays
@@ -202,7 +217,26 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   const upsertNow = useCallback(async () => {
     const addr = walletRef.current;
     if (!addr) return;
+    if (!readyRef.current) {
+      const loading = hydration.current;
+      await loading;
+      if (loading !== hydration.current || addr !== walletRef.current || !readyRef.current) return;
+    }
     try {
+      if (needsRead.current) {
+        const session = hydration.current;
+        const { data, error } = await readPreferences(addr);
+        if (error || session !== hydration.current || addr !== walletRef.current) return;
+        if (needsRead.current) {
+          const saved = data?.preferences;
+          blobRef.current = { ...(saved && typeof saved === 'object' ? saved : {}), ...edits.current };
+          needsRead.current = false;
+          edits.current = {};
+          writeMirror(addr, blobRef.current);
+          applyBlob(blobRef.current, true);
+          setSynced(true);
+        }
+      }
       const { error } = await withWalletHeader(
         supabase
           .from('user_display_preferences')
@@ -218,7 +252,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
       // the next change. Preferences aren't worth a user-facing error toast.
       console.error('Failed to save preferences:', err);
     }
-  }, []);
+  }, [applyBlob]);
 
   const scheduleUpsert = useCallback(() => {
     if (upsertTimer.current) clearTimeout(upsertTimer.current);
@@ -237,6 +271,16 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
 
     const addr = isAuthenticated && walletAddress ? walletAddress.toLowerCase() : null;
     const prev = prevWalletRef.current;
+    if (addr !== walletRef.current) {
+      // A pending save belongs to the previous wallet. Its mirror already holds the edit.
+      if (upsertTimer.current) clearTimeout(upsertTimer.current);
+      upsertTimer.current = null;
+      hydration.current = null;
+      needsRead.current = true;
+      edits.current = {};
+      readyRef.current = false;
+      setHydrated(false);
+    }
     walletRef.current = addr;
 
     if (!addr) {
@@ -288,16 +332,9 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
 
     setSynced(false);
     let cancelled = false;
-    (async () => {
+    hydration.current = (async () => {
       try {
-        const { data, error } = await withWalletHeader(
-          supabase
-            .from('user_display_preferences')
-            .select('preferences')
-            .eq('wallet_address', addr)
-            .maybeSingle(),
-          addr,
-        );
+        const { data, error } = await readPreferences(addr);
         if (cancelled) return;
         if (error) {
           // Keep whatever the mirror gave us; mark ready so edits still persist.
@@ -314,9 +351,13 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
           typeof (data as { preferences?: unknown }).preferences === 'object'
             ? ((data as any).preferences as PrefBlob)
             : {};
-        blobRef.current = server;
-        writeMirror(addr, server);
-        applyBlob(server, true);
+        // Preserve only explicit changes made while this account was loading.
+        const merged = { ...server, ...edits.current };
+        needsRead.current = false;
+        edits.current = {};
+        blobRef.current = merged;
+        writeMirror(addr, merged);
+        applyBlob(merged, true);
         readyRef.current = true;
         setHydrated(true);
         setSynced(true);
@@ -338,20 +379,23 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
     const next = { ...blobRef.current, [key]: value };
     blobRef.current = next;
     const addr = walletRef.current;
+    if (addr && needsRead.current) edits.current[key] = value;
     if (addr) writeMirror(addr, next);
   }, []);
 
   const setPref = useCallback(
     (key: string, value: unknown) => {
+      if (account !== walletRef.current) return;
       commitLocal(key, value);
       if (!walletRef.current || !isAuthenticated) return; // signed out → local only
       scheduleUpsert();
     },
-    [commitLocal, isAuthenticated, scheduleUpsert],
+    [account, commitLocal, isAuthenticated, scheduleUpsert],
   );
 
   const flushPref = useCallback(
     async (key: string, value: unknown) => {
+      if (account !== walletRef.current) return;
       commitLocal(key, value);
       if (!walletRef.current || !isAuthenticated) return;
       if (upsertTimer.current) {
@@ -360,7 +404,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
       }
       await upsertNow();
     },
-    [commitLocal, isAuthenticated, upsertNow],
+    [account, commitLocal, isAuthenticated, upsertNow],
   );
 
   // Flush a pending debounced write when the tab is hidden/closed so a quick
