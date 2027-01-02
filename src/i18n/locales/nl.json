@@ -10450,6 +10450,7 @@
     "raw": "Ruw"
   },
   "nftMarket": {
+    "saleBusy": "Er loopt al een verkoop of veiling.",
     "pastOwners": "Vorige eigenaren",
     "actAll": "Alles",
     "createNft": "NFT",
@@ -27008,6 +27009,7 @@
     "chain": "Chain"
   },
   "profileImage": {
+    "avatarRemove": "Profielfoto verwijderen?",
     "view": "Foto bekijken",
     "avatarSaved": "Profielfoto bijgewerkt",
     "avatarRemoved": "Profielfoto verwijderd",

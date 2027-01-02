@@ -10449,6 +10449,7 @@
     "raw": "Original"
   },
   "nftMarket": {
+    "saleBusy": "Ya hay una venta o subasta en curso.",
     "pastOwners": "Dueños anteriores",
     "actAll": "Todo",
     "createNft": "NFT",
@@ -26966,6 +26967,7 @@
     "chain": "Cadena"
   },
   "profileImage": {
+    "avatarRemove": "¿Quitar la foto de perfil?",
     "view": "Ver foto",
     "avatarSaved": "Foto de perfil actualizada",
     "avatarRemoved": "Foto de perfil eliminada",

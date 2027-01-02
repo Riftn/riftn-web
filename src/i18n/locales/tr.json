@@ -10449,6 +10449,7 @@
     "raw": "Ham hâli"
   },
   "nftMarket": {
+    "saleBusy": "Bir satış veya açık artırma zaten devam ediyor.",
     "pastOwners": "Eski sahipler",
     "actAll": "Tümü",
     "createNft": "NFT",
@@ -26970,6 +26971,7 @@
     "chain": "Zincir"
   },
   "profileImage": {
+    "avatarRemove": "Profil fotoğrafı kaldırılsın mı?",
     "view": "Fotoğrafı gör",
     "avatarSaved": "Profil fotoğrafı güncellendi",
     "avatarRemoved": "Profil fotoğrafı kaldırıldı",

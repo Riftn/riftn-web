@@ -10449,6 +10449,7 @@
     "raw": "Raw"
   },
   "nftMarket": {
+    "saleBusy": "A sale or auction is already in progress.",
     "pastOwners": "Past owners",
     "actAll": "All",
     "createNft": "NFT",
@@ -26964,6 +26965,7 @@
     "chain": "Chain"
   },
   "profileImage": {
+    "avatarRemove": "Remove profile picture?",
     "view": "View photo",
     "avatarSaved": "Profile picture updated",
     "avatarRemoved": "Profile picture removed",
