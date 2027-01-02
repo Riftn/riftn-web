@@ -114,6 +114,7 @@ export function ProfileLinksPill({ customs, githubLogin, fields, className }: Pr
       label: t(`profileFields.presets.${field.preset}`, presetById(field.preset)!.name),
       url: field.url,
       verified: !!field.verifiedAt,
+      website: field.preset === 'website' && !!field.verifiedAt,
       icon: <Icon className="w-3.5 h-3.5" />,
     };
   });
@@ -121,8 +122,8 @@ export function ProfileLinksPill({ customs, githubLogin, fields, className }: Pr
   if (links.length === 0 && sites.length === 0 && !githubLogin) return null;
   const githubUrl = githubLogin ? githubProfileUrl(githubLogin) : null;
   const cornerIcons = [
-    ...sites.map(({ key, icon }) => ({ key, icon })),
-    ...links.map(({ key, icon }) => ({ key, icon: icon as ReactNode })),
+    ...sites.map(({ key, icon, website }) => ({ key, icon, website })),
+    ...links.map(({ key, icon }) => ({ key, icon: icon as ReactNode, website: false })),
   ].slice(0, githubLogin ? 2 : 3);
 
   return (
@@ -134,13 +135,14 @@ export function ProfileLinksPill({ customs, githubLogin, fields, className }: Pr
           type="button"
           className={cn(
             'flex items-center gap-1.5 -m-1.5 p-1.5 text-zinc-400 hover:text-zinc-200 transition-colors [&_svg]:w-3 [&_svg]:h-3',
+            cornerIcons.some(item => item.website) && 'min-h-[44px] min-w-[44px] justify-center -my-3',
             className,
           )}
           aria-label={t('profile.links', 'Links')}
         >
           {githubLogin ? <GithubMark /> : null}
-          {cornerIcons.map(({ key, icon }) => (
-            <span key={key} className="contents">{icon}</span>
+          {cornerIcons.map(({ key, icon, website }) => (
+            <span key={key} className={website ? 'contents [&_svg]:!size-[20px]' : 'contents'}>{icon}</span>
           ))}
         </button>
       </DrawerTrigger>
