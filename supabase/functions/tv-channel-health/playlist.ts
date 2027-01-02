@@ -42,6 +42,7 @@ export function parsePlaylist(content: string): SourceChannel[] {
     let url = '';
     for (let j = i + 1; j < lines.length && j < i + 4; j++) {
       const next = lines[j].trim();
+      if (next.startsWith('#EXTINF:')) break;
       if (next && !next.startsWith('#')) { url = next; break; }
     }
     const title = line.match(/,(.+)$/)?.[1] ?? '';
