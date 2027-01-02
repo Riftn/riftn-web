@@ -53,6 +53,7 @@ import {
   undecidedReply,
   unrecordedDecision,
 } from "../_shared/platform-rules.ts";
+import { replyWindow } from "./reply-window.ts";
 
 /**
  * The assistant's real account. Not a placeholder — @assistant is a live
@@ -80,6 +81,7 @@ const THREAD_WINDOW = 20;
 
 interface CommentRow {
   id: string;
+  parent_id: string | null;
   feature_request_id: string;
   wallet_address: string;
   username: string | null;
@@ -151,7 +153,7 @@ serve(async (req) => {
 
     const { data: mentionRow, error: mentionError } = await sb
       .from("feature_request_comments")
-      .select("id, feature_request_id, wallet_address, username, content, created_at")
+      .select("id, parent_id, feature_request_id, wallet_address, username, content, created_at")
       .eq("id", commentId)
       .maybeSingle();
     if (mentionError) throw mentionError;
@@ -183,7 +185,7 @@ serve(async (req) => {
       return jsonResponse({ skipped: "already answered", commentId: existing[0].id });
     }
 
-    const [{ data: request }, { data: threadRows }] = await Promise.all([
+    const [{ data: request, error: requestError }, { data: threadRows, error: threadError }] = await Promise.all([
       sb
         .from("feature_requests")
         .select("id, title, description, status, category, shipped_url")
@@ -191,26 +193,38 @@ serve(async (req) => {
         .maybeSingle(),
       sb
         .from("feature_request_comments")
-        .select("id, parent_id, wallet_address, username, content, created_at")
+        .select("id, parent_id, feature_request_id, wallet_address, username, content, created_at")
         .eq("feature_request_id", mention.feature_request_id)
+        .lte("created_at", mention.created_at)
+        .neq("id", mention.id)
         .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
         .limit(THREAD_WINDOW),
     ]);
+    if (requestError) throw requestError;
+    if (threadError) throw threadError;
+    if (!request) return jsonResponse({ skipped: "request removed" });
 
-    const rows = (threadRows ?? []) as Array<{
-      id: string;
-      parent_id: string | null;
-      wallet_address: string;
-      username: string | null;
-      content: string;
-      created_at: string;
-    }>;
+    const recent = (threadRows ?? []) as CommentRow[];
+    if (mention.parent_id && !recent.some((row) => row.id === mention.parent_id)) {
+      const { data: parent, error } = await sb
+        .from("feature_request_comments")
+        .select("id, parent_id, feature_request_id, wallet_address, username, content, created_at")
+        .eq("feature_request_id", mention.feature_request_id)
+        .eq("id", mention.parent_id)
+        .lte("created_at", mention.created_at)
+        .maybeSingle();
+      if (error) throw error;
+      if (parent) recent.push(parent);
+    }
+    const rows = replyWindow(mention, recent, THREAD_WINDOW);
     const byId = new Map(rows.map((row) => [row.id, row]));
     const thread = rows
       .slice()
       .reverse()
       .map((row) => ({
-        author: row.username ? `@${row.username}` : row.wallet_address.slice(0, 8),
+        author: (row.username ? `@${row.username}` : row.wallet_address.slice(0, 8)) +
+          (row.id === mention.parent_id ? " (comment being replied to)" : ""),
         content: row.content.slice(0, 600),
         isTeam: row.wallet_address.toLowerCase() === ASSISTANT_WALLET,
         // The team and the automatic replies share one account. Only the
