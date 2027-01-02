@@ -1,4 +1,4 @@
-import { deleteDmLines } from './dm-deletion';
+import { deleteDmLines, reconcileDmLines } from './dm-deletion';
 import type { DmMessage } from '@/lib/api/dehub/dm';
 
 export interface MessagePage {
@@ -70,6 +70,10 @@ export function isRecentlySent(id: string): boolean {
 export function mergeMessageHead(old: MessageHistory, head: MessagePage, startedAt: number): MessageHistory {
   if (!old.pages.length) return { pages: [head], pageParams: [0] };
   const stored = new Map(messageHistoryItems(old.pages).map(message => [message._id, message]));
+  const deleted = new Set<string>();
+  for (const m of [...stored.values(), ...head.items]) {
+    if (m.isDeleted && !m.destruct?.marker) deleted.add(m._id);
+  }
   const freshIds = new Set(head.items.map(message => message._id));
   const times = head.items.map(message => Date.parse(message.createdAt)).filter(Number.isFinite);
   const oldest = head.hasMore ? (times.length ? Math.min(...times) : Infinity) : -Infinity;
@@ -94,6 +98,10 @@ export function mergeMessageHead(old: MessageHistory, head: MessagePage, started
         return true;
       }),
   }));
+  if (deleted.size) {
+    const ids = { hidden: new Set<string>(), deleted };
+    for (const page of pages) page.items = reconcileDmLines(page.items, ids);
+  }
   return { ...old, pages };
 }
 
