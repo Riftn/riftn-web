@@ -3300,7 +3300,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             and INSIDE the fullscreen container so it follows the player into
             fullscreen. */}
         <GiftShow items={giftCelebrations} sound={giftVolume} />
-        <TipCoinFlight items={giftCelebrations} lift={immersive ? 'calc(45% + 0.75rem)' : '3.5rem'} />
+        <TipCoinFlight
+          items={giftCelebrations}
+          showMessage={!chatSlot || !!roomPreview || (immersive ? chromeHidden && !clearedChat : chatOnPicture || !showComments)}
+          lift={immersive ? 'calc(45% + 0.75rem)' : '3.5rem'}
+        />
         {/* Only once the creator has saved an overlay (version > 0). */}
         {streamOverlay && streamOverlay.version > 0 && stream.streamId && stream.isLive && !streamEnded && (
           <Suspense fallback={null}>

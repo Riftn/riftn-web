@@ -183,6 +183,7 @@ import { ShareIconSetting } from '@/components/app/settings/ShareIconSetting';
 import { DoubleTapReactionSetting } from '@/components/app/settings/DoubleTapReactionSetting';
 import { ChatTextSizeSetting } from '@/components/app/settings/ChatTextSizeSetting';
 import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
+import { useCreateNftShortcut } from '@/hooks/use-create-nft-shortcut';
 import { AllChatsBubbleSetting, ChatOwnBubbleSetting, ChatPeopleColoursSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
 import { ChristmasDecorSetting } from '@/components/app/settings/ChristmasDecorSetting';
 import { NavBarColourSetting, NavCentreSetting, NavFivesSetting, NavIconsSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
@@ -2979,6 +2980,7 @@ const THEME_OPTIONS = [
 const availableThemes = THEME_OPTIONS.filter(option => option.available).map(option => option.value);
 
 function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; themeChoice: string; setTheme: (v: string) => void }) {
+  const nftShortcut = useCreateNftShortcut();
   const { t } = useTranslation();
   const { isCollapsed, setCollapsed } = useSidebarCollapse();
   const navigate = useNavigate();
@@ -3080,6 +3082,9 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <NavIconsSetting />
           <NavFivesSetting />
           <NavShrinkSetting />
+          <SettingsRow as="label" icon={<Eye />} anchor="show-create-nft"
+            title={`${t('whenSheet.show')} “${t('nftCreate.kindTitle')}”`}
+            action={<Switch checked={nftShortcut.visible} disabled={!nftShortcut.ready} onCheckedChange={nftShortcut.change} />} />
           <TapVibrationSetting />
           <MenuLayoutRow />
           <DefaultFeedSetting />
