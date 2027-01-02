@@ -7,7 +7,7 @@
 
 import type { DmVideoOptions } from '@/lib/dm-video-options';
 import { destructFromChoice, type DmDestruct, type DmDestructChoice } from '@/lib/dm-destruct';
-import { deletedDmLine, deleteDmLines } from '@/lib/dm-deletion';
+import { deletedDmLine, deleteDmLines, dmDeletions, reconcileDmLines } from '@/lib/dm-deletion';
 import { useContext, useEffect, useRef, useReducer, useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
@@ -175,6 +175,20 @@ export async function decryptConversationPreviews(
   }));
 }
 
+function redactPreview(conv: DeHubConversation, client: object, account?: string) {
+  const id = conv.lastMessage?.id;
+  if (!id) return conv;
+  const ids = dmDeletions(client, account, conv.id);
+  return ids.hidden.has(id) || ids.deleted.has(id) ? { ...conv, lastMessage: undefined } : conv;
+}
+
+function redactInbox(client: ReturnType<typeof useQueryClient>, account?: string) {
+  client.setQueriesData<DeHubConversation[]>({
+    queryKey: messagesKeys.conversations(),
+    predicate: query => query.queryKey[3] === account,
+  }, old => old?.map(conv => redactPreview(conv, client, account)));
+}
+
 // ─── Conversations ────────────────────────────────────────────────────────────
 
 export function useConversations(searchQuery: string = '', enabled = true) {
@@ -211,7 +225,8 @@ export function useConversations(searchQuery: string = '', enabled = true) {
       items = await decryptConversationPreviews(items, walletAddress);
       // Apply localStorage read overrides so unread badges don't reappear after refresh
       const readOverrides = getReadConversations();
-      return items.map(conv => {
+      return items.map(item => {
+        const conv = redactPreview(item, queryClient, walletAddress);
         const convId = conv.id || (conv as any)._id;
         if (convId && readOverrides[convId] && conv.unreadCount > 0) {
           const lastMsgTime = conv.lastMessage?.createdAt ? new Date(conv.lastMessage.createdAt).getTime() : 0;
@@ -233,8 +248,15 @@ export function useConversations(searchQuery: string = '', enabled = true) {
     const unsub = onDmSendMessage(() => {
       queryClient.invalidateQueries({ queryKey: messagesKeys.conversations() });
     });
-    return unsub;
-  }, [enabled, isAuthenticated, hasData, queryClient]);
+    const unsubDelete = onDmDeleteMessage(data => {
+      const id = data.messageId ?? data._id;
+      if (!id || !data.dmId || (data.marker && data.destruct && !data.forMe)) return;
+      const ids = dmDeletions(queryClient, walletAddress, data.dmId);
+      (data.forMe || data.reason === 'destruct' ? ids.hidden : ids.deleted).add(id);
+      redactInbox(queryClient, walletAddress);
+    });
+    return () => { unsub(); unsubDelete(); };
+  }, [enabled, isAuthenticated, hasData, queryClient, walletAddress]);
 
   // A 1:1 chat deleted for both (by the other person, or by you on another
   // device) leaves every list at once: the inbox, the desktop dock and the
@@ -352,6 +374,7 @@ export function useMessages(conversationId: string | null) {
     () => isConversationOpen(conversationId),
     () => false,
   );
+  const deletions = dmDeletions(queryClient, walletAddress, conversationId || '');
   const query = useInfiniteQuery({
     queryKey: messagesKeys.messages(conversationId || ''),
     queryFn: async ({ pageParam = 0 }) => {
@@ -378,6 +401,7 @@ export function useMessages(conversationId: string | null) {
           );
         }
       }
+      result.items = reconcileDmLines(result.items, deletions);
       return result;
     },
     getNextPageParam: (_lastPage, allPages) => nextMessagePage(allPages),
@@ -404,6 +428,7 @@ export function useMessages(conversationId: string | null) {
       const startedAt = Date.now();
       const head = await getMessages(conversationId!, 0, 30);
       head.items = await decryptThread(queryClient, conversationId!, walletAddressRef.current, head.items);
+      head.items = reconcileDmLines(head.items, deletions);
       const current = queryClient.getQueryData<MessageHistory>(key);
       if (current && needsMessageHistoryRecovery(current, head)) {
         // More than a head arrived while offline. Restore ordinary pagination
@@ -435,14 +460,16 @@ export function useMessages(conversationId: string | null) {
   // between renders so the thread's memoised rows don't all redraw each time.
   const pages = query.data?.pages;
   // Ignore late uploads and refreshes started before this account deleted a line.
-  const removedIds = useMemo(() => new Set<string>(), [conversationId, walletAddress]);
-  const deletedIds = useMemo(() => new Set<string>(), [conversationId, walletAddress]);
+  const { hidden: removedIds, deleted: deletedIds } = deletions;
   const messages: DmMessage[] = useMemo(
     () => visibleDmLines(pages ?? [], removedIds, deletedIds).reverse(), [pages, removedIds, deletedIds],
   );
   const dropFromThread = useCallback((ids: Set<string>, remove: boolean, opened?: DmDestruct) => {
     if (!conversationId || !ids.size) return;
-    if (!opened) ids.forEach(id => (remove ? removedIds : deletedIds).add(id));
+    if (!opened) {
+      ids.forEach(id => (remove ? removedIds : deletedIds).add(id));
+      redactInbox(queryClient, walletAddress);
+    }
     queryClient.setQueryData<MessageHistory>(messagesKeys.messages(conversationId), old => {
       if (!old?.pages) return old;
       return {
@@ -450,7 +477,7 @@ export function useMessages(conversationId: string | null) {
         pages: old.pages.map(page => ({ ...page, items: deleteDmLines(page.items, ids, remove, opened) })),
       };
     });
-  }, [conversationId, queryClient, removedIds, deletedIds]);
+  }, [conversationId, queryClient, removedIds, deletedIds, walletAddress]);
 
   // Once the encryption identity comes online (first signature on this
   // device), lines fetched before it are sitting in the cache as
