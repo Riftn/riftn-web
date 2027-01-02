@@ -430,6 +430,32 @@ html [data-story-shelf] > [data-story-tile][data-activity][data-paint] { animati
 html[dir='rtl'] [data-story-tile][data-kind='place'][data-paint]::before { left: auto; right: calc(25px - var(--st-ringed) / 2); }
 html [data-story-shelf][data-avatars-only] > [data-story-tile][data-kind='place'][data-paint]::before { left: 0; right: auto; }
 [data-story-tile][data-kind='place'][data-paint]::after { display: none; }
+/* Split the outline halfway between neighbouring centres. Each strip
+   draws only the exposed part of its circle, including during entry. */
+html:not([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-story-tile][data-activity='square']:has([data-st-crowd]:not([data-st-crowd='1'])) {
+  --step: calc(var(--st-avatar-size) - var(--st-lap));
+  --radius: calc(var(--st-avatar-size) / 2 + var(--st-ring-spread));
+  --end: calc(var(--radius) + var(--step) / 2);
+  --ink-square: var(--tag);
+  --edge: calc(var(--radius) - var(--st-ring-width));
+  --band: transparent calc(var(--edge) - .5px), var(--ink-square) calc(var(--edge) + .5px), var(--ink-square) calc(var(--radius) - .5px), transparent calc(var(--radius) + .5px);
+  --ends: radial-gradient(circle at var(--radius) center, var(--band)) left center / var(--end) 100% no-repeat,
+          radial-gradient(circle at calc(100% - var(--radius)) center, var(--band)) right center / var(--end) 100% no-repeat;
+  --arc: radial-gradient(circle, var(--band));
+  --outline-square: var(--ends);
+  &[data-seen='true'] { --ink-square: var(--st-ring-seen); }
+  &:has([data-st-crowd='3']) { --outline-square: var(--ends), var(--arc) center / var(--step) 100% no-repeat; }
+  &:has([data-st-crowd='4']) {
+    --outline-square: var(--ends), var(--arc) left var(--end) center / var(--step) 100% no-repeat,
+                      var(--arc) right var(--end) center / var(--step) 100% no-repeat;
+  }
+  & [data-st-crowd], &[data-paint]::before {
+    border-color: transparent;
+    background: var(--outline-square);
+    background-origin: border-box;
+  }
+  &[data-paint] [data-st-crowd] { background: none; }
+}
 /* Square themes: no round brush tip cutting across the corners. */
 html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-story-tile][data-paint]::after { display: none; }
 [data-story-tile][data-paint][data-close-friends][data-seen='false']::before { border-color: #22c55e; }
