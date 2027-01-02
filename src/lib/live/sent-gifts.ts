@@ -24,6 +24,7 @@ export function sentFromHere(receipt: string | undefined): boolean {
 /** A gift this tab paid for. */
 export interface SentGift {
   amount: number;
+  selectedTier?: string;
   username?: string;
   avatarImageUrl?: string;
   address?: string;
