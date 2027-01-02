@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { GIFT_TIERS } from './gift-tiers';
+import { GIFT_TIERS, pickedTier, tierFromGift } from './gift-tiers';
 // The drawing file the site and the app both play.
 import { GIFT_KEYS, GIFT_SECONDS, GIFT_STILL_SECONDS, playGift } from '../../../public/gift-show/engine.js';
-import { SMALL_KEYS, SMALL_SECONDS, drawSmall, flySmall, smallPlace } from '../../../public/gift-show/small.js';
+import { giftPicture, SMALL_KEYS, SMALL_SECONDS, drawSmall, flySmall, smallPlace } from '../../../public/gift-show/small.js';
 import { GIFT_SHOW_ENGINE } from './gift-engine';
 import engineSource from '../../../public/gift-show/engine.js?raw';
 import giftPage from '../../../public/gift-show/index.html?raw';
@@ -10,6 +10,15 @@ import { finishTrophy } from '../../../public/gift-show/trophy.js';
 import { SHEETS } from '../../../public/gift-show/sheets.js';
 
 describe('gift show', () => {
+  it('only plays AppleSauce for an explicit pick and keeps the jar on post flights', () => {
+    expect(pickedTier(1500, true).name).toBe('AppleSauce');
+    expect(pickedTier(1500, false).key).toBe('heart');
+    expect(pickedTier(1499, true).key).toBe('heart');
+    expect(tierFromGift({ amount: 1500 }).key).toBe('heart');
+    expect(tierFromGift({ amount: 1500, selectedTier: 'AppleSauce' }).key).toBe('applesauce');
+    expect(giftPicture('applesauce')).toBe('clear/applesauce.png?v=2');
+  });
+
   it('keeps the gold point inside each visible trophy view and off the back', () => {
     const ctx = {
       save: vi.fn(), restore: vi.fn(), beginPath: vi.fn(), moveTo: vi.fn(),

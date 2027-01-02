@@ -75,7 +75,7 @@ export default function LiveVideoGifts({ streamId, creatorId, watching, onTop, m
       if (!held || sentFromHere(paid.transactionHash)) return;
       unpaid.current.delete(paid.transactionHash!);
       // What was paid, not what was claimed, and the gift that amount buys.
-      play({ ...held, amount: paid.paidAmount, selectedTier: undefined });
+      play({ ...held, amount: paid.paidAmount, selectedTier: Number(paid.paidAmount) === 1500 && held.selectedTier === "AppleSauce" ? "AppleSauce" : undefined });
     },
   );
 

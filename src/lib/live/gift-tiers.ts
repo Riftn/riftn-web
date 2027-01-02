@@ -19,6 +19,7 @@
 export type SmallGiftKey = 'rose' | 'wave' | 'star' | 'maple' | 'earth' | 'planet' | 'clover' | 'posy' | 'rocket';
 
 export type GiftTierKey =
+  | 'applesauce'
   | 'heart'
   | 'applause'
   | 'chocolate'
@@ -242,6 +243,17 @@ export const GIFT_TIERS: readonly GiftTier[] = [
     accent: 'text-zinc-400',
   },
   {
+    key: 'applesauce',
+    min: 1_500,
+    name: 'AppleSauce',
+    labelKey: 'liveGift.tier.applesauce',
+    descKey: 'liveGift.tierDesc.applesauce',
+    descFallback: 'A jar of applesauce lands in a shower of gold.',
+    emoji: '🍎',
+    durationMs: 3600,
+    accent: 'text-zinc-400',
+  },
+  {
     key: 'heart',
     min: 1_000,
     name: 'Love Heart',
@@ -269,7 +281,12 @@ export const BASE_GIFT_TIER = GIFT_TIERS[GIFT_TIERS.length - 1];
 
 export function tierFromAmount(amount: number): GiftTier {
   const amt = Number(amount) || 0;
-  return GIFT_TIERS.find((t) => amt >= t.min) ?? BASE_GIFT_TIER;
+  return GIFT_TIERS.find((t) => t.key !== 'applesauce' && amt >= t.min) ?? BASE_GIFT_TIER;
+}
+
+/** Only a deliberate pick changes the gift on a 1,500-token tip. */
+export function pickedTier(amount: number, apple: boolean): GiftTier {
+  return apple && amount === 1_500 ? tierFromGift({ selectedTier: 'AppleSauce' }) : tierFromAmount(amount);
 }
 
 /** Names a gift was sold under before, which older records and apps not yet updated still send. */

@@ -53,6 +53,7 @@ export function armGiftSound(): void {
 
 /** Fetch a gift's sound ahead of its animation. */
 export function prepareGiftSound(key: string): Promise<AudioBuffer | null> {
+  if (key === 'applesauce') return Promise.resolve(null);
   const ac = audio();
   if (!ac) return Promise.resolve(null);
   let buffer = buffers.get(key);
