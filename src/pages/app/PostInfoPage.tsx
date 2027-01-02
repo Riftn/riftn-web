@@ -264,6 +264,15 @@ export default function PostInfoPage() {
   // real on-chain sections in place.
   const { mint: mintExisting, isMinting } = useMintExistingPost();
   const [showMintSheet, setShowMintSheet] = useState(false);
+  useEffect(() => {
+    if (!isOwner || !isUnminted || !showMintSheet) return;
+    // Returning from a wallet can precede its callback. Only read the post.
+    const refresh = () => {
+      if (document.visibilityState === 'visible') void refetch({ cancelRefetch: false });
+    };
+    document.addEventListener('visibilitychange', refresh);
+    return () => document.removeEventListener('visibilitychange', refresh);
+  }, [isOwner, isUnminted, showMintSheet, refetch]);
   const handleMintNow = async (chosenChainId: number, edition?: EditionChoice) => {
     if (!nftInfo?.tokenId) return;
     const ok = await mintExisting(nftInfo.tokenId, nftInfo.chainId, chosenChainId, edition);

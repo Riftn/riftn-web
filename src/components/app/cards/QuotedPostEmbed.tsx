@@ -368,10 +368,10 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
       className={`border border-foreground/20 rounded-2xl overflow-hidden cursor-pointer hover:bg-foreground/[0.04] transition-colors ${className || ''}`}
     >
       {/* Content area */}
-      <div ref={soundAnchor} className="p-3 sm:p-4">
+      <div ref={soundAnchor} className="p-2 sm:p-2.5">
         {/* Author row */}
-        <div className="flex items-center gap-2.5 mb-2 min-w-0">
-          <Avatar className="w-10 h-10 shrink-0">
+        <div className="flex items-center gap-2 mb-1 min-w-0">
+          <Avatar className="w-7 h-7 shrink-0">
             <AvatarImage src={resolvedAvatar || undefined} />
             <AvatarFallback className="text-xs bg-zinc-700 text-zinc-300">
               {displayName.charAt(0).toUpperCase()}
@@ -383,13 +383,13 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
                 address={avatarAddress}
                 badgeBalance={quotedPost.minterUser?.hideBadgeAndBalance ? 0 : quotedPost.minterUser?.badgeBalance}
                 username={handle}
-                className="text-[15px] leading-5 font-semibold text-white"
+                className="text-[13px] leading-4 font-semibold text-white"
               >
                 {displayName}
               </BadgedName>
               <NewMemberChip address={avatarAddress || undefined} />
             </div>
-            {handle && <span className="text-[13px] leading-5 text-muted-foreground truncate">@{handle}</span>}
+            {handle && <span className="text-xs leading-4 text-muted-foreground truncate">@{handle}</span>}
           </div>
           {isQuotedAuthor && (
             <button

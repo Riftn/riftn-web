@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useMintExistingPost } from '@/hooks/use-mint-existing-post';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
+import { mintExistingPost } from '@/lib/api/dehub';
 import { mintWithBounty } from '@/lib/contracts/stream-controller';
 import { mintOnChainWithFee } from '@/lib/contracts/stream-collection';
 
@@ -18,6 +19,19 @@ vi.mock('@/lib/contracts/aa-utils', () => ({ getERC20Balance: vi.fn() }));
 
 beforeEach(() => vi.clearAllMocks());
 describe('mint retries preserve saved bounty terms', () => {
+  it.each([1, 56, 8453])('reads a completed mint without requesting another signature on %i', async chain => {
+    vi.mocked(getNFTInfo).mockResolvedValue({ status: 'minted', chainId: chain } as any);
+    const { result } = renderHook(() => useMintExistingPost());
+    await act(async () => {
+      const first = result.current.mint('5588', chain);
+      expect(await result.current.mint(5588, chain)).toBe(false);
+      expect(await first).toBe(true);
+    });
+    expect(getNFTInfo).toHaveBeenCalledTimes(1);
+    expect(mintExistingPost).not.toHaveBeenCalled();
+    expect(mintOnChainWithFee).not.toHaveBeenCalled();
+    expect(mintWithBounty).not.toHaveBeenCalled();
+  });
   it('funds a comments-only bounty instead of using an ordinary mint', async () => {
     vi.mocked(getNFTInfo).mockResolvedValue({ chainId: 8453, streamInfo: { isAddBounty: true, addBountyAmount: 10, addBountyFirstXViewers: 0, addBountyFirstXComments: 50, addBountyTokenSymbol: 'DHB' } } as any);
     const { result } = renderHook(() => useMintExistingPost());

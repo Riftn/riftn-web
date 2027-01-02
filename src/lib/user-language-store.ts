@@ -19,6 +19,13 @@
 
 export const LANGUAGE_STORAGE_KEY = 'user-preferred-language';
 
+/** An embedded Square visit follows the app, even if account settings arrive later. */
+export function hasSquareAppLanguage(location: Pick<Location, 'pathname' | 'search'>, embedded: boolean): boolean {
+  if (!embedded || location.pathname !== '/square') return false;
+  const params = new URLSearchParams(location.search);
+  return params.get('app') === '1' && !!params.get('hl');
+}
+
 let resolved: string | null = null;
 const listeners = new Set<(lang: string) => void>();
 
