@@ -1,6 +1,7 @@
 import { GrowingTextarea } from '@/components/ui/growing-field';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCreateNftShortcut } from '@/hooks/use-create-nft-shortcut';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -112,6 +113,7 @@ interface Props {
  * its tile without uploading again.
  */
 export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarnDone, page = false, onDone, preview }: Props) {
+  useCreateNftShortcut(!preview && start !== 'fraction' && !startEarn);
   const { t } = useTranslation();
   const navigate = useNavigate();
   const auth = useContext(AuthContext);

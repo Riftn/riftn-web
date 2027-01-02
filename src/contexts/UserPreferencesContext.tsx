@@ -86,6 +86,9 @@ interface Registration {
 }
 
 interface UserPreferencesContextValue {
+  showCreateNft?: boolean;
+  cryptoInterest?: boolean;
+  preferenceWallet?: string | null;
   /** True once the current wallet's blob has been fetched from the server. */
   hydrated: boolean;
   /** True only when that read worked: safe to save without the person asking for it. */
@@ -139,6 +142,8 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
 
   const [hydrated, setHydrated] = useState(false);
   const [synced, setSynced] = useState(false);
+  const [showCreateNft, setShowCreateNft] = useState<boolean>();
+  const [cryptoInterest, setCryptoInterest] = useState(false);
 
   // key → registration. Refs so (un)registration never re-renders and the
   // appliers/readers are always the latest.
@@ -163,6 +168,8 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
 
   /** Apply a blob: present keys → their value; absent keys → default iff resetAbsent. */
   const applyBlob = useCallback((blob: PrefBlob, resetAbsent: boolean) => {
+    setShowCreateNft(typeof blob.showCreateNft === 'boolean' ? blob.showCreateNft : undefined);
+    setCryptoInterest(Array.isArray(blob.feedInterests) && blob.feedInterests.includes('crypto'));
     registry.current.forEach((reg, key) => {
       try {
         if (key in blob) reg.apply(blob[key]);
@@ -297,6 +304,8 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
       // B's residue-clear happens instantly.
       readyRef.current = false;
       blobRef.current = {};
+      setShowCreateNft(undefined);
+      setCryptoInterest(false);
       setHydrated(false);
       setSynced(false);
       if (!signedOutRef.current) {
@@ -378,6 +387,8 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   const commitLocal = useCallback((key: string, value: unknown) => {
     const next = { ...blobRef.current, [key]: value };
     blobRef.current = next;
+    if (key === 'showCreateNft' && typeof value === 'boolean') setShowCreateNft(value);
+    if (key === 'feedInterests') setCryptoInterest(Array.isArray(value) && value.includes('crypto'));
     const addr = walletRef.current;
     if (addr && needsRead.current) edits.current[key] = value;
     if (addr) writeMirror(addr, next);
@@ -429,8 +440,8 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   }, [upsertNow]);
 
   const value = useMemo<UserPreferencesContextValue>(
-    () => ({ hydrated, synced, register, setPref, flushPref }),
-    [hydrated, synced, register, setPref, flushPref],
+    () => ({ hydrated, synced, register, setPref, flushPref, showCreateNft, cryptoInterest, preferenceWallet: walletRef.current }),
+    [hydrated, synced, register, setPref, flushPref, showCreateNft, cryptoInterest, walletAddress],
   );
 
   return (
