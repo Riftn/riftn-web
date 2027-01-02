@@ -12,15 +12,25 @@ export const TV_STARRED_KEY = 'riftn.tv.starred';
 const MAX_STARRED = 60;
 const CHANGED_EVENT = 'riftn:tv-starred-changed';
 
+const EMPTY: string[] = [];
 let cache: string[] | null = null;
+let stored: string | null = null;
 
 function read(): string[] {
-  if (cache) return cache;
+  // Another tab can edit the shelf while there are no storage listeners.
+  let raw: string | null;
   try {
-    const parsed = JSON.parse(localStorage.getItem(TV_STARRED_KEY) || '[]');
+    raw = localStorage.getItem(TV_STARRED_KEY);
+  } catch {
+    return cache ?? EMPTY;
+  }
+  if (cache && raw === stored) return cache;
+  stored = raw;
+  try {
+    const parsed = JSON.parse(raw || '[]');
     cache = Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string').slice(0, MAX_STARRED) : [];
   } catch {
-    cache = [];
+    cache = EMPTY;
   }
   return cache;
 }
@@ -28,7 +38,9 @@ function read(): string[] {
 function write(ids: string[]): void {
   cache = ids.slice(0, MAX_STARRED);
   try {
-    localStorage.setItem(TV_STARRED_KEY, JSON.stringify(cache));
+    const raw = JSON.stringify(cache);
+    localStorage.setItem(TV_STARRED_KEY, raw);
+    stored = raw;
   } catch { /* private mode: stars last for this visit only */ }
   window.dispatchEvent(new Event(CHANGED_EVENT));
 }
@@ -46,8 +58,9 @@ export function toggleChannelStar(id: string): boolean {
 }
 
 function subscribe(onChange: () => void): () => void {
+  read();
   const onStorage = (e: StorageEvent) => {
-    if (e.key !== TV_STARRED_KEY) return;
+    if (e.key !== null && e.key !== TV_STARRED_KEY) return;
     cache = null;
     onChange();
   };
@@ -60,5 +73,5 @@ function subscribe(onChange: () => void): () => void {
 }
 
 export function useStarredChannelIds(): string[] {
-  return useSyncExternalStore(subscribe, read, () => []);
+  return useSyncExternalStore(subscribe, () => cache ?? read(), () => EMPTY);
 }
