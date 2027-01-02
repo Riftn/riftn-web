@@ -29,6 +29,7 @@ const MOBILE_LADDER: Array<[string, number, string]> = [
   ['bouquet', 25_000, 'Bouquet of Flowers'],
   ['chocolate', 10_000, 'Box of Chocolate'],
   ['applause', 2_000, 'Applause'],
+  ['applesauce', 1_500, 'AppleSauce'],
   ['heart', 1_000, 'Love Heart'],
   ['rocket', 900, 'Rockets'],
   ['posy', 800, 'Butterfly'],
