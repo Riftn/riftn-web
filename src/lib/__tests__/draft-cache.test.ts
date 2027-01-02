@@ -213,3 +213,33 @@ describe('draft-cache', () => {
     expect(readDraft('dm:0x309')).toBe('draft 309');
   });
 });
+
+describe('cross-tab draft subscribers', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    __resetDraftCacheForTests();
+    writeDraft('remote', 'pending');
+    flushDrafts();
+  });
+
+  it('updates a mounted preview when a flush observes a remote send before the storage event', () => {
+    let preview = readDraft('remote');
+    const stop = subscribeDrafts(() => { preview = readDraft('remote'); });
+    try {
+      writeDraft('local', 'keep');
+      localStorage.removeItem(STORAGE_KEY);
+      flushDrafts();
+      window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }));
+      expect(preview).toBe('');
+      expect(readDraft('local')).toBe('keep');
+    } finally { stop(); }
+  });
+
+  it('honors a remote clear while retaining an unsaved edit', () => {
+    writeDraft('local', 'keep');
+    localStorage.clear();
+    window.dispatchEvent(new StorageEvent('storage', { key: null }));
+    expect(readDraft('remote')).toBe('');
+    expect(readDraft('local')).toBe('keep');
+  });
+});

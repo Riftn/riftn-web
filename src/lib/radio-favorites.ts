@@ -103,33 +103,51 @@ export function toggleRadioFavorite(station: RadioStation, on?: boolean): readon
   );
 }
 
-let legacyChecked = false;
+// A partial lookup or a full store must not discard the only copy of a heart.
+function retirePersistedStations(ids: string[]): void {
+  const saved = sanitiseRadioFavorites(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+  const persisted = new Set(saved.map(s => s.stationuuid));
+  const latest: unknown = JSON.parse(localStorage.getItem(LEGACY_LIKED_KEY) || '[]');
+  if (!Array.isArray(latest)) return;
+  const attempted = new Set(ids);
+  const pending = latest.filter(id => !attempted.has(id) || !persisted.has(id));
+  if (pending.length === latest.length) return;
+  if (pending.length) localStorage.setItem(LEGACY_LIKED_KEY, JSON.stringify(pending));
+  else localStorage.removeItem(LEGACY_LIKED_KEY);
+}
+
+let migrating = false;
 
 /**
  * Hearts tapped on the old System hero were saved as bare ids. Look them up
  * once and add them, so nobody loses a station they already liked.
  */
 export async function migrateLegacyLikedStations(): Promise<readonly RadioStation[] | null> {
-  if (legacyChecked) return null;
-  legacyChecked = true;
+  if (migrating) return null;
+
   let ids: string[] = [];
   try {
     const parsed = JSON.parse(localStorage.getItem(LEGACY_LIKED_KEY) || '[]');
-    if (Array.isArray(parsed)) ids = parsed.filter((id): id is string => typeof id === 'string' && !!id).slice(0, RADIO_FAVORITES_MAX);
+    if (Array.isArray(parsed)) ids = parsed.filter((id): id is string => typeof id === 'string' && !!id);
   } catch { /* nothing to move */ }
   if (!ids.length) return null;
   const have = new Set(readRadioFavorites().map((s) => s.stationuuid));
-  const missing = ids.filter((id) => !have.has(id));
+  const missing = [...new Set(ids.filter(id => !have.has(id)))].slice(0, RADIO_FAVORITES_MAX);
+  migrating = true;
   try {
     // Loaded here, not at the top: this file rides the boot path via the prefs sync.
     const { getStationsByUuid } = await import('@/lib/api/radio-browser');
-    const found = missing.length ? await getStationsByUuid(missing) : [];
+    const found = missing.length && have.size < RADIO_FAVORITES_MAX
+      ? (await getStationsByUuid(missing)).filter(station => missing.includes(station?.stationuuid))
+      : [];
     const next = found.length ? writeRadioFavorites([...readRadioFavorites(), ...found.map(trimStation)]) : null;
-    localStorage.removeItem(LEGACY_LIKED_KEY);
+    retirePersistedStations(ids);
     return next;
   } catch {
-    legacyChecked = false; // directory down: try again next visit
+    // Retry on a later visit.
     return null;
+  } finally {
+    migrating = false;
   }
 }
 
