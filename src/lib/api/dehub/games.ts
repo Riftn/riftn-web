@@ -60,6 +60,11 @@ export interface GameStore {
   balance: number | null;
 }
 const storePath = (slug: string, tail = '') => `/api/games/store/${encodeURIComponent(slug)}${tail}`;
+export const launchChad = (owner: string) =>
+  apiCall<{ ticket: string | null }>('/api/games/last-chad-standing/launch', {
+    method: 'POST', body: { owner }, requiresAuth: true,
+  });
+
 export const gameStore = (slug: string, signedIn: boolean) => apiCall<GameStore>(storePath(slug), { requiresAuth: signedIn });
 /** How prices moved and what sold. With `item` or `mine` only the sales come back. */
 export interface GameStoreMarket { sales: { item: string; no: number; price: number; at: string; from: string; side?: string }[]; [more: string]: unknown }

@@ -56,6 +56,8 @@ import { getAuthToken } from '@/lib/api/dehub';
 import { parsePresenceRequest } from '@/lib/map-presence';
 import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
 import { useArcadeTime } from '@/hooks/use-arcade-time';
+import { useChadEntry } from '@/hooks/use-chad-entry';
+import { chadEntryCopy } from '@/i18n/chad-entry-copy';
 import { useAfterRun } from '@/lib/after-run';
 import { GameTokens } from '@/components/app/arcade/GameTokens';
 import { ArcadeGameGoLive } from '@/components/app/arcade/ArcadeGoLive';
@@ -128,11 +130,12 @@ function CurtainWords({ game, fault, onDismiss }: { game: ArcadeGame; fault: str
 }
 
 export default function ArcadeGamePage() {
-  const { t: _copy } = _useCopy();
+  const { t: _copy, i18n } = _useCopy();
+  const entryCopy = chadEntryCopy(i18n?.languages);
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const game = getArcadeGame(slug);
-  const { walletAddress, user, openLoginModal } = useAuth();
+  const { walletAddress, user, openLoginModal, isLoading, isAuthenticated } = useAuth();
   const wallet = walletAddress?.toLowerCase() ?? null;
   const frameRef = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
@@ -239,13 +242,22 @@ export default function ArcadeGamePage() {
     // The game shows its own name on its pause menu; it is handed the listing's.
     const raw=game?.online?`${built}${built.includes('?')?'&':'?'}title=${encodeURIComponent(game.title)}`:built;
     if(game?.online&&arenaSeed!==null&&!solo)return `${raw}&mp=1&seed=${arenaSeed}`;
-    if(kids&&(game?.slug==='smashed'||game?.slug==='last-chad-standing'))return `${raw}${raw.includes('?')?'&':'?'}kids=1`;
+    if(game?.slug==='last-chad-standing'){
+      const url = new URL(raw, window.location.origin);
+      url.searchParams.set('arcade', '1');
+      if (kids) url.searchParams.set('kids', '1');
+      const room = search.get('room');
+      if (room && /^[A-Z0-9]{4,8}$/.test(room)) url.searchParams.set('room', room);
+      if (search.has('pot')) url.searchParams.set('pot', '1');
+      return url.href;
+    }
+    if(kids&&game?.slug==='smashed')return `${raw}${raw.includes('?')?'&':'?'}kids=1`;
     if(game?.slug!=='trenchstar')return openManual?`${raw}#manual`:raw;
     const url=new URL(raw,window.location.origin);
     const params=new URLSearchParams(window.location.search);
     for(const key of ['room','symbol','lobby'])if(params.has(key))url.searchParams.set(key,params.get(key)!);
     return url.href;
-  }, [game, arenaSeed, solo, openManual, kids]);
+  }, [game, arenaSeed, solo, openManual, kids, search]);
   useTrenchstarHost(game?.slug==='trenchstar',frameRef);
   // Chartopia's floor keeps its own socket inside the frame; it hands this page
   // the room's voice (who is in it, how loud) and the talking happens here, the
@@ -282,6 +294,8 @@ export default function ArcadeGamePage() {
   // A slow machine is told so, and may still go in.
   const [tryAnyway, setTryAnyway] = useState(false);
   const cap = useMemo(() => (checked.canTry && tryAnyway ? { ...checked, ok: true } : checked), [checked, tryAnyway]);
+  const holder = isAuthenticated ? wallet : null;
+  const entry = useChadEntry(game?.slug === 'last-chad-standing' && cap.ok, holder);
 
   const [ready, setReady] = useState(false);
   const [fault, setFault] = useState('');
@@ -313,17 +327,17 @@ export default function ArcadeGamePage() {
 
   // The loading screen went up with the tap. It goes when the game says it is
   // there, or at once when there is something else to show first.
-  const playing = Boolean(game) && cap.ok && !inLobby;
+  const playing = Boolean(game) && cap.ok && !inLobby && entry.allowed;
   const ownScreen = Boolean(game?.hasOwnBootScreen);
   const title = game?.title;
   const [curtain, setCurtain] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
-    if (!slug || !title || !cap.ok) dropCurtain(true);
+    if (!slug || !title || !cap.ok || !entry.allowed) dropCurtain(true);
     else if (playing) {
       setCurtain(raiseCurtain(slug, title));
       if (ownScreen) lowerCurtain();
     }
-  }, [slug, title, playing, ownScreen, cap.ok]);
+  }, [slug, title, playing, ownScreen, cap.ok, entry.allowed]);
   useEffect(() => { if (playing && ready) dropCurtain(); }, [playing, ready]);
 
   // The close button inside the game's own settings/pause menu. With no host
@@ -336,7 +350,7 @@ export default function ArcadeGamePage() {
   );
 
   useGameSaves(game?.saves ? game.exitSource : undefined, game?.slug ?? '', frameRef);
-  useArcadeTime(game?.slug ?? '', cap.ok && !inLobby && Boolean(wallet));
+  useArcadeTime(game?.slug ?? '', playing && Boolean(wallet));
   useAfterRun(game?.exitSource, game?.slug ?? '', frameRef, wallet);
   useTideCup(game?.cup ? game.exitSource : undefined, frameRef);
 
@@ -452,6 +466,20 @@ export default function ArcadeGamePage() {
             <Link to="/arcade" data-kit-button="quiet">{_copy("copy.90327bbe01ea", { defaultValue: "Back to the arcade" })}</Link>
           </div>
         </div>
+      ) : !entry.allowed ? (
+        <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-white">
+          {entry.checking || (isLoading && !holder) ? (
+            <img className="w-full max-w-sm rounded-lg" src={game.art} alt={game.title} />
+          ) : <>
+            <p role="status">{entry.error ? entryCopy.offline : entryCopy.required}</p>
+            {!holder ? (
+              <KitButton onClick={() => openLoginModal({ path: window.location.pathname + window.location.search })}>
+                {entryCopy.signIn}
+              </KitButton>
+            ) : <KitButton onClick={entry.retry}>{_copy('common.retry')}</KitButton>}
+          </>}
+          <Link className="inline-flex min-h-11 items-center" to="/arcade">{_copy('arcade.backToArcade')}</Link>
+        </div>
       ) : inLobby ? (
         <Suspense fallback={null}>
           <ArenaLobby
@@ -488,6 +516,9 @@ export default function ArcadeGamePage() {
           // A game that says nothing itself has its menu up by the time its
           // page has loaded.
           onLoad={() => {
+            if (game.slug === 'last-chad-standing' && entry.ticket) {
+              frameRef.current?.contentWindow?.postMessage({ source: 'riftn-arcade', ticket: entry.ticket }, 'https://lastchadstanding.com');
+            }
             configurePresenceFrame();
             if (!game.readySource) setReady(true);
           }}
@@ -510,7 +541,7 @@ export default function ArcadeGamePage() {
 
       {/* Stream this game: the Go Live sheet with the game's name on it, and
           the broadcast tucked behind a LIVE pill while playing. */}
-      {cap.ok ? <ArcadeGameGoLive game={game} frameRef={frameRef} beside={
+      {cap.ok && entry.allowed ? <ArcadeGameGoLive game={game} frameRef={frameRef} beside={
         <GameTokens title={game.title} path={`/arcade/${game.slug}`}
           // God's Eye keeps its own buttons beside Go live and its panels under it on a phone.
           className={game.slug === 'gods-eye' ? 'backdrop-blur-xl max-sm:fixed max-sm:right-3 max-sm:top-[28%]' : 'backdrop-blur-xl'}
