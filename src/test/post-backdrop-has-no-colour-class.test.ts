@@ -36,6 +36,15 @@ describe('post overlay backdrop carries no colour class', () => {
     expect(backdropElement()).not.toMatch(/background/i);
   });
 
+  it('hides the cached feed body behind the post on desktop too', () => {
+    expect(INDEX_CSS).toMatch(
+      /html:is\(\[data-colourful\][^\n]+main:has\(\[data-post-overlay\]\) \[data-home-feed-body\] \{\s*opacity:\s*0/
+    );
+    expect(INDEX_CSS).not.toMatch(
+      /@media \(max-width:\s*1023px\) \{\s*html:is\(\[data-colourful\]/
+    );
+  });
+
   it('takes its colour from <main> via inherit', () => {
     // Unscoped and theme-free on purpose: `inherit` resolves to <main>'s own
     // background in every theme — black on the opaque ones, paper on light,
