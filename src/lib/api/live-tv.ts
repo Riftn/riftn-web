@@ -332,7 +332,8 @@ function parseM3U8Playlist(content: string): TVChannel[] {
       
       let streamUrl = '';
       for (let j = i + 1; j < lines.length && j < i + 3; j++) {
-        const nextLine = lines[j]?.trim();
+        const nextLine = lines[j].trim();
+        if (nextLine.startsWith('#EXTINF:')) break;
         if (nextLine && !nextLine.startsWith('#')) {
           streamUrl = nextLine;
           break;
