@@ -200,3 +200,8 @@ export function onBoard(eye: { x: number; y: number; z: number }, way: { x: numb
 export const building = (x: number, z: number) => { if (!indoors(z)) return false; const [rx, rz] = inRooms(x, z); return rx < -SIDE - 0.3 && rz > FLIGHT - 0.5; };
 /** And whether in the chamber. */
 export const seatedRoom = (x: number, z: number) => indoors(z) && inRooms(x, z)[1] < END - 0.5;
+
+export function avatarHeight(previous: number, ground: number, drawnLastFrame: boolean, dt: number) {
+  const jump = ground - previous;
+  return !drawnLastFrame || Math.abs(jump) > 1.5 ? ground : previous + jump * (1 - Math.exp(-14 * dt));
+}

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { BENCHED, DANCES, DOWN, lessons, LYING, MIMED, SHOWN, type Learnt } from './dances';
 import { resting, seated, type Rest, type Seat } from './ground';
-import { footing, indoors, stands } from './indoors';
+import { avatarHeight, footing, indoors, stands } from './indoors';
 import { WITHIN } from './rooms';
 import { coated, dyed, HOODED, quilted } from './coats';
 import { HATS, HUNG, hats, woolly } from './hats';
@@ -590,13 +590,17 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
         if (someone.hidden || indoors(someone.z) !== within) return;
         someone.shown = Math.min(1, Math.max(0, someone.shown + (leaves ? -dt : dt) / FADE)); const whole = someone.shown > 0.5;
         const x = someone.x + someone.asideX, z = someone.z + someone.asideZ;
-        ball.center.set(x, 0.9 + someone.tall, z);
+        // A door can move someone a floor in one frame. Culling at the old
+        // height would skip the height update on every subsequent frame.
+        const ground = someone.part?.high ?? footing(x, z);
+        const high = someone.tall = avatarHeight(someone.tall, ground, someone.drawn === turn - 1, dt);
+        ball.center.set(x, 0.9 + high, z);
         const distance = ball.center.distanceTo(camera), far = distance / zoom, seen = frustum.intersectsSphere(ball);
         // Nobody stands inside the camera. Someone just out of view can still throw a shadow into it.
         someone.distant = n !== me && (!seen || far > 22 && someone.speed < 0.35);
         if (distance < 0.8 || !seen && distance > 9) return;
-        const o = someone.row * CELLS * 4, smooth = mixed(someone.ease), ground = someone.part?.high ?? footing(x, z), jump = ground - someone.tall, high = someone.tall += Math.abs(jump) > 1.5 || someone.drawn !== turn - 1 ? jump : jump * (1 - Math.exp(-14 * dt));
-        cells[o] = x; cells[o + 1] = z; cells[o + 44] = someone.shown;
+        const o = someone.row * CELLS * 4, smooth = mixed(someone.ease);
+        cells[o] = x; cells[o + 1] = z; cells[o + 44] = someone.shown; cells[o + 41] = someone.body + high / 16;
         if (!waits || someone.drawn !== turn - 1) {
           cells[o + 2] = someone.face; cells[o + 3] = someone.size;
           play(o + 4, spans[someone.now], someone.at + someone.owed * someone.pace, someone.pace);
@@ -605,7 +609,7 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
             if (wasAt < someone.wasEnd) play(o + 8, spans[someone.was], wasAt, someone.wasPace); else play(o + 8, [from + count - 1, 1, 1, 0], 0, 1);
           }
           cells[o + 36] = someone.round; cells[o + 37] = someone.up; cells[o + 38] = someone.heads; cells[o + 39] = sex;
-          cells[o + 40] = 1 - smooth; cells[o + 41] = someone.body + high / 16;
+          cells[o + 40] = 1 - smooth;
         }
         // The light on them only changes where they walk or a host starts, so those who stand still take turns at being lit again.
         if ((someone.row + turn) % (someone.still && far > 12 ? 16 : 4) === 0 || someone.drawn !== turn - 1 || Math.abs(x - someone.litX) + Math.abs(z - someone.litZ) > 0.04) {

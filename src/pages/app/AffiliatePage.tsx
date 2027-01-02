@@ -54,7 +54,7 @@ import { InviteCodeClaimCard } from "@/components/app/affiliate/InviteCodeClaimC
 import { formatAffiliateViews, formatCount } from '@/lib/format-count';
 import { personName, shortWallet, someone } from '@/lib/person-name';
 import { PageSection } from '@/components/app/page-kit/PageKit';
-import { shortDay } from '@/lib/short-date';
+import { affiliateJoinedDay } from '@/lib/short-date';
 const SITE = typeof window !== "undefined" ? window.location.origin : "https://riftn.com";
 
 function formatMoney(cents: number, currency = "USD") {
@@ -731,7 +731,7 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
     : null;
   const name = personName(profile, shortWallet(entry.address));
   const to = username ? `/${username}` : `/profile?id=${entry.address}`;
-  const joined = shortDay(entry.createdAt);
+  const joined = affiliateJoinedDay(entry.createdAt);
   const joinedLine = `${_copy("copy.80739712cd97", { defaultValue: " · joined " })}${joined}`;
 
   return (

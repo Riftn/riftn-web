@@ -9,6 +9,15 @@ const message = (id: string, second: number, extra = {}): DmMessage => ({
 const page = (items: DmMessage[], hasMore = true): MessagePage => ({ items, hasMore, totalCount: items.length });
 const history = (...pages: MessagePage[]): MessageHistory => ({ pages, pageParams: pages.map((_, i) => i) });
 
+it('keeps completed voice media when an earlier pending page arrives', () => {
+  const ready = message('voice', 1, { msgType: 'voice', voiceDuration: 320, uploadStatus: 'success',
+    mediaUrls: [{ url: 'recording' }], encMedia: { kind: 'audio' } });
+  const pending = message('voice', 1, { msgType: 'voice', uploadStatus: 'pending', mediaUrls: [] });
+  const refresh = (item: DmMessage) => mergeMessageHead(history(page([ready])), page([item]), 2000).pages[0].items[0];
+  expect(refresh(pending)).toMatchObject(ready);
+  expect(refresh({ ...pending, isDeleted: true }).mediaUrls).toEqual([]);
+});
+
 describe('bounded message recovery', () => {
   it('preserves displaced history, pending sends and confirmed read receipts', () => {
     const old = history(page([message('temp-send', 6), message('a', 5, { isRead: true }), message('b', 4)]), page([message('c', 3), message('d', 2)]));

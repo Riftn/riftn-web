@@ -1,3 +1,4 @@
+import { bindMenuWheel } from './menu-wheel';
 import { tapVibrate } from '@/lib/tap-vibration';
 import { useContext, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
@@ -409,6 +410,14 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
   // up (hooks/use-drag-reorder carry) and its tiles make room as usual.
   const live = useRef({ index, groups, onTabChange });
   live.current = { index, groups, onTabChange };
+  useEffect(() => {
+    const panel = viewportRef.current;
+    if (panel) return bindMenuWheel(panel, direction => {
+      const { index, groups, onTabChange } = live.current;
+      const next = index + direction;
+      if (next >= 0 && next < groups.length) onTabChange(next);
+    });
+  }, []);
   const [edge, setEdge] = useState<-1 | 0 | 1>(0);
   const hold = useRef<{ dir: -1 | 1; timer: number } | null>(null);
   const lastPoint = useRef<{ x: number; el: HTMLElement | null } | null>(null);
@@ -693,32 +702,17 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
     return () => ro.disconnect();
   }, [index, groups, rearranging, iconTabs]);
 
-  // Mouse wheel over the row: one notch, one tab.
   const wheelRef = useRef({ index, last: groups.length - 1, onTabChange });
   wheelRef.current = { index, last: groups.length - 1, onTabChange };
   useEffect(() => {
     const row = rowRef.current;
-    if (!row) return;
-    let turned = 0;
-    let at = 0;
-    const onWheel = (event: WheelEvent) => {
-      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-      if (event.ctrlKey || !delta) return;
-      event.preventDefault();
-      // The tail of a trackpad swipe belongs to the step it already made.
-      if (event.timeStamp - at < 160) return;
-      turned = Math.sign(turned) === Math.sign(delta) ? turned + delta * (event.deltaMode ? 30 : 1) : delta * (event.deltaMode ? 30 : 1);
-      if (Math.abs(turned) < 40) return;
+    if (row) return bindMenuWheel(row, direction => {
       const now = wheelRef.current;
-      const next = Math.max(0, Math.min(now.last, now.index + Math.sign(turned)));
-      turned = 0;
-      at = event.timeStamp;
-      if (next === now.index) return;
+      const next = now.index + direction;
+      if (next < 0 || next > now.last) return;
       setGlide(true);
       now.onTabChange(next);
-    };
-    row.addEventListener('wheel', onWheel, { passive: false });
-    return () => row.removeEventListener('wheel', onWheel);
+    });
   }, []);
 
   return (
