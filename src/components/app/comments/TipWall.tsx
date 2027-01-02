@@ -17,7 +17,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { profilePath } from '@/lib/profile-path';
-import dehubCoin from '@/assets/dehub-coin.png';
+import { TipGemIcon } from '../cards/TipGemIcon';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import type { Comment } from '@/lib/comment-mapper';
@@ -49,15 +49,10 @@ function shortAmount(tip: { amount: number; symbol: string }): string {
   return !tip.symbol || tip.symbol.toUpperCase() === 'DHB' ? num : `${num} ${tip.symbol}`;
 }
 
-/** The gold coin: Riftn's mark struck into a gold disc. */
-export function GoldCoin({ className }: { className?: string }) {
-  return <img src={dehubCoin} className={cn('dh-gold-coin', className)} alt="" aria-hidden />;
-}
-
 export function TipChip({ tip, className }: { tip: { amount: number; symbol: string }; className?: string }) {
   return (
     <span className={cn('dh-tip-chip', className)} data-tip-chip>
-      <GoldCoin className="w-3.5 h-3.5" />
+      <TipGemIcon tipped counted className="w-3.5 h-3.5" />
       {tipAmountLabel(tip)}
     </span>
   );
@@ -105,7 +100,7 @@ function TipList({ rows, openId, onPick }: { rows: Comment[]; openId: string | n
                 <span className="dh-tip-list-name">{name}</span>
                 {said ? <span className="dh-tip-list-said">{said}</span> : null}
               </span>
-              {row.tip ? <span className="dh-tip-line-total"><GoldCoin className="w-4 h-4" />{shortAmount(row.tip)}</span> : null}
+              {row.tip ? <span className="dh-tip-line-total"><TipGemIcon tipped counted className="w-4 h-4" />{shortAmount(row.tip)}</span> : null}
             </button>
           </li>
         );
@@ -132,7 +127,7 @@ export const TipWall = memo(function TipWall({ postTotal, rows, openId, onToggle
 
   const total = tokenTotal > 0 ? (
     <span className="dh-tip-line-total" aria-label={t('tip.railTotal', '{{amount}} tokens', { amount: amountText(tokenTotal) })}>
-      <GoldCoin className="w-4 h-4" />
+      <TipGemIcon tipped counted burstKey={landedId ? 1 : 0} className="w-4 h-4" />
       {shortAmount({ amount: tokenTotal, symbol: 'DHB' })}
     </span>
   ) : null;
