@@ -33,6 +33,7 @@ import { CommunityFeed } from '@/components/app/communities/CommunityFeed';
 import { AddExistingPost } from '@/components/app/communities/AddExistingPost';
 import { CommunityMembers } from '@/components/app/communities/CommunityMembers';
 import { CommunityAbout } from '@/components/app/communities/CommunityAbout';
+import { GroupBoost } from '@/components/app/communities/GroupBoost';
 import { CommunityTabEmptyState, type CommunityTab } from '@/components/app/communities/CommunityTabEmptyState';
 import { useAppTokensConfig } from '@/hooks/use-app-tokens';
 import { cn } from '@/lib/utils';
@@ -441,6 +442,9 @@ export default function CommunityPage() {
               {visitedTabs.has('about') && (
                 <div className={tab === 'about' ? '' : 'hidden'}>
                   {!wide && <div className="-mx-3 -mt-4 mb-2">{infoCard}</div>}
+                  {kind === 'group' && walletAddress && (isMember || abilities.isOwner) && !isPublicChatCommunity(community.id) && (
+                    <GroupBoost key={community.id+walletAddress} id={community.id} name={community.name}/>
+                  )}
                   <CommunityAbout community={community} canManageSettings={abilities.canManageSettings} />
                   {kind === 'group' && walletAddress && (isMember || abilities.isOwner) && !isPublicChatCommunity(community.id) && (
                     <label className="mt-3 flex min-h-11 cursor-pointer items-center justify-between gap-3">

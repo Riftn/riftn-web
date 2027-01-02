@@ -1086,7 +1086,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   const shortPostId = currentShort?.id != null ? String(currentShort.id) : undefined;
   const sentGift = usePostGift(shortPostId);
   /** The biggest gift so far takes the diamond's place, as in the feed. */
-  const postGift = biggerGift(usePostTopGift(postId), sentGift);
+  const postGift = biggerGift(usePostTopGift(postId, tipCount), sentGift);
 
   // Share counter = reposts + link copies.
   //
