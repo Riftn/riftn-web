@@ -136,6 +136,15 @@ function serialize(entries: DraftStore): string {
   return JSON.stringify({ v: 1, w: Date.now(), d: entries });
 }
 
+function acceptWrite(next: DraftStore): void {
+  // A flush can observe other tabs before their storage events arrive.
+  const previous = store;
+  store = next;
+  dirty.clear();
+  if (previous && (Object.keys(previous).length !== Object.keys(next).length ||
+      Object.keys(previous).some(key => previous[key].t !== next[key]?.t))) emit();
+}
+
 function writeNow(): void {
   writeQueued = false;
   if (typeof window === 'undefined' || !store || !dirty.size) return;
@@ -154,8 +163,7 @@ function writeNow(): void {
   try {
     if (Object.keys(next).length) localStorage.setItem(STORAGE_KEY, serialize(next));
     else localStorage.removeItem(STORAGE_KEY);
-    store = next;
-    dirty.clear();
+    acceptWrite(next);
   } catch (error) {
     // Only quota pressure justifies eviction. Preserve every pending edit
     // and leave the in-memory copy untouched if the smaller write fails too.
@@ -168,8 +176,7 @@ function writeNow(): void {
     }
     try {
       localStorage.setItem(STORAGE_KEY, serialize(kept));
-      store = kept;
-      dirty.clear();
+      acceptWrite(kept);
     } catch { /* Retry pending changes on the next flush. */ }
   }
 }
@@ -264,7 +271,7 @@ if (typeof window !== 'undefined') {
 
   /** Refresh from disk, retaining only our own still-unflushed changes. */
   window.addEventListener('storage', (event) => {
-    if (event.key !== STORAGE_KEY) return;
+    if (event.key !== null && event.key !== STORAGE_KEY) return;
     try {
       // An earlier event can arrive after our own newer write.
       const incoming = parse(localStorage.getItem(STORAGE_KEY)).entries;
