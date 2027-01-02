@@ -1,3 +1,4 @@
+import { dmDeletions, reconcileDmLines } from '../dm-deletion';
 import { describe, expect, it } from 'vitest';
 import type { DmMessage } from '@/lib/api/dehub/dm';
 import { messageHistoryItems, mergeMessageHead, needsMessageHistoryRecovery, nextMessagePage, markRecentlySent, type MessageHistory, type MessagePage } from '../dm-head';
@@ -54,4 +55,25 @@ describe('bounded message recovery', () => {
     const next = mergeMessageHead(old, page([message('a', 4)], false), 7000);
     expect(messageHistoryItems(next.pages).map(m => m._id)).toEqual(['sent-reply', 'a']);
   });
+});
+
+it('keeps a deletion received during refresh over a stale head and older quotes', () => {
+  const target = message('gone', 2, { content: 'private' });
+  const old = history(page([{ ...target, isDeleted: true, content: '' }]),
+    page([message('reply', 1, { replyTo: target })]));
+  const next = mergeMessageHead(old, page([target]), 3000);
+  expect(next.pages[0].items[0]).toMatchObject({ isDeleted: true, content: '' });
+  expect(JSON.stringify(next)).not.toContain('private');
+});
+
+it('redacts stale pages on remount and keeps a local hide scoped to its account', () => {
+  const client = {};
+  const ids = dmDeletions(client, 'Alice', 'thread');
+  ids.hidden.add('hidden');
+  reconcileDmLines([message('gone', 1, { isDeleted: true })], ids);
+  const stale = [message('gone', 1, { content: 'private' }), message('hidden', 2)];
+  const restored = reconcileDmLines(stale, dmDeletions(client, 'alice', 'thread'));
+  expect(restored).toMatchObject([{ _id: 'gone', content: '', isDeleted: true }]);
+  expect(reconcileDmLines(stale, dmDeletions(client, 'bob', 'thread'))).toEqual(stale);
+  expect(reconcileDmLines(stale, dmDeletions(client, 'Alice', 'other'))).toEqual(stale);
 });

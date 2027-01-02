@@ -238,7 +238,8 @@ function normalizeDmSender(raw: any): DeHubUser {
   };
 }
 
-function mapDmMessageToLegacy(msg: any): DeHubDMMessage {
+function mapDmMessageToLegacy(msg: any): DeHubDMMessage | undefined {
+  if (msg.isDeleted) return undefined;
   const msgType: DMMessageType =
     msg.msgType === 'msg' ? 'text' :
     msg.msgType === 'media' ? 'image' :
